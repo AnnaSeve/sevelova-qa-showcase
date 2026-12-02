@@ -10,6 +10,10 @@ The portfolio browser code and contact endpoint are written in TypeScript. Run `
 
 `GET /api/portfolio/skills` supports optional `category` and `q` filters. `GET /api/portfolio/skills/:id` returns a single skill. `GET /api/portfolio/presets` powers the shortlist starters on Skills. A starter adds the missing skills to the saved shortlist and leaves existing selections in place.
 
+## CV and LinkedIn banner
+
+The CV is generated from `branding/cv/build-cv.mjs` in English and Czech. Run `node branding/cv/build-cv.mjs` to rebuild both A4 PDFs; the script also copies them to `public/cv/`, which the About page offers as downloads. The LinkedIn banner source and PNG live in `branding/`. Both builds load fonts from Google Fonts, so they need internet access.
+
 ## Python Speedrun
 
 The playground at `/python-speedrun/` serves the original lessons and pytest exercises from the portfolio. It runs Python in the browser with Pyodide 0.26.4 and saves progress in browser storage. The first load requires internet access for Pyodide and CodeMirror.

@@ -517,6 +517,17 @@ footer .wordmark:hover .logo-dot { background: transparent; }
   pointer-events: none;
 }
 
+/* About: CV downloads */
+.cv-download { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .75rem; margin-top: 1.4rem; }
+.cv-download .eyebrow { margin: 0; margin-inline-end: .25rem; }
+.cv-link {
+  display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: .45rem .85rem;
+  border: 1px solid var(--line); border-radius: .6rem; background: var(--surface);
+  color: var(--ink); font-weight: 650; text-decoration: none;
+}
+.cv-link:hover { border-color: var(--sage-dark); }
+.cv-type { font: 600 .72rem var(--font-mono); color: var(--sage-dark); background: var(--pale); border-radius: 999px; padding: .1rem .45rem; }
+
 /* ---------- Motion ----------
    Everything below runs only for visitors who haven't asked for reduced motion.
    Features without browser support (e.g. animated <details>) simply open instantly. */

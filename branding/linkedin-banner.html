@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LinkedIn banner · anna.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&family=JetBrains+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap">
+<style>
+  /* LinkedIn banner: 1584 × 396. The profile photo covers the bottom-left, so text sits right. */
+  :root {
+    --paper: #f6f6ee; --pale: #dce4d7; --ink: #2c352c; --muted: #4e594d;
+    --sage: #485b49; --line: #becbbb; --berry: #8c2d3b; --berry-soft: #f1dfe1; --tongue: #3f67a6;
+  }
+  html, body { margin: 0; }
+  .banner {
+    position: relative; width: 1584px; height: 396px; overflow: hidden;
+    background:
+      radial-gradient(70% 120% at 0% 0%, #e7ede3 0%, transparent 60%),
+      var(--paper);
+    font-family: "Hanken Grotesk", system-ui, sans-serif; color: var(--ink);
+  }
+  svg.trail { position: absolute; left: 0; top: 0; width: 1584px; height: 396px; }
+  .trail-main { fill: none; stroke: var(--sage); stroke-width: 3; stroke-linecap: round; }
+  .trail-branch { fill: none; stroke: var(--berry); stroke-width: 2.4; stroke-dasharray: 1 8; stroke-linecap: round; }
+  .trail-edge { fill: var(--berry); }
+  .trail-stop { fill: var(--paper); stroke: var(--sage); stroke-width: 3; }
+  .trail text { font: 500 15px "JetBrains Mono", ui-monospace, monospace; fill: var(--berry); }
+  .trail text.pass { fill: var(--sage); font-weight: 600; }
+
+  .g-body { fill: var(--paper); stroke: var(--sage); stroke-width: 2.2; stroke-linejoin: round; }
+  .g-band { fill: none; stroke: var(--sage); stroke-width: 1.6; opacity: .55; }
+  .g-leg { fill: none; stroke: var(--sage); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .g-eye { fill: var(--sage); }
+  .g-tongue { fill: none; stroke: var(--tongue); stroke-width: 2.2; stroke-linecap: round; }
+
+  .copy { position: absolute; right: 96px; top: 64px; width: max-content; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+  .eyebrow { font: 600 17px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .14em; color: var(--muted); }
+  h1 {
+    margin: 14px 0 0; font: 500 78px/1 "Newsreader", Georgia, serif; letter-spacing: -.025em; white-space: nowrap;
+  }
+  h1 em { font-style: italic; color: var(--sage); }
+  .rule { width: 168px; height: 3px; border-radius: 2px; background: var(--berry); margin-top: 14px; }
+  .chips { margin-top: 28px; display: grid; grid-template-columns: repeat(2, max-content); gap: 12px 12px; justify-content: end; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 12px; padding: 10px 20px 10px 14px;
+    border: 1.5px solid var(--line); border-radius: 999px; background: #fbfbf5;
+    font: 600 21px "Hanken Grotesk", system-ui, sans-serif; color: var(--ink);
+  }
+  .chip .mark {
+    display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--pale); color: var(--sage); font: 600 16px "JetBrains Mono", ui-monospace, monospace;
+  }
+  .chip.edge { border-color: transparent; background: var(--berry-soft); color: var(--berry); }
+  .chip.edge .mark { background: var(--berry); color: var(--paper); }
+</style>
+</head>
+<body>
+<div class="banner" id="banner">
+  <svg class="trail" viewBox="0 0 1584 396" aria-hidden="true">
+    <!-- happy path: starts top-left, ends just before the headline -->
+    <path class="trail-main" d="M36 120 C 170 120, 240 92, 380 96 S 540 150, 650 136"/>
+    <circle class="trail-stop" cx="36" cy="120" r="7"/>
+    <circle class="trail-stop" cx="650" cy="136" r="7"/>
+    <text class="pass" x="560" y="164">✓ passed</text>
+
+    <!-- edge cases branching off -->
+    <path class="trail-branch" d="M210 112 C 236 80, 256 56, 292 44"/>
+    <circle class="trail-edge" cx="292" cy="44" r="5.5"/>
+    <text x="306" y="49">✕ 29 February</text>
+
+    <path class="trail-branch" d="M470 112 C 495 84, 515 60, 548 48"/>
+    <circle class="trail-edge" cx="548" cy="48" r="5.5"/>
+    <text x="562" y="53">✕ “Ševelová” in a name field</text>
+
+    <path class="trail-branch" d="M520 124 C 545 160, 570 200, 610 222"/>
+    <circle class="trail-edge" cx="610" cy="222" r="5.5"/>
+    <text x="624" y="227">✕ double-click on “Pay”</text>
+
+    <!-- Geralt, walking the happy path -->
+    <g transform="translate(300 64) scale(.62)">
+      <path class="g-tongue" d="M24 46 l-10 -4 M24 46 l-10 4"/>
+      <path class="g-body" d="M24 46 C 30 34, 46 31, 60 34 C 92 29, 136 33, 160 39 C 182 44, 200 47, 214 49 C 200 52, 182 54, 160 55 C 136 59, 92 61, 60 57 C 46 60, 30 57, 24 46 Z"/>
+      <path class="g-band" d="M84 33 C 80 45, 80 50, 84 59 M104 32 C 100 45, 100 50, 104 60 M124 33 C 120 45, 120 50, 124 59 M144 36 C 140 46, 140 50, 144 57"/>
+      <path class="g-leg" d="M70 56 l-6 13 l-7 2 M70 34 l-6 -13 l-7 -2 M146 56 l6 12 l7 2 M146 37 l6 -12 l7 -2"/>
+      <circle class="g-eye" cx="38" cy="42" r="2.6"/>
+    </g>
+  </svg>
+
+  <div class="copy">
+    <div class="eyebrow">QA ENGINEER · TEST AUTOMATION</div>
+    <h1>Beyond the <em>happy path.</em></h1>
+    <div class="rule"></div>
+    <div class="chips">
+      <span class="chip"><span class="mark">✓</span>Test automation</span>
+      <span class="chip"><span class="mark">✓</span>Risk analysis</span>
+      <span class="chip"><span class="mark">✓</span>Test strategy</span>
+      <span class="chip"><span class="mark">✓</span>Accessibility &amp; SEO</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

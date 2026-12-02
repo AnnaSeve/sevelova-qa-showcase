@@ -25,12 +25,14 @@ const publicFiles = new Map([
   ['python-speedrun/index.html', 'text/html; charset=utf-8'],
   ['python-speedrun/data.js', 'text/javascript; charset=utf-8'],
   ['python-speedrun/pytest-wheels.js', 'text/javascript; charset=utf-8'],
-  ['anna-portrait.webp', 'image/webp']
+  ['anna-portrait.webp', 'image/webp'],
+  ['cv/Anna_Sevelova_CV_EN.pdf', 'application/pdf'],
+  ['cv/Anna_Sevelova_CV_CZ.pdf', 'application/pdf']
 ]);
 
 const catalog = JSON.parse(await readFile(new URL('../server/portfolio-skills.json', import.meta.url), 'utf8'));
 const assets = await Promise.all([...publicFiles].map(async ([name, type]) => {
-  const binary = type.startsWith('image/');
+  const binary = type.startsWith('image/') || type === 'application/pdf';
   const source = name === 'portfolio.js'
     ? [await compileTypeScript('../public/shortlist-humour.ts'), await compileTypeScript('../public/portfolio.ts')].join('\n')
     : await readFile(new URL(`../public/${name}`, import.meta.url), binary ? 'base64' : 'utf8');

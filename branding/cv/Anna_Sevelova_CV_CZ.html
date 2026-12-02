@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8">
+<title>Anna Ševelová · CV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap">
+<style>
+@page { size: A4; margin: 0; }
+:root {
+  --paper: #f6f6ee; --side: #e9eee4; --pale: #dce4d7; --ink: #2c352c; --muted: #4e594d;
+  --sage: #485b49; --line: #c9d3c5; --berry: #8c2d3b;
+  --display: "Newsreader", Georgia, serif; --body: "Hanken Grotesk", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper); }
+body { font: 400 9.1pt/1.5 var(--body); color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+a { color: inherit; text-decoration: none; }
+p, h1, h2, h3, h4, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+em { font-style: italic; color: var(--sage); font-weight: 500; }
+
+.page { position: relative; width: 210mm; height: 297mm; overflow: hidden; break-after: page; display: flex; flex-direction: column;
+  background: radial-gradient(60% 40% at 0% 0%, #e7ede3 0%, transparent 70%), var(--paper); }
+.page:last-child { break-after: auto; }
+
+.head { display: grid; grid-template-columns: 34mm 1fr; gap: 9mm; align-items: center; padding: 14mm 14mm 4mm; }
+.portrait { width: 34mm; height: 40mm; object-fit: cover; object-position: center 22%; border-radius: 5mm; display: block; }
+.eyebrow { font: 600 7.4pt var(--mono); letter-spacing: .14em; color: var(--muted); }
+h1 { font: 500 31pt/1 var(--display); letter-spacing: -.02em; margin-top: 2.2mm; }
+.tagline { font: 500 13pt/1.2 var(--display); margin-top: 1.4mm; }
+.contact { display: flex; align-items: baseline; gap: 2.6mm; margin-top: 4.4mm; font: 500 7.6pt var(--mono); color: var(--muted); white-space: nowrap; }
+.contact .sep { color: var(--line); }
+.trail-fail { font: 500 8px var(--mono); fill: var(--berry); }
+.trail-note { font: 500 8px var(--mono); fill: var(--muted); }
+.links { display: grid; gap: 2.2mm; }
+.link-card { display: grid; gap: .4mm; padding: 2.4mm 3mm; border: .7pt solid var(--line); border-radius: 2.6mm; background: var(--paper); }
+.link-name { font: 600 9pt var(--body); color: var(--sage); }
+.link-card .meta { font: 500 6.8pt var(--mono); }
+.arrow { font-family: var(--mono); font-size: 8pt; }
+
+.trail { display: block; width: calc(100% - 28mm); margin: 0 14mm 2mm; height: auto; }
+.trail-main { fill: none; stroke: var(--sage); stroke-width: 1.6; stroke-linecap: round; }
+.trail-branch { fill: none; stroke: var(--berry); stroke-width: 1.3; stroke-dasharray: 1 4; stroke-linecap: round; }
+.trail-edge { fill: var(--berry); }
+.trail-stop { fill: var(--paper); stroke: var(--sage); stroke-width: 1.6; }
+.trail-pass { font: 600 8.5px var(--mono); fill: var(--sage); }
+
+.cols { flex: 1; display: grid; grid-template-columns: 58mm 1fr; gap: 8mm; padding: 0 14mm 0 0; }
+.side { background: var(--side); border-radius: 0 6mm 0 0; padding: 8mm 6mm 10mm 14mm; display: grid; align-content: start; gap: 8mm; }
+.label { font: 600 7pt var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--sage); padding-bottom: 1.6mm; margin-bottom: 2.4mm; border-bottom: .6pt solid var(--line); }
+.strong { font-weight: 600; }
+.meta { color: var(--muted); font-size: 8.2pt; }
+.mono { font: 500 7.2pt var(--mono); color: var(--muted); letter-spacing: .02em; }
+.checks { display: grid; gap: 2mm; }
+.checks li { display: grid; grid-template-columns: 4mm 1fr; }
+.checks li::before { content: "✓"; font: 600 7.6pt var(--mono); color: var(--sage); }
+.langs { display: grid; gap: 1.4mm; }
+.langs li { display: flex; justify-content: space-between; gap: 3mm; }
+.tech + .tech { margin-top: 4.4mm; }
+.tech .strong { margin-bottom: .6mm; }
+.bookend { margin-top: auto; display: grid; gap: 2mm; }
+.bookend svg { width: 100%; height: auto; display: block; }
+.bookend-link { color: var(--sage); font-weight: 600; }
+
+.main { padding: 8mm 0 12mm; display: flex; flex-direction: column; gap: 8mm; }
+.h { font: 500 17.5pt/1.05 var(--display); letter-spacing: -.01em; margin-bottom: 3mm; }
+.lead { font-size: 9.6pt; color: var(--ink); }
+.job-head { display: flex; gap: 4mm; justify-content: space-between; }
+.role { font: 600 11pt var(--body); margin-top: 1mm; }
+.intro { font-style: italic; color: var(--muted); margin-top: .8mm; }
+.group { margin-top: 4.4mm; }
+.group h4 { font: 600 9.1pt var(--body); color: var(--sage); margin-bottom: 1.4mm; }
+.bullets { display: grid; gap: 1.8mm; }
+.bullets li { display: grid; grid-template-columns: 3.6mm 1fr; }
+.bullets li::before { content: "›"; font: 600 9pt/1.3 var(--mono); color: var(--berry); }
+.project + .project { margin-top: 4.2mm; }
+.project-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4mm 2.5mm; margin-bottom: .6mm; }
+.project-name { font: 600 9.8pt var(--body); }
+.case { color: var(--sage); font-weight: 600; white-space: nowrap; border-bottom: .6pt solid var(--line); }
+
+.mini-head { display: flex; justify-content: space-between; align-items: baseline; padding: 12mm 14mm 0; }
+.mini-name { font: 500 15pt var(--display); }
+.page:not(:first-child) .cols { margin-top: 5mm; }
+</style></head>
+<body>
+<section class="page">
+  <header class="head">
+    <img class="portrait" src="file:///Users/annasevelova/QA%20Showcase/public/anna-portrait.webp" alt="">
+    <div class="head-copy">
+      <p class="eyebrow">QA ENGINEER · AUTOMATIZACE TESTŮ</p>
+      <h1>Anna Ševelová</h1>
+      <p class="tagline">Beyond the <em>happy path.</em></p>
+      <p class="contact">
+        <span>+420 774 139 304</span><span class="sep">·</span>
+        <a href="mailto:sevelova.an@gmail.com">sevelova.an@gmail.com</a><span class="sep">·</span>
+        <span>Brno</span>
+      </p>
+    </div>
+  </header>
+  <svg class="trail" viewBox="0 0 700 58" aria-hidden="true">
+    <path class="trail-main" d="M6 32 C 150 32, 210 20, 340 21 S 560 33, 694 22"/>
+    <path class="trail-branch" data-at=".22" data-dx="40" data-dy="16"/><circle class="trail-edge" r="2.6"/><text class="trail-fail">✕ 29. února</text>
+    <path class="trail-branch" data-at=".55" data-dx="38" data-dy="-14"/><circle class="trail-edge" r="2.6"/><text class="trail-fail">✕ dvojklik na „Zaplatit“</text>
+    <circle class="trail-stop" cx="6" cy="32" r="3.6"/><circle class="trail-stop" cx="694" cy="22" r="3.6"/>
+    <text class="trail-note" x="14" y="50">start</text>
+    <text class="trail-pass" x="686" y="11" text-anchor="end">✓ happy path · passed</text>
+  </svg>
+  <div class="cols">
+    <aside class="side">
+      <section><h2 class="label">Odkazy</h2>
+        <div class="links">
+          <a class="link-card" href="https://sevelova.dev"><span class="link-name">sevelova.dev <span class="arrow">↗</span></span><span class="meta">Portfolio a testy</span></a>
+          <a class="link-card" href="https://www.linkedin.com/in/anna-sevelova/"><span class="link-name">LinkedIn <span class="arrow">↗</span></span><span class="meta">Profil na LinkedInu</span></a>
+        </div>
+      </section>
+      <section><h2 class="label">Vzdělání</h2>
+        <p class="strong">Digitální akademie – Testování</p><p class="meta">Czechitas · 2022</p></section>
+      <section><h2 class="label">Dovednosti</h2>
+        <ul class="checks"><li>Automatizace testů (Playwright, Cypress)</li><li>Testování na základě rizik</li><li>Exploratorní a regresní testování</li><li>Testování API (Postman)</li><li>Audity přístupnosti a WCAG</li><li>Technické SEO a testování migrací</li><li>Testování s podporou AI</li></ul></section>
+      <section><h2 class="label">Jazyky</h2>
+        <ul class="langs"><li><span>Čeština</span><span class="meta">rodilá mluvčí</span></li><li><span>Angličtina</span><span class="meta">B2</span></li></ul></section>
+    </aside>
+    <main class="main">
+      <section><h2 class="h">O <em>mně.</em></h2><p class="lead">QA Engineer s více než čtyřletou praxí na mezinárodních webových a mobilních projektech. Propojuji funkční a exploratorní testování s automatizací, plánováním na základě rizik, podporou releasů a koordinací QA aktivit. Mám zkušenosti s migracemi CMS citlivými na SEO, dlouhodobou údržbou platforem, přístupností a výkonem webu.</p></section>
+      <section>
+        <h2 class="h">Pracovní <em>zkušenosti.</em></h2>
+        <div class="job-head"><span class="mono">2022 – současnost</span><span class="mono">NOTUM Technologies</span></div>
+        <h3 class="role">QA Software Tester / QA Engineer</h3>
+        <p class="intro">Testování různorodých klientských projektů od migrací po dlouhodobý rozvoj a údržbu webových aplikací.</p>
+        <div class="group"><h4>Testovací strategie, komunikace a releasy</h4><ul class="bullets"><li>Plánuji a provádím funkční, exploratorní, integrační, regresní, cross-browser a E2E testování s ohledem na rizika, rozsah a priority projektu.</li><li>Připravuji testovací strategie a checklisty, identifikuji kritické scénáře a integrační rizika a komunikuji nálezy i rizika vydání.</li><li>Koordinuji QA aktivity v distribuovaných týmech; upřesňuji očekávané chování s vývojáři, projektovými manažery a zahraničními klienty.</li></ul></div><div class="group"><h4>Automatizace a technické testování</h4><ul class="bullets"><li>Tvořím, rozšiřuji a udržuji automatizované testy v Playwright a Cypress pomocí JavaScriptu a TypeScriptu, včetně smoke, regresních a formulářových scénářů.</li><li>Pracuji s vizuální regresí a automatickými kontrolami v CI; analyzuji selhání testů a odlišuji skutečné změny aplikace od průběžně měněného obsahu.</li><li>Testuji API pomocí Postmanu a ověřuji vazby mezi CMS obsahem, uživatelským rozhraním a návaznými službami.</li></ul></div><div class="group"><h4>Přístupnost, SEO, migrace a AI</h4><ul class="bullets"><li>Ověřuji migrace CMS se zaměřením na konzistenci obsahu, navigaci, URL a přesměrování i rizika pro organickou návštěvnost.</li><li>Provádím kontroly technického SEO, přístupnosti pomocí axe a principů WCAG a výkonu pomocí Lighthouse CI; připravuji nálezy a ověřuji opravy.</li><li>Využívám ChatGPT, Claude Code a Codex při analýze požadavků, návrhu scénářů, ladění a refaktoringu testů; výstupy AI vždy kriticky vyhodnocuji.</li></ul></div>
+      </section>
+    </main>
+  </div>
+</section>
+<section class="page">
+  <header class="mini-head">
+    <span class="mini-name">Anna Ševelová</span>
+    <span class="mono">QA ENGINEER · AUTOMATIZACE TESTŮ</span>
+  </header>
+  <div class="cols">
+    <aside class="side">
+      <section><h2 class="label">Technické znalosti</h2>
+        <div class="tech"><p class="strong">Automatizace</p><p class="meta">Playwright · Cypress · TypeScript · JavaScript · E2E · smoke/regresní testy · vizuální regrese</p></div><div class="tech"><p class="strong">QA přístupy</p><p class="meta">Risk-based testování · exploratorní testování · API (Postman) · validace releasů · dokumentace</p></div><div class="tech"><p class="strong">Kvalita webu</p><p class="meta">Přístupnost · axe · WCAG · technické SEO · Lighthouse CI · výkon · testování migrací</p></div><div class="tech"><p class="strong">Nástroje</p><p class="meta">Git · GitHub · Bitbucket · Jira · Azure DevOps · BrowserStack · Strapi · Next.js · React · Vue</p></div><div class="tech"><p class="strong">AI v práci</p><p class="meta">ChatGPT · Claude Code · Codex · návrh scénářů · analýza požadavků · podpora kódování a ověřování výstupů</p></div>
+      </section>
+    </aside>
+    <main class="main">
+      <section>
+        <h2 class="h">Vybrané <em>projekty.</em></h2>
+        
+          <div class="project">
+            <p class="project-head"><span class="project-name">Axi — QA Lead</span><span class="mono">Migrace a průběžný rozvoj multiregionálního webu</span></p>
+            <p>Vedla jsem QA aktivity při migraci webu Axi z Umbraco na Strapi a Next.js pro platformu s více než 20 jazykovými a regionálními verzemi. Plánovala jsem testování podle rizik a priorit releasů, koordinovala spolupráci s vývojáři a QA týmem klienta a komunikovala nálezy i rizika vydání. Navrhla jsem automatizovanou testovací infrastrukturu, udržovala testy v Cypressu a později v Playwrightu a prováděla funkční testování, vizuální regresi, audity přístupnosti a technického SEO. <a class="case" href="https://www.notum.tech/case-studies/axi-umbraco-to-strapi-migration">Případová studie ↗</a></p>
+          </div>
+          <div class="project">
+            <p class="project-head"><span class="project-name">Meilisearch</span><span class="mono">Migrace CMS</span></p>
+            <p>Testování migrace a SEO citlivých oblastí s důrazem na ochranu organické návštěvnosti. <a class="case" href="https://www.notum.tech/case-studies/how-we-helped-meilisearch-to-get-the-most-out-of-strapi">Případová studie ↗</a></p>
+          </div>
+          <div class="project">
+            <p class="project-head"><span class="project-name">Strapi.io</span><span class="mono">Dlouhodobá údržba webu</span></p>
+            <p>Průběžné QA webu, kontroly přístupnosti a technického SEO. <a class="case" href="https://www.notum.tech/case-studies/official-strapi-io-website-long-term-maintenance">Případová studie ↗</a></p>
+          </div>
+          <div class="project">
+            <p class="project-head"><span class="project-name">Direct</span><span class="mono">Migrace více značek do CMS</span></p>
+            <p>Testování migrace více značek do CMS napříč několika weby. <a class="case" href="https://www.notum.tech/case-studies/direct-insurance-multi-brand-strapi-migration">Případová studie ↗</a></p>
+          </div>
+          <div class="project">
+            <p class="project-head"><span class="project-name">Docmine</span><span class="mono">Interaktivní mediální projekty</span></p>
+            <p>Testování interaktivních příběhů a mediálních formátů. <a class="case" href="https://www.notum.tech/case-studies/long-term-partnership-with-docmine-to-power-top-swiss-news-outlets">Případová studie ↗</a></p>
+          </div>
+          <div class="project">
+            <p class="project-head"><span class="project-name">Mobilní aplikace</span><span class="mono">Menší klientské projekty</span></p>
+            <p>Funkční testování, mj. aplikace pro plánování leteckého výcviku.</p>
+          </div>
+      </section>
+      <section>
+        <h2 class="h">Vlastní <em>projekty.</em></h2>
+        
+          <div class="project">
+            <p class="project-head"><span class="project-name">Trailhead</span><span class="mono">Playwright · TypeScript · UI a API testy</span></p>
+            <p>Fiktivní aplikace pro rezervaci horských túr se skutečnými pravidly rezervací. Testy v Playwrightu posílají souběžné požadavky na poslední volná místa, ověřují, že rezervace přežije obnovení stránky, a že zrušení vrátí kapacitu. <a class="case" href="https://sevelova.dev/case-studies/trailhead/tests">Zobrazit testy ↗</a></p>
+          </div>
+          <div class="project">
+            <p class="project-head"><span class="project-name">sevelova.dev</span><span class="mono">Playwright · axe · UI, API a přístupnost</span></p>
+            <p>Moje portfolio je zároveň aplikace, kterou má smysl testovat: vyhledávatelný katalog dovedností, předpřipravené sady, shortlist, který přežije obnovení stránky, a checkout s odesláním poptávky. Vše pokrývají testy v Playwrightu a kontroly přístupnosti pomocí axe. <a class="case" href="https://sevelova.dev/case-studies/portfolio/tests">Zobrazit testy ↗</a></p>
+          </div>
+      </section>
+      <section>
+        <h2 class="h">Předchozí <em>praxe.</em></h2>
+        <div class="job-head"><span class="mono">Manufaktura</span></div>
+        <h3 class="role">Vedoucí prodejny</h3>
+        <p>Řídila jsem každodenní provoz prodejny s důrazem na vedení a motivaci týmu, organizaci odpovědností a udržení standardů zákaznického servisu.</p>
+      </section>
+      <footer class="bookend">
+        <svg viewBox="0 0 420 30" aria-hidden="true">
+          <path class="trail-main" d="M4 22 C 90 22, 140 12, 230 13 S 360 20, 412 12"/>
+          <path class="trail-branch" data-at=".4" data-dx="34" data-dy="-10"/><circle class="trail-edge" r="2.2"/><text class="trail-fail">✕ 404</text>
+          <circle class="trail-stop" cx="4" cy="22" r="3"/><circle class="trail-stop" cx="412" cy="12" r="3"/>
+        </svg>
+        <p><a class="mono bookend-link" href="https://sevelova.dev">✓ sevelova.dev</a><span class="mono"> · Portfolio, testy a případové studie</span></p>
+      </footer>
+    </main>
+  </div>
+</section>
+<script>
+// Attach every dotted edge-case branch exactly to the happy path, then put its dot at the end.
+for (const svg of document.querySelectorAll('svg')) {
+  const main = svg.querySelector('.trail-main');
+  if (!main) continue;
+  const length = main.getTotalLength();
+  for (const branch of svg.querySelectorAll('.trail-branch[data-at]')) {
+    const p = main.getPointAtLength(length * Number(branch.dataset.at));
+    const dx = Number(branch.dataset.dx), dy = Number(branch.dataset.dy);
+    const end = { x: p.x + dx, y: p.y + dy };
+    branch.setAttribute('d', ['M', p.x, p.y, 'C', p.x + dx * .25, p.y + dy * .7, p.x + dx * .55, p.y + dy, end.x, end.y].join(' '));
+    const dot = branch.nextElementSibling;
+    if (dot?.classList.contains('trail-edge')) { dot.setAttribute('cx', end.x); dot.setAttribute('cy', end.y); }
+    const label = dot?.nextElementSibling;
+    if (label?.classList.contains('trail-fail')) { label.setAttribute('x', end.x + 6); label.setAttribute('y', end.y + 3); }
+  }
+}
+</script></body></html>

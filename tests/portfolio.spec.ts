@@ -442,3 +442,23 @@ test('adding skills shows a temporary toast and announces contextual feedback', 
   await expect(toast.locator('#toast-context')).toHaveText('Machines and humans working together. As they should.');
   await expect(page.locator('#cart-status')).toHaveText('Playwright added to your shortlist. Machines and humans working together. As they should.');
 });
+
+test('About offers the CV as English and Czech PDF downloads', async ({ page, request }) => {
+  await page.goto('/about-me');
+  const cvs = [
+    ['Download CV, English (PDF)', '/cv/Anna_Sevelova_CV_EN.pdf'],
+    ['Download CV, Čeština (PDF)', '/cv/Anna_Sevelova_CV_CZ.pdf']
+  ] as const;
+  for (const [name, path] of cvs) {
+    const link = page.getByRole('link', { name });
+    await expect(link).toHaveAttribute('href', path);
+    await expect(link).toHaveAttribute('download', '');
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toBe('application/pdf');
+    expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
+  }
+  const download = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Download CV, English (PDF)' }).click();
+  expect((await download).suggestedFilename()).toBe('Anna_Sevelova_CV_EN.pdf');
+});
