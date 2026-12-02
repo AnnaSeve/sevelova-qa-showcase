@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <!-- page-metadata -->
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="color-scheme" content="light dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap">
+  <title>Anna Ševelová | QA Portfolio</title>
+  <link rel="stylesheet" href="/portfolio.css">
+  <script type="module" src="/portfolio.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-top">
+    <div class="wrap top-row">
+      <a class="wordmark" href="/" aria-label="anna. Home">anna<span class="logo-dot" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9"/><path d="M5.5 10.5l3 3 6-6.5"/></svg></span></a>
+      <nav id="portfolio-nav" aria-label="Main navigation">
+        <a href="/" data-route="home">Home</a>
+        <a href="/about-me" data-route="about-me">About me</a>
+        <a href="/skills" data-route="skills">Skills</a>
+        <a href="/experience" data-route="experience">Experience</a>
+        <a href="/case-studies" data-route="case-studies">Case studies</a>
+      </nav>
+      <button type="button" class="cart-trigger" id="open-cart">Shortlist <span id="cart-count">0</span></button>
+      <button type="button" class="outline" id="portfolio-menu-toggle" aria-label="Menu" aria-haspopup="dialog" aria-controls="portfolio-menu" aria-expanded="false" hidden>
+        <span class="portfolio-menu-icon" aria-hidden="true"></span>
+      </button>
+      <dialog id="portfolio-menu" aria-labelledby="portfolio-menu-title">
+        <form method="dialog" class="close-form"><button type="submit" aria-label="Close menu" autofocus>×</button></form>
+        <h2 id="portfolio-menu-title">Menu</h2>
+      </dialog>
+    </div>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <!-- page:home -->
+    <section class="hero wrap" aria-labelledby="intro-title">
+      <div>
+        <p class="eyebrow">Anna Ševelová · QA & test automation</p>
+        <h1 id="intro-title">Beyond the<br> <em>happy path.</em></h1>
+        <div class="intro">
+          <p>I'm Anna, a QA Engineer with an analytical mind, a rather versatile technical background and an unreasonable amount of curiosity.</p>
+          <p>I believe good software deserves more than a few passing tests. I care about how things work, how people use them and whether they actually make sense.</p>
+        </div>
+      </div>
+      <figure class="hero-portrait">
+        <img src="/anna-portrait.webp" alt="Anna Ševelová smiling, with Geralt, her blue-tongued skink, on her arm." width="733" height="1100" fetchpriority="high">
+      </figure>
+    </section>
+    <div class="trail wrap">
+      <div class="trail-scroll">
+        <svg viewBox="0 0 1040 190" role="img" aria-label="The happy path passes. Three side paths mark edge cases: 0 guests, two bookings for the last spot, and an expired session.">
+          <path class="trail-main" d="M8 120 C 160 120, 220 96, 360 96 S 560 128, 700 110 S 900 70, 1030 70"/>
+          <path class="trail-branch d1" d="M250 104 C 280 130, 300 156, 340 168"/>
+          <circle class="trail-edge d1" cx="340" cy="168" r="5"/>
+          <text class="trail-fail d1" x="352" y="172">✕ 0 guests</text>
+          <path class="trail-branch d2" d="M560 118 C 590 90, 610 56, 650 40"/>
+          <circle class="trail-edge d2" cx="650" cy="40" r="5"/>
+          <text class="trail-fail d2" x="662" y="44">✕ two bookings, last spot</text>
+          <path class="trail-branch d3" d="M790 98 C 820 124, 845 146, 875 156"/>
+          <circle class="trail-edge d3" cx="875" cy="156" r="5"/>
+          <text class="trail-fail d3" x="887" y="160">✕ session expired</text>
+          <circle class="trail-stop" cx="8" cy="120" r="6"/>
+          <circle class="trail-stop" cx="1030" cy="70" r="6"/>
+          <text x="20" y="146">start</text>
+          <text class="trail-pass" x="868" y="56">✓ happy path · passed</text>
+        </svg>
+      </div>
+    </div>
+    <section class="home-about wrap" aria-labelledby="about-title">
+      <h2 id="about-title">One QA.<br> <em>Many applications.</em></h2>
+      <div class="about-copy">
+        <p>I like difficult questions, independent investigations and understanding the bigger picture. I also come with a healthy dose of scepticism and a killer sense of humour.</p>
+        <p><a class="text-link" href="/about-me">More about me</a></p>
+      </div>
+    </section>
+    <section class="wrap shortlist-banner" aria-labelledby="shortlist-heading">
+      <div>
+        <h2 id="shortlist-heading">Configure your <em>QA.</em></h2>
+        <p>Pick the skills and qualities your team needs. Send me your shortlist to give our first conversation a head start.</p>
+        <dl class="banner-receipt" aria-label="Order summary preview">
+          <div><dt>QA engineer</dt><dd>1</dd></div>
+          <div><dt>Selected skills</dt><dd data-receipt-count>0</dd></div>
+          <div><dt>Reptile</dt><dd>not included</dd></div>
+        </dl>
+      </div>
+      <a class="button" href="/skills">Build a shortlist</a>
+    </section>
+    <section class="home-featured" aria-labelledby="featured-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><h2 id="featured-title">QA in <em>practice.</em></h2><p>From multilingual migrations to smart TV apps, I adapt my testing to what each product actually needs.</p></div>
+          <a class="text-link" href="/experience">See all projects</a>
+        </div>
+        <div class="featured-grid">
+          <article class="featured-card">
+            <p class="featured-type">Project · QA leadership</p>
+            <h3>Axi</h3>
+            <p>I led QA for a website migration spanning more than 20 language and regional versions.</p>
+            <a href="/experience#project-axi">Explore the Axi project</a>
+          </article>
+          <article class="featured-card">
+            <p class="featured-type">Project · QA strategy</p>
+            <h3>Scenic Group</h3>
+            <p>I planned the testing, supported a junior QA through the handover, and stayed on as a consultant.</p>
+            <a href="/experience#project-scenic">Explore the Scenic Group project</a>
+          </article>
+          <article class="featured-card">
+            <p class="featured-type">Case study · Playwright</p>
+            <h3>Trailhead</h3>
+            <p>A fictional hiking app with real booking rules. See what happens when two people try to book the last spots.</p>
+            <a href="/case-studies#trailhead-case">Explore the Trailhead case study</a>
+          </article>
+        </div>
+      </div>
+    </section>
+    <!-- endpage -->
+    <!-- page:about-me -->
+    <section class="hero wrap" aria-labelledby="about-page-title">
+      <div>
+        <p class="eyebrow">About me</p>
+        <h1 class="page-title" id="about-page-title">One QA.<br> <em>Many applications.</em></h1>
+        <div class="intro">
+          <p>Over four years in software quality assurance have equipped me with a rather eclectic collection of skills. From Playwright automation and API testing to accessibility, technical SEO, QA strategy and large-scale website migrations.</p>
+          <p>I come with a healthy dose of scepticism and a killer sense of humour.</p>
+          <p>Since QA engineers don't usually come with a product catalogue, I decided to make one. Pick the skills your team needs and get in touch.</p>
+        </div>
+        <a class="text-link" href="/skills">Explore my skills</a>
+      </div>
+      <figure class="hero-portrait">
+        <img src="/anna-portrait.webp" alt="Anna Ševelová smiling, with Geralt, her blue-tongued skink, on her arm." width="733" height="1100">
+      </figure>
+    </section>
+    <section class="about-method wrap" aria-labelledby="method-title">
+      <blockquote class="pull-quote"><p>I like difficult questions, independent investigations and understanding the bigger picture.</p></blockquote>
+      <div>
+        <p class="eyebrow">How I work</p>
+        <h2 id="method-title">Test cases, <em>not checklists.</em></h2>
+        <ul class="method-list" role="list">
+          <li><span class="mark" aria-hidden="true">✓</span>I explore a feature before I script it.</li>
+          <li><span class="mark" aria-hidden="true">✓</span>I check how people actually use the product, not only whether it loads.</li>
+          <li><span class="mark" aria-hidden="true">✓</span>I keep the bigger picture in view: release risks, integrations and the other teams involved.</li>
+          <li><span class="mark" aria-hidden="true">✓</span>I automate what’s worth repeating and keep it maintained.</li>
+          <li class="is-edge"><span class="mark" aria-hidden="true">✕</span><span class="sr-only">What I don’t do: </span>Assume the happy path is the only one.</li>
+        </ul>
+      </div>
+    </section>
+    <!-- endpage -->
+    <!-- page:case-studies -->
+    <section class="work wrap" aria-labelledby="cases-title">
+      <h1 class="page-title" id="cases-title">Case <em>studies.</em></h1>
+      <p class="intro">Try the projects and see what they test.</p>
+      <div class="case-list">
+        <article class="featured-card" id="trailhead-case" aria-labelledby="trailhead-title">
+          <p class="featured-type">Playwright · TypeScript · UI and API testing</p>
+          <h2 id="trailhead-title">Trailhead</h2>
+          <p>Can two people book the last spots? In this fictional guided-hike app, a Playwright API test sends two booking requests against the same inventory and checks that only one succeeds. The browser test books the last places, reloads to check the reservation is still there, then cancels it and checks the hike can be booked again.</p>
+          <p>To try the browser flow, open Ember Ridge Traverse, reserve four places, then cancel from My reservations.</p>
+          <div class="case-actions">
+            <a class="button" href="/trailhead">Try the Trailhead demo</a>
+            <a class="text-link" href="/case-studies/trailhead/tests#browser-booking">Read the browser test</a>
+            <a class="text-link" href="/case-studies/trailhead/tests#api-booking">Read the API test</a>
+          </div>
+        </article>
+        <article class="featured-card" id="portfolio-case" aria-labelledby="portfolio-case-title">
+          <p class="featured-type">Playwright · TypeScript · UI, API and accessibility</p>
+          <h2 id="portfolio-case-title">This portfolio</h2>
+          <p>I wanted a portfolio that could double as an app worth testing. Borrowing a shopping flow gave me a reason to build a searchable catalogue, preset skill sets, a shortlist that survives reloading, and a checkout that sends an inquiry.</p>
+          <p>Each step creates a different question for the tests. Do selections survive navigation? Does a preset keep skills I’ve already chosen? Does checkout send the right skills and quantities? Can someone still get in touch if direct email fails?</p>
+          <div class="case-actions">
+            <a class="button" href="/skills">Try the shortlist</a>
+            <a class="text-link" href="/case-studies/portfolio/tests">Read the portfolio tests</a>
+          </div>
+          <details class="case-resource">
+            <summary>Testing infrastructure <span class="hint">· Write-up TBD</span></summary>
+            <p>Playwright starts a local server with an isolated, in-memory SQLite database. An email test adapter exercises the send flow without contacting anyone. The suite runs with desktop Chromium and a mobile viewport and uses axe for selected accessibility checks.</p>
+          </details>
+          <p class="hint">GitHub repository · TBD</p>
+        </article>
+        <article class="featured-card" id="python-case" aria-labelledby="python-title">
+          <p class="featured-type">Python · pytest · Interactive learning</p>
+          <h2 id="python-title">Python Speedrun</h2>
+          <p>Claude built this browser-based playground for my Python and pytest practice. In the pytest lessons, you write tests against a correct implementation and then see whether those same tests catch deliberately introduced bugs. It’s a practical way to see what your assertions actually cover.</p>
+          <div class="speedrun-gallery">
+            <a href="/speedrun-python.jpg"><img src="/speedrun-python.jpg" alt="Python Speedrun lesson on numbers, text and None" width="1250" height="850" loading="lazy"></a>
+            <a href="/speedrun-pytest.jpg"><img src="/speedrun-pytest.jpg" alt="Python Speedrun’s first pytest lesson and test editor" width="1250" height="850" loading="lazy"></a>
+          </div>
+          <div class="case-actions">
+            <a class="button" href="/python-speedrun/">Open the playground</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <!-- endpage -->
+    <!-- page:portfolio-tests -->
+    <section class="work wrap" aria-labelledby="test-showcase-title">
+      <a class="text-link" href="/case-studies#portfolio-case">← Back to case studies</a>
+      <h1 class="page-title test-showcase-title" id="test-showcase-title">Portfolio Playwright tests.</h1>
+      <p class="intro">Follow a visitor from Skills through Checkout, then look at what the catalogue and contact APIs validate.</p>
+      <!-- test-showcase -->
+      <p class="sr-only" id="test-copy-status" role="status"></p>
+    </section>
+    <!-- endpage -->
+    <!-- page:trailhead-tests -->
+    <section class="work wrap" aria-labelledby="test-showcase-title">
+      <a class="text-link" href="/case-studies#trailhead-case">← Back to case studies</a>
+      <h1 class="page-title test-showcase-title" id="test-showcase-title">Trailhead Playwright tests.</h1>
+      <!-- test-showcase -->
+      <p class="sr-only" id="test-copy-status" role="status"></p>
+    </section>
+    <!-- endpage -->
+    <!-- page:not-found -->
+    <section class="work wrap not-found" aria-labelledby="not-found-title">
+      <div>
+        <p class="eyebrow">HTTP 404</p>
+        <h1 class="page-title" id="not-found-title">Off the <em>happy path.</em></h1>
+        <p class="intro">This page doesn’t exist — but finding it means you’re testing properly.</p>
+        <div class="dialog-actions"><a class="button" href="/">Home</a><a class="button" href="/skills">Skills</a></div>
+      </div>
+      <div class="geralt-panel">
+        <svg class="geralt" viewBox="0 0 220 90" aria-hidden="true">
+          <path class="g-cliff" d="M8 70 H 120 L 120 88"/>
+          <path class="g-ground" d="M132 82 C 160 82, 190 84, 214 86"/>
+          <g transform="translate(-6 -6) scale(.62)">
+            <path class="g-tongue" d="M24 46 l-10 -4 M24 46 l-10 4"/>
+            <path class="g-body" d="M24 46 C 30 34, 46 31, 60 34 C 92 29, 136 33, 160 39 C 182 44, 200 47, 214 49 C 200 52, 182 54, 160 55 C 136 59, 92 61, 60 57 C 46 60, 30 57, 24 46 Z"/>
+            <path class="g-band" d="M84 33 C 80 45, 80 50, 84 59 M104 32 C 100 45, 100 50, 104 60 M124 33 C 120 45, 120 50, 124 59 M144 36 C 140 46, 140 50, 144 57"/>
+            <path class="g-leg" d="M70 56 l-6 13 l-7 2 M70 34 l-6 -13 l-7 -2 M146 56 l6 12 l7 2 M146 37 l6 -12 l7 -2"/>
+            <circle class="g-eye" cx="38" cy="42" r="2.6"/>
+          </g>
+          <text class="g-label" x="150" y="40" font-size="22">404</text>
+        </svg>
+      </div>
+    </section>
+    <!-- endpage -->
+    <!-- page:skills -->
+    <section class="shelf" id="shelf" aria-labelledby="shelf-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><h1 class="page-title" id="shelf-title">Pick what <em>matters.</em></h1><p>Add anything you’d like to talk about in an interview.</p></div>
+        </div>
+        <section class="role-presets" id="role-presets" aria-labelledby="presets-title">
+          <div>
+            <h2 id="presets-title">What's on your QA agenda?</h2>
+            <p>Not sure where to start? I've put together a few combinations of skills based on the kinds of challenges I've encountered in my work. Pick whichever fits your needs and customise it from there.</p>
+          </div>
+          <p id="presets-status" role="status">Loading shortlist starters…</p>
+          <button type="button" class="outline" id="retry-presets" hidden>Retry loading starters</button>
+          <div class="preset-options" id="preset-options" role="group" aria-label="QA tasks" hidden></div>
+          <div id="preset-preview" class="preset-preview" hidden>
+            <h3 id="preset-name"></h3>
+            <p id="preset-description"></p>
+            <h4 id="preset-skills-label">Included skills</h4>
+            <ul id="preset-skills" class="preset-skills" role="list" aria-labelledby="preset-skills-label"></ul>
+            <button type="button" class="button" id="add-preset">Add this skill set</button>
+          </div>
+        </section>
+        <div class="shelf-controls">
+          <div class="filters" role="group" aria-label="Filter shortlist items">
+            <button type="button" data-filter="all" aria-pressed="true">All skills</button>
+            <button type="button" data-filter="testing" aria-pressed="false">Testing &amp; quality assurance</button>
+            <button type="button" data-filter="automation" aria-pressed="false">Automation &amp; technical skills</button>
+            <button type="button" data-filter="strategy" aria-pressed="false">Strategy &amp; analytical skills</button>
+            <button type="button" data-filter="tools" aria-pressed="false">Tools &amp; platforms</button>
+            <button type="button" data-filter="working" aria-pressed="false">Ways of working</button>
+          </div>
+          <label class="skill-search">Find a skill <input id="skill-search" type="search" placeholder="e.g. Playwright or accessibility"></label>
+          <p id="skill-count" role="status"></p>
+        </div>
+        <div class="empty-state" id="skills-empty" hidden>
+          <div class="geralt-panel">
+            <svg class="geralt" viewBox="0 0 220 90" aria-hidden="true">
+              <path class="g-ground" d="M10 78 H 210"/>
+              <path class="g-tongue" d="M24 46 l-10 -4 M24 46 l-10 4"/>
+              <path class="g-body" d="M24 46 C 30 34, 46 31, 60 34 C 92 29, 136 33, 160 39 C 182 44, 200 47, 214 49 C 200 52, 182 54, 160 55 C 136 59, 92 61, 60 57 C 46 60, 30 57, 24 46 Z"/>
+              <path class="g-band" d="M84 33 C 80 45, 80 50, 84 59 M104 32 C 100 45, 100 50, 104 60 M124 33 C 120 45, 120 50, 124 59 M144 36 C 140 46, 140 50, 144 57"/>
+              <path class="g-leg" d="M70 56 l-6 13 l-7 2 M70 34 l-6 -13 l-7 -2 M146 56 l6 12 l7 2 M146 37 l6 -12 l7 -2"/>
+              <circle class="g-eye" cx="38" cy="42" r="2.6"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Nothing <em>here.</em></h2>
+            <p id="skills-empty-text">Geralt searched every card. Try “Playwright” or “accessibility”.</p>
+            <button type="button" class="outline" id="reset-skills" hidden>Clear filters</button>
+          </div>
+        </div>
+        <div class="cards" id="skills"></div>
+        <noscript>Enable JavaScript to build a shortlist, or email Anna using the link below.</noscript>
+      </div>
+    </section>
+    <!-- endpage -->
+    <!-- page:experience -->
+    <section class="work wrap" id="work" aria-labelledby="work-title">
+      <h1 class="page-title" id="work-title">What I’ve <em>tested.</em></h1>
+      <article class="experience">
+        <div><h3>QA Engineer · NOTUM Technologies</h3><p class="experience-date">2022–present</p></div>
+        <p>I plan testing around release risks, automate critical user journeys, and coordinate QA with developers and client teams. My work spans CMS migrations, long-term platform maintenance, and mobile projects.</p>
+      </article>
+      <div class="work-accordion timeline">
+        <details class="work-project" id="project-axi" name="portfolio-projects">
+          <summary><h3>Axi · QA Lead</h3><span class="project-context">Multiregion website migration</span></summary>
+          <div class="project-detail">
+            <nav class="project-skills" aria-label="Skills used on this project">
+              <a href="/skills#skill-playwright">Playwright</a>
+              <a href="/skills#skill-cypress">Cypress</a>
+              <a href="/skills#skill-coordination">QA coordination</a>
+              <a href="/skills#skill-accessibility">Accessibility testing</a>
+            </nav>
+            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕ </span>20+ language and regional versions</span></p>
+            <p>I led QA for the migration from Umbraco to Strapi and Next.js across more than 20 language and regional versions. I planned testing around release priorities and integration risks, coordinated coverage with developers and the client’s QA team, and communicated findings and release risks.</p>
+            <p>I designed the automated test setup and maintained suites in Cypress, then Playwright. I combined functional testing and visual regression with accessibility and technical SEO checks to cover the risks that mattered to the release.</p>
+            <a href="https://www.notum.tech/case-studies/axi-umbraco-to-strapi-migration">Read the Notum case study<span class="sr-only"> for Axi</span></a>
+          </div>
+        </details>
+        <details class="work-project" id="project-scenic" name="portfolio-projects">
+          <summary><h3>Scenic Group · QA strategy &amp; consulting</h3><span class="project-context">Enterprise migration from Sitecore to Strapi</span></summary>
+          <div class="project-detail">
+            <nav class="project-skills" aria-label="Skills used on this project">
+              <a href="/skills#skill-test-strategy">Test strategy</a>
+              <a href="/skills#skill-coordination">QA coordination</a>
+              <a href="/skills#skill-migrations">Website migration testing</a>
+            </nav>
+            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕ </span>handover mid-project</span></p>
+            <p>I prepared the test strategy and test plan for Scenic Group’s migration from Sitecore to Strapi. The plan gave the team a shared starting point for what to test and how to organise the work.</p>
+            <p>I handed the project over to a junior QA colleague and supported them as they got familiar with the project and gradually took ownership of testing. After the handover, I stayed involved as a QA consultant to help with questions and testing decisions as the project progressed.</p>
+            <a href="https://www.notum.tech/case-studies/from-twelve-websites-to-one-platform-scenic-groups-enterprise-migration-from-sitecore-to-strapi">Read the Notum case study<span class="sr-only"> for Scenic Group</span></a>
+          </div>
+        </details>
+        <details class="work-project" id="project-meilisearch" name="portfolio-projects">
+          <summary><h3>Meilisearch · CMS migration</h3><span class="project-context">SEO-sensitive migration</span></summary>
+          <div class="project-detail">
+            <nav class="project-skills" aria-label="Skills used on this project">
+              <a href="/skills#skill-seo">Technical SEO testing</a>
+              <a href="/skills#skill-migrations">Website migration testing</a>
+              <a href="/skills#skill-cms">CMS testing</a>
+            </nav>
+            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕ </span>visitors arriving through old links</span></p>
+            <p>I tested the CMS migration with a focus on changes that could affect organic search traffic. My QA work covered migrated content, URL behaviour, and redirects, with particular attention to what happened when visitors arrived through existing links.</p>
+            <p>I treated content consistency and search visibility as release risks alongside the behaviour of the site itself.</p>
+            <a href="https://www.notum.tech/case-studies/how-we-helped-meilisearch-to-get-the-most-out-of-strapi">Read the Notum case study<span class="sr-only"> for Meilisearch</span></a>
+          </div>
+        </details>
+        <details class="work-project" id="project-strapi" name="portfolio-projects">
+          <summary><h3>Strapi.io · Platform QA</h3><span class="project-context">Ongoing website maintenance</span></summary>
+          <div class="project-detail">
+            <nav class="project-skills" aria-label="Skills used on this project">
+              <a href="/skills#skill-strapi">Strapi</a>
+              <a href="/skills#skill-accessibility">Accessibility testing</a>
+              <a href="/skills#skill-seo">Technical SEO testing</a>
+            </nav>
+            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕ </span>regressions in existing journeys</span></p>
+            <p>I supported ongoing QA for the official Strapi website as it evolved. I checked changes in the context of existing user journeys and revisited areas where a release could introduce regressions.</p>
+            <p>Accessibility and technical SEO were recurring parts of my work. I reported findings and verified fixes so those checks could inform ongoing releases.</p>
+            <a href="https://www.notum.tech/case-studies/official-strapi-io-website-long-term-maintenance">Read the Notum case study<span class="sr-only"> for Strapi.io</span></a>
+          </div>
+        </details>
+        <details class="work-project" id="project-direct" name="portfolio-projects">
+          <summary><h3>Direct · Multibrand migration</h3><span class="project-context">Shared CMS across brand websites</span></summary>
+          <div class="project-detail">
+            <nav class="project-skills" aria-label="Skills used on this project">
+              <a href="/skills#skill-migrations">Website migration testing</a>
+              <a href="/skills#skill-cms">CMS testing</a>
+              <a href="/skills#skill-detail">Attention to detail</a>
+            </nav>
+            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕ </span>differences between brands</span></p>
+            <p>I tested the migration of several brand websites into a shared CMS. My focus was on verifying migrated content and site behaviour across brands, including differences that could be missed by testing a single site.</p>
+            <p>I looked at both shared behaviour and brand-specific pages, routes, and content so issues could be reported with the affected site clearly identified.</p>
+            <a href="https://www.notum.tech/case-studies/direct-insurance-multi-brand-strapi-migration">Read the Notum case study<span class="sr-only"> for Direct</span></a>
+          </div>
+        </details>
+        <details class="work-project" id="project-docmine" name="portfolio-projects">
+          <summary><h3>Docmine · Interactive media</h3><span class="project-context">Digital storytelling projects</span></summary>
+          <div class="project-detail">
+            <nav class="project-skills" aria-label="Skills used on this project">
+              <a href="/skills#skill-exploratory">Exploratory testing</a>
+              <a href="/skills#skill-functional">Functional testing</a>
+              <a href="/skills#skill-user">Product thinking</a>
+            </nav>
+            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕ </span>interactions beyond page load</span></p>
+            <p>I tested interactive stories and other media formats. My role was to follow the reader’s journey through the experience and verify that the interactive elements worked as intended alongside the editorial content.</p>
+            <p>I used functional and exploratory testing to look at how people move through these stories, including interactions beyond simply loading the page.</p>
+            <a href="https://www.notum.tech/case-studies/long-term-partnership-with-docmine-to-power-top-swiss-news-outlets">Read the Notum case study<span class="sr-only"> for Docmine</span></a>
+          </div>
+        </details>
+        <details class="work-project" id="project-mobile" name="portfolio-projects">
+          <summary><h3>Mobile apps</h3><span class="project-context">Functional QA on client projects</span></summary>
+          <div class="project-detail">
+            <nav class="project-skills" aria-label="Skills used on this project">
+              <a href="/skills#skill-mobile">Mobile application testing</a>
+              <a href="/skills#skill-functional">Functional testing</a>
+              <a href="/skills#skill-bug-reporting">Bug reporting</a>
+            </nav>
+            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕ </span>data entry mid-flow</span></p>
+            <p>I performed functional testing on smaller client mobile projects, including an app for scheduling flight training. I checked how the application behaved across the user flow, including data entry, navigation, and the result of completing a task.</p>
+            <p>The focus was on validating the app from the user’s perspective and reporting unexpected behaviour with reproducible steps.</p>
+          </div>
+        </details>
+      </div>
+      <section class="work-profile" aria-labelledby="education-title"><h2 id="education-title">Education &amp; languages</h2><p>Digital Academy, Czechitas</p><p>Czech (native) · English (B2)</p></section>
+    </section>
+    <!-- endpage -->
+  </main>
+  <p class="sr-only" id="cart-status" role="status"></p>
+  <footer><div class="wrap footer-row">
+    <div><a class="wordmark" href="/" aria-label="anna. Home">anna<span class="logo-dot" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9"/><path d="M5.5 10.5l3 3 6-6.5"/></svg></span></a><p>Anna Ševelová · QA &amp; test automation</p><p class="copyright">© <time id="copyright-year"></time> Anna Ševelová</p></div>
+    <nav aria-label="Contact links"><a href="mailto:sevelova.an@gmail.com">Email me</a><a href="https://www.linkedin.com/in/anna-sevelova/">LinkedIn</a></nav>
+  </div></footer>
+  <dialog id="shortlist" aria-labelledby="cart-title">
+    <form method="dialog" class="close-form"><button type="submit" aria-label="Close shortlist">×</button></form>
+    <h2 id="cart-title" tabindex="-1" autofocus>Your shortlist</h2>
+    <section id="cart-view" aria-label="Selected items">
+      <div id="empty-cart" class="empty-cart">
+        <div class="geralt-panel">
+          <svg class="geralt" viewBox="0 0 220 90" aria-hidden="true">
+            <path class="g-ground" d="M10 78 H 210"/>
+            <path class="g-body" d="M60 60 C 40 60, 34 44, 52 36 C 70 28, 110 28, 140 34 C 170 40, 176 56, 156 62 C 136 68, 100 70, 84 64 C 70 70, 52 70, 60 60 Z"/>
+            <path class="g-band" d="M92 31 C 88 44, 88 52, 92 66 M114 31 C 110 44, 110 52, 114 67 M134 34 C 130 46, 130 52, 134 64"/>
+            <path class="g-leg" d="M150 62 C 170 70, 196 70, 208 62"/>
+            <circle class="g-eye" cx="64" cy="44" r="2.6"/>
+            <path class="g-band" d="M58 50 q4 3 8 0"/>
+            <text class="g-zzz" x="168" y="34" font-size="14">z z</text>
+          </svg>
+        </div>
+        <p>Nothing selected yet. An unusual number of edge cases remain available.</p>
+      </div>
+      <div id="quantity-note" class="hint" hidden>
+        <p>Higher quantities tell me which skills matter most.</p>
+        <p>One QA engineer, regardless of quantity.</p>
+      </div>
+      <ul id="cart-items" role="list"></ul>
+      <p id="quantity-status" class="sr-only" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" id="checkout" class="button">Checkout</button>
+        <button type="button" id="clear-shortlist" class="outline" hidden>Clear shortlist</button>
+      </div>
+    </section>
+    <section id="checkout-view" hidden aria-label="Contact form">
+      <section class="order-summary" id="order-summary" aria-labelledby="order-summary-title">
+        <h3 id="order-summary-title">Order summary</h3>
+        <dl>
+          <div><dt>QA Engineer</dt><dd>1</dd></div>
+          <div><dt>Selected competencies</dt><dd id="checkout-count">0</dd></div>
+          <div><dt>Curiosity</dt><dd>Unlimited</dd></div>
+          <div><dt>Killer sense of humour</dt><dd>Included by default</dd></div>
+          <div class="order-reptile">
+            <dt>Reptile</dt><dd>Not included</dd>
+            <dd class="hint reptile-note">Geralt is an independent contractor and is not included in this offer.</dd>
+          </div>
+          <div class="order-total"><dt>Total</dt><dd>Let's discuss.</dd></div>
+        </dl>
+        <details id="checkout-selection" hidden>
+          <summary>Review selected skills</summary>
+          <ul id="checkout-summary"></ul>
+        </details>
+        <p class="hint">No payment details required. This is a recruitment conversation, after all.</p>
+      </section>
+      <form id="contact-form">
+        <label>Your name <input name="name" autocomplete="name" required maxlength="80"></label>
+        <label>Your email <input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+        <label>What are you hiring for? <textarea name="message" rows="4" maxlength="700" placeholder="Tell me a little about the role or team."></textarea></label>
+        <p class="hint">Your message and shortlist come straight to me. I can reply to the email address you enter.</p>
+        <div class="dialog-actions"><button type="button" id="back-to-cart" class="outline">Back to shortlist</button><button type="submit" class="button">Send shortlist</button></div>
+      </form>
+      <p id="contact-status" role="status"></p>
+      <section id="inquiry-confirmation" aria-labelledby="inquiry-title" hidden>
+        <h3 id="inquiry-title" tabindex="-1">Inquiry received.</h3>
+        <p>Thank you! Your custom QA configuration has been successfully submitted. I'll get back to you as soon as possible.</p>
+        <p>No bugs were intentionally introduced during this transaction.</p>
+      </section>
+      <div id="draft" hidden>
+        <a id="email-draft" class="button">Open email draft</a>
+      </div>
+    </section>
+  </dialog>
+  <div id="shortlist-toast" class="shortlist-toast" popover="manual" aria-hidden="true">
+    <p id="toast-message"></p>
+    <p id="toast-context" hidden></p>
+  </div>
+</body>
+</html>

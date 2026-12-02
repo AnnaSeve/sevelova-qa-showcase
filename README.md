@@ -1,0 +1,113 @@
+# Anna Ševelová · QA Portfolio
+
+The portfolio has five pages: Home at `/`, About me at `/about-me`, the skills catalogue at `/skills`, client projects at `/experience`, and portfolio projects at `/case-studies`. Case Studies links to the Trailhead demo, its browser and API specs, and the in-app Python Speedrun at `/python-speedrun/`. The shortlist carries between pages. Quantities from 1 to 5 indicate interest and stay with each competency; checkout counts unique competencies and includes their quantities in the inquiry. Featured work links open individual projects, and project skill chips open individual catalogue cards. Visitors can search five categories, shortlist items, and send a message with their selections and a note about the role. The portfolio includes selected experience from Anna’s CV and a portrait. The shortlist stays in the browser. Checkout sends through the server when email delivery is configured and offers an email draft if delivery is unavailable.
+
+![Anna’s QA portfolio and shortlist shelf](docs/portfolio-preview.png)
+
+The portfolio browser code and contact endpoint are written in TypeScript. Run `npm run typecheck` for strict checking. The build emits JavaScript for the browser and the Worker.
+
+## Portfolio catalogue API
+
+`GET /api/portfolio/skills` supports optional `category` and `q` filters. `GET /api/portfolio/skills/:id` returns a single skill. `GET /api/portfolio/presets` powers the shortlist starters on Skills. A starter adds the missing skills to the saved shortlist and leaves existing selections in place.
+
+## Python Speedrun
+
+The playground at `/python-speedrun/` serves the original lessons and pytest exercises from the portfolio. It runs Python in the browser with Pyodide 0.26.4 and saves progress in browser storage. The first load requires internet access for Pyodide and CodeMirror.
+
+## Direct portfolio email
+
+Set `RESEND_API_KEY` and `PORTFOLIO_FROM_EMAIL` as server-side environment variables. Use a sender permitted by the Resend account. The Worker sends a plain-text message to Anna’s fixed email address and sets Reply-To to the visitor’s address. Playwright uses a local test delivery adapter and sends no actual email.
+
+## Trailhead case study
+
+Trailhead is a fictional guided-hike booking app with a Playwright suite for the customer journey. The main scenario follows a guest who books the last available spots, reloads the page, and cancels the reservation. It checks the receipt, persisted state, and restored capacity.
+
+![Trailhead desktop preview showing the hike catalog and filters](docs/trailhead-preview.png)
+
+## Try the demo
+
+Open `/trailhead`, search for **ridge**, and choose **View itinerary** on **Ember Ridge Traverse**. Its dedicated page at `/hikes/ember` shows the route, packing guidance, and a booking panel. Reserve four spots with a fictional name. The total is **€152**. Close the receipt to see the sold-out state. Open **My reservations** to cancel and make the trip bookable again.
+
+To try the optional sign-in, use **guest@trailhead.example** and **TrailheadDemo!**. The server keeps the demo session in an HTTP-only browser cookie. Guest and signed-in histories are separate within each browser. The public demo credentials grant access only to that browser’s demo account.
+
+The shared navigation links to About and Contact and switches to a hamburger menu at narrower widths. The Contact form validates sample input and confirms submission in the browser.
+
+The app serves hikes, reservations, and demo sessions through an HTTP API. SQLite stores local reservations and D1 stores hosted reservations. Availability is shared and the server validates group size, sets the price, and prevents overbooking. Earlier browser-only reservations are separate from the server database.
+
+## Run locally
+
+Requires Node.js 22.13 or later and npm. The local database file, `trailhead.sqlite`, is created automatically. Playwright uses an isolated in-memory database.
+
+```sh
+npm ci
+npx playwright install chromium
+npm start
+```
+
+Open the [portfolio](http://127.0.0.1:4173/) or [Trailhead case study](http://127.0.0.1:4173/trailhead). Stop the preview server before running the suite. The test runner starts and stops its own server on that port.
+
+```sh
+npm test          # Run the full suite
+npm run test:ui   # Explore the suite interactively
+npm run report    # Open the latest HTML report
+```
+
+## HTTP API
+
+The same Worker serves the web app and the API locally and on the hosted demo.
+
+| Endpoint | Response |
+| --- | --- |
+| `GET /api/hikes` | Hike summaries with difficulty, distance, price in EUR, and initial capacity |
+| `GET /api/hikes/:id` | One hike with duration, packing guidance, and ordered itinerary stops |
+| `HEAD` on either endpoint | The corresponding status and headers with an empty body |
+
+Unknown hikes return JSON with HTTP 404. Unsupported methods return HTTP 405 and an `Allow` header. `capacity` is the starting value. `available` is the remaining inventory after server bookings.
+
+| Endpoint | Response |
+| --- | --- |
+| `GET /api/session` | Creates or resumes a browser session |
+| `POST /api/session` and `DELETE /api/session` | Sign in with the demo account or sign out |
+| `GET /api/reservations` | Lists reservations in the current session mode |
+| `POST /api/reservations` | Creates a booking or returns 409 when there are too few spots |
+| `DELETE /api/reservations/:id` | Cancels an owned booking and releases its spots |
+
+```sh
+# With npm start running
+curl http://127.0.0.1:4173/api/hikes/ember
+
+# With the preview server stopped
+npm test -- tests/hikes-api.spec.ts tests/reservations-api.spec.ts
+```
+
+## What the suite covers
+
+| Risk | Checks | Spec |
+| --- | --- | --- |
+| The portfolio loses selections or prepares the wrong message | Filters, persistence, removal, checkout, encoded email draft, axe, and phone layout | [Portfolio](tests/portfolio.spec.ts), [Mobile](tests/mobile.spec.ts) |
+| A reservation has the wrong total, is lost on reload, or leaves inventory stuck | Exact receipt and total, sold-out transition, reload, cancellation, and restored capacity | [Reservations](tests/reservations.spec.ts) |
+| Invalid input creates a reservation | Empty, fractional, zero, and over-capacity group sizes, plus whitespace-only guest names | [Reservations](tests/reservations.spec.ts) |
+| Users cannot find a trip or recover from an outage | Combined filters, empty state, reset, sold-out action, and a one-time HTTP 503 followed by a real retry | [Catalog](tests/catalog.spec.ts) |
+| The itinerary is unavailable or does not match the hike being booked | Dedicated URLs, browser back, route and packing sections, booking handoff, HTTP 404, recovery from HTTP 503, and mobile layout | [Itinerary](tests/itinerary.spec.ts) |
+| The catalog API breaks its consumers | Direct HTTP checks with Playwright’s request fixture for JSON payloads, ordered itinerary data, 404, 405, and HEAD | [Hike API](tests/hikes-api.spec.ts) |
+| Visitors get lost between pages or cannot recover from invalid contact details | Navbar and footer navigation, current-page indication, invalid email handling, and demo submission | [Site pages](tests/site-pages.spec.ts) |
+| Navigation fails at the mobile breakpoint | Desktop alignment, visibility just below and above the breakpoint, modal focus and Escape, backdrop dismissal, scroll lock and release, and mobile tap-through | [Navigation](tests/navigation.spec.ts), [Mobile](tests/mobile.spec.ts) |
+| Two visitors book the same spots or access each other’s reservations | Concurrent booking, visitor isolation, retry, server pricing, and cancellation | [Reservation API](tests/reservations-api.spec.ts) |
+| A keyboard user loses their place | Focus enters the dialog, Escape dismisses it, and focus returns to the trigger | [Accessibility](tests/accessibility.spec.ts) |
+| Common accessibility issues go undetected | axe scans the catalog, booking dialog, and sign-in dialog against selected WCAG A/AA rules | [Accessibility](tests/accessibility.spec.ts), [Sign-in](tests/login.spec.ts) |
+| Sign-in errors block recovery or sign-out leaves account history visible | Wrong password and retry, session across reload, sign-out, and the guest view after sign-out | [Sign-in](tests/login.spec.ts) |
+| The core journey breaks on narrow screens | Pixel 7 emulation checks horizontal overflow, filtering, and tap-to-confirm | [Mobile](tests/mobile.spec.ts) |
+
+The suite uses role and label locators, a fresh browser context per test, deterministic seed data, and automatic retrying assertions. The 503 test intercepts only the first catalog request, so recovery exercises the real catalog response.
+
+[GitHub Actions](.github/workflows/playwright.yml) runs the suite on pushes and pull requests. The HTML report includes traces and screenshots for failures that reach the browser.
+
+## Exploratory testing
+
+- Use VoiceOver or NVDA to check announcements for filter results, invalid fields, and confirmation. Automated axe scans cover only the selected rules.
+- Check zoom, touch ergonomics, and native form behavior on a physical phone and another browser engine.
+- Open two browser profiles, make a reservation in one, and reload the hike page in the other to see the updated availability.
+
+## Share with a reviewer
+
+Run `npm run build` to generate the deployable Worker at `dist/server/index.js`. Deploy the Worker with its `DB` binding and apply the SQL migration in `drizzle/` for a no-install demo. Share the demo URL and repository together so a reviewer can try the flow and inspect the tests and CI report.

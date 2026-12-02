@@ -1,0 +1,103 @@
+const sessionCookie = 'trailhead_visitor';
+const visitorIdPattern = /^[a-f0-9-]{36}$/;
+const demoEmail = 'guest@trailhead.example';
+const demoPassword = 'TrailheadDemo!';
+const reservationColumns = 'id, trip_id AS tripId, guest, quantity, total';
+
+async function findVisitor(request, db) {
+  const cookie = request.headers.get('Cookie') ?? '';
+  const token = cookie.split(';').map((item) => item.trim()).find((item) => item.startsWith(sessionCookie + '='));
+  const id = token?.slice(sessionCookie.length + 1);
+  if (!id || !visitorIdPattern.test(id)) return null;
+  return db.prepare('SELECT id, signed_in FROM visitors WHERE id = ?').bind(id).first();
+}
+
+async function session(request, db, method) {
+  const visitor = await findVisitor(request, db);
+  if (method === 'GET') {
+    if (visitor) return json({ signedIn: Boolean(visitor.signed_in) });
+    const id = crypto.randomUUID();
+    await db.prepare('INSERT INTO visitors (id) VALUES (?)').bind(id).run();
+    const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : '';
+    return json({ signedIn: false }, 200, {
+      'Set-Cookie': `${sessionCookie}=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${secure}`
+    });
+  }
+  if (method !== 'POST' && method !== 'DELETE') return unsupported('GET, POST, DELETE');
+  if (!visitor) return json({ error: 'session_required' }, 401);
+
+  if (method === 'POST') {
+    const body = await request.json().catch(() => null);
+    if (typeof body?.email !== 'string' || body.email.trim().toLowerCase() !== demoEmail || body.password !== demoPassword) {
+      return json({ error: 'invalid_credentials' }, 401);
+    }
+  }
+
+  const signedIn = method === 'POST';
+  await db.prepare('UPDATE visitors SET signed_in = ? WHERE id = ?').bind(Number(signedIn), visitor.id).run();
+  return json({ signedIn });
+}
+
+function reservationPayload(row) {
+  return { ...row, tripName: hikesById.get(row.tripId)?.name ?? row.tripId };
+}
+
+async function reserve(request, db, visitor) {
+  const body = await request.json().catch(() => null);
+  const trip = hikesById.get(body?.tripId);
+  if (!trip) return json({ error: 'not_found' }, 404);
+
+  const guest = typeof body.guest === 'string' ? body.guest.trim() : '';
+  if (!guest || guest.length > 80 || !Number.isSafeInteger(body.quantity) || body.quantity < 1 ||
+      typeof body.id !== 'string' || !visitorIdPattern.test(body.id)) {
+    return json({ error: 'invalid_reservation' }, 422);
+  }
+
+  const total = trip.price * body.quantity;
+  const result = await db.prepare(`
+    INSERT INTO reservations (id, visitor_id, signed_in, trip_id, guest, quantity, total, created_at)
+    SELECT ?, ?, ?, ?, ?, ?, ?, ?
+    WHERE ? <= ? - (SELECT COALESCE(SUM(quantity), 0) FROM reservations WHERE trip_id = ?)
+    ON CONFLICT(id) DO NOTHING
+  `).bind(body.id, visitor.id, visitor.signed_in, trip.id, guest, body.quantity, total, Date.now(),
+    body.quantity, trip.capacity, trip.id).run();
+
+  if (result.meta.changes) {
+    return json(reservationPayload({ id: body.id, tripId: trip.id, guest, quantity: body.quantity, total }), 201);
+  }
+  const existing = await db.prepare(`
+    SELECT ${reservationColumns} FROM reservations WHERE id = ? AND visitor_id = ? AND signed_in = ?
+  `).bind(body.id, visitor.id, visitor.signed_in).first();
+  if (existing?.tripId === trip.id && existing.guest === guest && existing.quantity === body.quantity) {
+    return json(reservationPayload(existing));
+  }
+  return json({ error: 'capacity_unavailable' }, 409);
+}
+
+async function reservationApi(request, db, path, method) {
+  const detail = /^\/api\/reservations\/([a-f0-9-]{36})$/.exec(path);
+  if (path !== '/api/reservations' && !detail) return json({ error: 'not_found' }, 404);
+  if (detail ? method !== 'DELETE' : method !== 'GET' && method !== 'POST') {
+    return unsupported(detail ? 'DELETE' : 'GET, POST');
+  }
+
+  const visitor = await findVisitor(request, db);
+  if (!visitor) return json({ error: 'session_required' }, 401);
+  if (detail) {
+    const result = await db.prepare('DELETE FROM reservations WHERE id = ? AND visitor_id = ? AND signed_in = ?')
+      .bind(detail[1], visitor.id, visitor.signed_in).run();
+    return result.meta.changes ? new Response(null, { status: 204 }) : json({ error: 'not_found' }, 404);
+  }
+  if (method === 'POST') return reserve(request, db, visitor);
+  const { results } = await db.prepare(`
+    SELECT ${reservationColumns} FROM reservations WHERE visitor_id = ? AND signed_in = ?
+    ORDER BY created_at DESC, id
+  `).bind(visitor.id, visitor.signed_in).all();
+  return json(results.map(reservationPayload));
+}
+
+async function availableHikes(db) {
+  const { results } = await db.prepare('SELECT trip_id, SUM(quantity) AS reserved FROM reservations GROUP BY trip_id').all();
+  const reserved = new Map(results.map((row) => [row.trip_id, row.reserved]));
+  return (trip) => ({ ...trip, available: Math.max(0, trip.capacity - (reserved.get(trip.id) ?? 0)) });
+}

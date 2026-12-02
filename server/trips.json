@@ -1,0 +1,89 @@
+[
+  {
+    "id": "cedar",
+    "name": "Cedar Valley Loop",
+    "region": "Bohemian Switzerland",
+    "difficulty": "Easy",
+    "distance": 5,
+    "price": 24,
+    "capacity": 6,
+    "description": "A gentle forest loop past sandstone walls and fern-lined creeks.",
+    "duration": "About 2½ hours",
+    "packing": "Trail shoes, water, and a light rain layer.",
+    "itinerary": [
+      {
+        "time": "09:00",
+        "title": "Meet at the valley trailhead",
+        "description": "Get oriented, meet the guide, and review the route."
+      },
+      {
+        "time": "09:40",
+        "title": "Follow the creek",
+        "description": "Take an easy forest path alongside the sandstone walls."
+      },
+      {
+        "time": "10:35",
+        "title": "Fern grove break",
+        "description": "Pause for a snack before following the loop back."
+      }
+    ]
+  },
+  {
+    "id": "ember",
+    "name": "Ember Ridge Traverse",
+    "region": "Krkonoše",
+    "difficulty": "Moderate",
+    "distance": 11,
+    "price": 38,
+    "capacity": 4,
+    "description": "A steady climb through alpine meadows to an open ridgeline.",
+    "duration": "About 5 hours",
+    "packing": "Hiking boots, a windproof layer, water, and lunch.",
+    "itinerary": [
+      {
+        "time": "08:30",
+        "title": "Meet at the meadow gate",
+        "description": "Review the route and check layers before climbing."
+      },
+      {
+        "time": "10:15",
+        "title": "Reach the ridgeline",
+        "description": "Cross open alpine meadows and take a break at the lookout."
+      },
+      {
+        "time": "12:00",
+        "title": "Sheltered lunch stop",
+        "description": "Eat lunch below the ridge, then descend on the forest path."
+      }
+    ]
+  },
+  {
+    "id": "granite",
+    "name": "Granite Peak Ascent",
+    "region": "High Tatras",
+    "difficulty": "Challenging",
+    "distance": 16,
+    "price": 62,
+    "capacity": 0,
+    "description": "A full day of steep switchbacks with views across the Tatras.",
+    "duration": "About 7 hours",
+    "packing": "Sturdy hiking boots, warm layers, lunch, and extra water.",
+    "itinerary": [
+      {
+        "time": "07:30",
+        "title": "Trail briefing",
+        "description": "Review conditions and the turnaround plan with the guide."
+      },
+      {
+        "time": "10:00",
+        "title": "Climb the switchbacks",
+        "description": "Take regular breaks on the steep approach to the saddle."
+      },
+      {
+        "time": "11:45",
+        "title": "Summit or turnaround",
+        "description": "Stop for lunch and descend as a group when conditions allow."
+      }
+    ]
+  }
+]

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore and reserve fictional guided hikes in an interactive QA demo.">
+  <title>Trailhead | Guided Hikes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="demo-banner"><a href="/case-studies#trailhead-case">← Back to Anna’s portfolio</a> <span>· Demo app built for testing</span></div>
+  <header class="site-header">
+    <div class="shell masthead">
+      <a href="/trailhead" class="brand">Trailhead<span>.</span></a>
+      <button type="button" class="secondary menu-toggle" id="menu-toggle" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false">
+        <span class="menu-icon" aria-hidden="true"></span>
+        Menu
+      </button>
+      <dialog id="mobile-menu" aria-labelledby="mobile-menu-heading">
+        <form method="dialog" class="dialog-dismiss">
+          <button type="submit" class="dialog-close" aria-label="Close menu" autofocus>×</button>
+        </form>
+        <h2 id="mobile-menu-heading">Menu</h2>
+      </dialog>
+      <div id="header-menu" class="header-menu">
+        <nav class="primary-nav" aria-label="Main navigation">
+          <a href="/trailhead" data-nav="hikes">Hikes</a>
+          <a href="/trailhead/about" data-nav="about">About us</a>
+          <a href="/trailhead/contact" data-nav="contact">Contact</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="header-link" id="reservations">My reservations</button>
+          <button type="button" class="secondary" id="account">Sign in</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main id="catalog-page" hidden>
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-landscape" aria-hidden="true">
+        <div class="hero-ridge hero-ridge-back"></div>
+        <div class="hero-ridge hero-ridge-front"></div>
+      </div>
+      <div class="shell hero-inner">
+        <h1 id="hero-heading">Take the<br>scenic route<span>.</span></h1>
+        <p>Find a guided hike, bring your crew, and get out on the trail.</p>
+        <a class="hero-link" href="#trips">Explore hikes</a>
+      </div>
+    </section>
+    <section class="shell catalog" id="trips" aria-labelledby="trips-heading">
+      <div class="catalog-heading">
+        <h2 id="trips-heading">Find your next hike</h2>
+        <p>Demo reservations use fictional trips. No payment required.</p>
+      </div>
+      <div class="filters">
+        <label>Search hikes <input id="search" type="search" placeholder="Try “ridge”"></label>
+        <label>Difficulty
+          <select id="difficulty">
+            <option value="">All levels</option><option>Easy</option>
+            <option>Moderate</option><option>Challenging</option>
+          </select>
+        </label>
+        <button type="button" class="secondary" id="clear">Clear filters</button>
+      </div>
+      <p id="catalog-status" role="status">Loading hikes…</p>
+      <button type="button" id="retry" hidden>Retry loading hikes</button>
+      <div class="cards" id="cards"></div>
+    </section>
+  </main>
+  <main id="hike-page" hidden>
+    <div class="shell hike-breadcrumb"><a href="/trailhead#trips">All hikes</a></div>
+    <header class="hike-hero">
+      <div class="shell hike-hero-inner">
+        <p class="hike-region" id="hike-region"></p>
+        <h1 id="hike-heading" tabindex="-1">Hike details</h1>
+        <p id="hike-description"></p>
+      </div>
+    </header>
+    <div class="shell hike-feedback">
+      <p id="itinerary-status" role="status"></p>
+      <button type="button" class="secondary" id="retry-itinerary" hidden>Retry loading hike</button>
+    </div>
+    <div class="shell hike-layout" id="itinerary-content" hidden>
+      <div class="hike-guide">
+        <section class="hike-overview" aria-labelledby="overview-heading">
+          <h2 id="overview-heading">At a glance</h2>
+          <dl class="hike-facts">
+            <div><dt>Difficulty</dt><dd id="hike-difficulty"></dd></div>
+            <div><dt>Distance</dt><dd id="hike-distance"></dd></div>
+            <div><dt>Duration</dt><dd id="hike-duration"></dd></div>
+          </dl>
+        </section>
+        <section aria-labelledby="route-heading">
+          <h2 id="route-heading">Route plan</h2>
+          <ol id="itinerary-stops" class="itinerary-stops"></ol>
+        </section>
+        <section class="packing" aria-labelledby="packing-heading">
+          <h2 id="packing-heading">What to bring</h2>
+          <p id="itinerary-packing"></p>
+        </section>
+      </div>
+      <aside class="hike-booking" aria-labelledby="hike-booking-heading">
+        <h2 id="hike-booking-heading">Reserve this hike</h2>
+        <p id="hike-price"></p>
+        <p id="hike-availability"></p>
+        <button type="button" id="itinerary-reserve">Reserve</button>
+      </aside>
+    </div>
+  </main>
+  <main id="about-page" hidden>
+    <header class="info-hero">
+      <div class="shell">
+        <h1>About Trailhead</h1>
+        <p>A fictional guide to small-group hikes in Central Europe.</p>
+      </div>
+    </header>
+    <div class="shell info-layout">
+      <section aria-labelledby="about-explore">
+        <h2 id="about-explore">Know the route before you go</h2>
+        <p>Compare hikes by difficulty and distance. Each hike has a timed route plan and a packing list so you can see what the day could look like.</p>
+        <a href="/trailhead" class="action-link">Browse hikes</a>
+      </section>
+      <aside class="packing" aria-labelledby="about-demo">
+        <h2 id="about-demo">About this demo</h2>
+        <p>Trailhead is a QA portfolio project. The trips and reservations are fictional. Bookings are saved on the demo server.</p>
+      </aside>
+    </div>
+  </main>
+  <main id="contact-page" hidden>
+    <header class="info-hero">
+      <div class="shell">
+        <h1>Contact</h1>
+        <p>Get in touch about this QA showcase, or try the demo form.</p>
+      </div>
+    </header>
+    <div class="shell info-layout">
+      <section class="contact-panel" aria-labelledby="contact-heading">
+        <h2 id="contact-heading">Send a demo message</h2>
+        <p id="contact-note">Use sample details. This form simulates sending a message in your browser.</p>
+        <form id="contact-form" aria-labelledby="contact-heading" aria-describedby="contact-note">
+          <label>Name <input name="name" autocomplete="name" maxlength="80" required></label>
+          <label>Email <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+          <label>Message <textarea name="message" rows="5" maxlength="1500" required></textarea></label>
+          <button type="submit">Submit demo message</button>
+          <p id="contact-status" role="status"></p>
+        </form>
+      </section>
+      <aside class="packing" aria-labelledby="contact-direct">
+        <h2 id="contact-direct">Contact Anna</h2>
+        <address class="contact-links">
+          <a href="mailto:sevelova.an@gmail.com">sevelova.an@gmail.com</a>
+          <a href="https://www.linkedin.com/in/anna-sevelova/">LinkedIn</a>
+        </address>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div>
+        <a href="/trailhead" class="brand">Trailhead<span>.</span></a>
+        <p>Fictional guided hikes and a QA portfolio demo.</p>
+      </div>
+      <nav aria-label="Footer navigation">
+        <a href="/trailhead">Hikes</a>
+        <a href="/trailhead/about">About us</a>
+        <a href="/trailhead/contact">Contact</a>
+      </nav>
+      <address class="contact-links" aria-label="Contact Anna">
+        <a href="mailto:sevelova.an@gmail.com">sevelova.an@gmail.com</a>
+        <a href="https://www.linkedin.com/in/anna-sevelova/">LinkedIn</a>
+      </address>
+    </div>
+  </footer>
+  <dialog id="login" aria-labelledby="login-heading">
+    <form method="dialog" class="dialog-dismiss">
+      <button type="submit" class="dialog-close" aria-label="Close">×</button>
+    </form>
+    <form id="login-form">
+      <h2 id="login-heading">Sign in</h2>
+      <p class="demo-credentials" id="login-hint">Demo account<br>
+        <strong>guest@trailhead.example</strong><br>
+        Password <strong>TrailheadDemo!</strong>
+      </p>
+      <label>Email <input type="email" name="email" autocomplete="username" autofocus required aria-describedby="login-error"></label>
+      <label>Password <input type="password" name="password" autocomplete="current-password" required aria-describedby="login-error"></label>
+      <p class="error" id="login-error" role="alert"></p>
+      <div class="actions">
+        <button type="submit">Sign in</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="account-details" aria-labelledby="account-heading">
+    <form method="dialog" class="dialog-dismiss">
+      <button type="submit" class="dialog-close" aria-label="Close">×</button>
+    </form>
+    <h2 id="account-heading">Your account</h2>
+    <p>Signed in as <strong>guest@trailhead.example</strong>.</p>
+    <p class="error" id="account-error" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="sign-out">Sign out</button>
+    </div>
+  </dialog>
+  <dialog id="booking" aria-labelledby="booking-heading">
+    <form method="dialog" class="dialog-dismiss">
+      <button type="submit" class="dialog-close" aria-label="Close">×</button>
+    </form>
+    <form id="booking-form" novalidate>
+      <h2 id="booking-heading">Reserve a hike</h2>
+      <p id="booking-capacity"></p>
+      <label>Lead guest <input name="guest" autocomplete="name" required maxlength="80" aria-describedby="guest-error"></label>
+      <p class="error" id="guest-error"></p>
+      <label>Group size <input name="quantity" type="number" required min="1" step="1" value="1" aria-describedby="quantity-error"></label>
+      <p class="error" id="quantity-error"></p>
+      <p id="total" role="status"></p>
+      <p class="error" id="booking-error" role="alert"></p>
+      <div class="actions">
+        <button type="submit">Confirm reservation</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="saved" aria-labelledby="saved-heading">
+    <form method="dialog" class="dialog-dismiss">
+      <button type="submit" class="dialog-close" aria-label="Close">×</button>
+    </form>
+    <h2 id="saved-heading">My reservations</h2>
+    <p id="saved-message" role="status"></p>
+    <ul id="saved-list"></ul>
+  </dialog>
+  <template id="card">
+    <article class="card">
+      <div class="card-art" aria-hidden="true"></div>
+      <div class="card-body">
+        <p class="meta"></p>
+        <h3></h3>
+        <p class="description"></p>
+        <p class="price"></p>
+        <div class="card-bottom">
+          <a class="secondary action-link view-itinerary">View itinerary</a>
+          <button type="button" class="reserve-trip"></button>
+        </div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
