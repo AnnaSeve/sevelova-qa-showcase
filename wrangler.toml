@@ -1,0 +1,19 @@
+# Cloudflare Workers deployment for sevelova.dev
+# The build embeds the portfolio pages, assets and the Trailhead app into one Worker.
+name = "sevelova-qa-showcase"
+main = "dist/server/index.js"
+compatibility_date = "2025-09-01"
+
+[build]
+command = "npm run build"
+
+# Trailhead reservations, sessions and the contact rate limit.
+[[d1_databases]]
+binding = "DB"
+database_name = "sevelova-qa-showcase"
+database_id = "01bb560b-79d5-4c10-b435-ef7854ecc107"
+migrations_dir = "drizzle"
+
+# Secrets (set with `npx wrangler secret put <NAME>`, never committed):
+#   RESEND_API_KEY        – Resend API key for direct contact emails
+#   PORTFOLIO_FROM_EMAIL  – sender address allowed by the Resend account

@@ -6,3 +6,5 @@ test-results/
 dist/
 
 trailhead.sqlite*
+
+.wrangler/
