@@ -434,11 +434,15 @@ footer .wordmark:hover .logo-dot { background: transparent; }
 .trail .trail-fail { fill: var(--berry); }
 .trail + .home-about { border-top: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .trail-main { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: trail-draw 2.2s .3s ease-out forwards; }
-  .trail-branch, .trail-edge, .trail .trail-fail { opacity: 0; animation: trail-fade .6s ease-out forwards; }
-  .trail .d1 { animation-delay: 1.2s; }
-  .trail .d2 { animation-delay: 1.6s; }
-  .trail .d3 { animation-delay: 2s; }
+  /* The script arms the path (hidden) and reveals it once it scrolls into view.
+     Without the script the path simply shows complete. */
+  .trail.is-armed .trail-main { stroke-dasharray: 1400; stroke-dashoffset: 1400; }
+  .trail.is-armed .trail-branch, .trail.is-armed .trail-edge, .trail.is-armed .trail-fail { opacity: 0; }
+  .trail.is-visible .trail-main { animation: trail-draw 2.2s .15s ease-out forwards; }
+  .trail.is-visible .trail-branch, .trail.is-visible .trail-edge, .trail.is-visible .trail-fail { animation: trail-fade .6s ease-out forwards; }
+  .trail.is-visible .d1 { animation-delay: 1.05s; }
+  .trail.is-visible .d2 { animation-delay: 1.45s; }
+  .trail.is-visible .d3 { animation-delay: 1.85s; }
 }
 @keyframes trail-draw { to { stroke-dashoffset: 0; } }
 @keyframes trail-fade { to { opacity: 1; } }

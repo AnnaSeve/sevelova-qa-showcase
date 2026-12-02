@@ -24,6 +24,18 @@ function requiredElement<T extends HTMLElement = HTMLElement>(id: string): T {
   return element as T;
 }
 
+// Home: draw the happy path when it scrolls into view, once.
+const trail = document.querySelector<HTMLElement>('.trail');
+if (trail && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  trail.classList.add('is-armed');
+  const trailObserver = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    trail.classList.add('is-visible');
+    trailObserver.disconnect();
+  }, { threshold: 0.6, rootMargin: '0px 0px -10% 0px' });
+  trailObserver.observe(trail);
+}
+
 const copyrightYear = requiredElement<HTMLTimeElement>('copyright-year');
 const year = String(new Date().getFullYear());
 copyrightYear.dateTime = year;
