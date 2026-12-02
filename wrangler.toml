@@ -4,6 +4,10 @@ name = "sevelova-qa-showcase"
 main = "dist/server/index.js"
 compatibility_date = "2025-09-01"
 
+routes = [
+  { pattern = "sevelova.dev", custom_domain = true }
+]
+
 [build]
 command = "npm run build"
 
