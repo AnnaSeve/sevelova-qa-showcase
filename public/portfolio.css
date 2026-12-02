@@ -511,7 +511,7 @@ footer .wordmark:hover .logo-dot { background: transparent; }
 .pull-quote-column .geralt { max-width: 11rem; }
 .geralt-hike { margin-top: 2rem; justify-items: end; text-align: end; }
 .geralt-hike .geralt { max-width: 17rem; }
-.home-featured { position: relative; }
+.home-talk { position: relative; }
 .geralt-peek {
   position: absolute; right: clamp(1rem, 9vw, 7rem); bottom: 0; width: 6.5rem; max-width: none;
   pointer-events: none;
@@ -527,6 +527,60 @@ footer .wordmark:hover .logo-dot { background: transparent; }
 }
 .cv-link:hover { border-color: var(--sage-dark); }
 .cv-type { font: 600 .72rem var(--font-mono); color: var(--sage-dark); background: var(--pale); border-radius: 999px; padding: .1rem .45rem; }
+
+/* Home: section labels, offer chips, case studies and "Let's talk" */
+.home-about .eyebrow, .section-head .eyebrow { margin-bottom: .55rem; }
+.shortlist-banner .eyebrow { color: var(--night-accent); margin-bottom: .55rem; }
+.offer-list { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .45rem; }
+.offer-list li {
+  display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .7rem; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--on-night) 22%, transparent); font-size: .88rem; color: var(--on-night);
+}
+.offer-list li::before { content: "✓"; font: 600 .78rem var(--font-mono); color: var(--night-accent); }
+.home-featured .geralt-peek { display: none; }
+.home-cases { padding-block: clamp(2.5rem, 6vw, 4rem); }
+.card-links { margin-top: auto; padding-top: .5rem; display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; }
+.featured-card .card-links a { margin-top: 0; padding-top: 0; }
+.home-talk { position: relative; padding-block: clamp(1rem, 3vw, 2rem) clamp(4.5rem, 9vw, 6rem); }
+.talk-card {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 1.5rem 2.5rem; align-items: center;
+  background: var(--night); color: var(--on-night); border-radius: 1rem; padding: clamp(1.25rem, 4vw, 2.5rem);
+}
+.talk-card .eyebrow { color: var(--night-accent); margin-bottom: .55rem; }
+.talk-card h2 em { color: var(--night-accent); }
+.talk-card p { max-width: 50ch; margin-top: .65rem; color: var(--on-night-muted); }
+
+/* Home refinements: rhythm, full-width offer band, bottom buttons, Let's talk */
+.trail { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.5rem, 6vw, 4.5rem); }
+.home-about { padding-block: clamp(3rem, 7vw, 5.5rem); }
+.home-about + .shortlist-banner { margin-top: clamp(.5rem, 2vw, 1.5rem); }
+
+.shortlist-banner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.banner-copy p { max-width: 62ch; }
+.shortlist-banner .offer-list { margin: 0; }
+.banner-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem;
+  padding-top: 1.1rem; border-top: 1px dashed color-mix(in srgb, var(--on-night) 30%, transparent);
+}
+.banner-foot .banner-receipt { margin: 0; padding: 0; border: 0; max-width: none; display: flex; flex-wrap: wrap; gap: .4rem 2.25rem; }
+.banner-foot .banner-receipt div { gap: .7rem; }
+.banner-foot .banner-receipt dd { color: var(--on-night); }
+
+.section-foot { display: flex; justify-content: center; margin-top: clamp(1.5rem, 4vw, 2.25rem); }
+
+.talk-card { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+.talk-card p { max-width: 62ch; }
+.talk-address { font-family: var(--font-mono); font-size: .92em; color: var(--on-night); }
+.talk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.talk-actions .button { background: var(--night-accent); color: var(--night); }
+.talk-actions .button:hover { background: var(--on-night); }
+.talk-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: .62rem .95rem;
+  border: 1px solid color-mix(in srgb, var(--on-night) 30%, transparent); border-radius: .6rem;
+  color: var(--on-night); font-weight: 700; text-decoration: none;
+}
+.talk-button:hover { border-color: var(--night-accent); }
+.talk-actions a:focus-visible { outline-color: var(--night-accent); }
 
 /* ---------- Motion ----------
    Everything below runs only for visitors who haven't asked for reduced motion.

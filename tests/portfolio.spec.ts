@@ -233,7 +233,7 @@ test('Home introduces Anna before the shortlist banner and the footer year follo
   await page.clock.setFixedTime(new Date('2032-06-15T12:00:00Z'));
   await page.goto('/');
   await expect(page.getByRole('main').getByRole('heading', { level: 2 }))
-    .toHaveText(['One QA. Many applications.', 'Configure your QA.', 'QA in practice.']);
+    .toHaveText(['One QA. Many applications.', 'Configure your QA.', 'QA in practice.', 'Don’t take my word for it.', 'Let’s talk.']);
   const about = page.getByRole('region', { name: 'One QA. Many applications.' });
   await expect(about.locator('h2 em')).toHaveText('Many applications.');
   await expect(page.getByText('Feel free to explore my professional repertoire', { exact: false })).toHaveCount(0);
