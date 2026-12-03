@@ -51,16 +51,32 @@
       </figure>
     </section>
     <div class="trail wrap">
-      <div class="trail-scroll">
+      <svg class="trail-mobile" viewBox="0 0 360 214" role="img" aria-label="The happy path passes. Three side paths mark edge cases: 0 guests, two bookings for the last spot, and an expired session.">
+        <path class="trail-main" d="M12 124 C 90 124, 120 104, 180 106 S 290 128, 348 110"/>
+        <path class="trail-branch d1" d="M79.4 118.5 C 88 140, 100 160, 122 170"/>
+        <circle class="trail-edge d1" cx="122" cy="170" r="5"/>
+        <text class="trail-fail d1" x="132" y="174">✕ 0 guests</text>
+        <path class="trail-branch d2" d="M149.9 106.8 C 154 88, 162 72, 178 62"/>
+        <circle class="trail-edge d2" cx="178" cy="62" r="5"/>
+        <text class="trail-fail d2" x="178" y="46" text-anchor="middle">✕ two bookings, last spot</text>
+        <path class="trail-branch d3" d="M274.3 116.4 C 280 140, 288 160, 300 176"/>
+        <circle class="trail-edge d3" cx="300" cy="176" r="5"/>
+        <text class="trail-fail d3" x="306" y="200" text-anchor="end">✕ session expired</text>
+        <circle class="trail-stop" cx="12" cy="124" r="6"/>
+        <circle class="trail-stop" cx="348" cy="110" r="6"/>
+        <text x="12" y="150">start</text>
+        <text class="trail-pass" x="348" y="90" text-anchor="end">✓ happy path · passed</text>
+      </svg>
+      <div class="trail-scroll trail-desktop">
         <svg viewBox="0 0 1040 190" role="img" aria-label="The happy path passes. Three side paths mark edge cases: 0 guests, two bookings for the last spot, and an expired session.">
           <path class="trail-main" d="M8 120 C 160 120, 220 96, 360 96 S 560 128, 700 110 S 900 70, 1030 70"/>
-          <path class="trail-branch d1" d="M250 104 C 280 130, 300 156, 340 168"/>
+          <path class="trail-branch d1" d="M250 101.3 C 280 130, 300 156, 340 168"/>
           <circle class="trail-edge d1" cx="340" cy="168" r="5"/>
           <text class="trail-fail d1" x="352" y="172">✕ 0 guests</text>
-          <path class="trail-branch d2" d="M560 118 C 590 90, 610 56, 650 40"/>
+          <path class="trail-branch d2" d="M560.2 112.9 C 590 90, 610 56, 650 40"/>
           <circle class="trail-edge d2" cx="650" cy="40" r="5"/>
           <text class="trail-fail d2" x="662" y="44">✕ two bookings, last spot</text>
-          <path class="trail-branch d3" d="M790 98 C 820 124, 845 146, 875 156"/>
+          <path class="trail-branch d3" d="M819.8 91.5 C 835 120, 852 146, 875 156"/>
           <circle class="trail-edge d3" cx="875" cy="156" r="5"/>
           <text class="trail-fail d3" x="887" y="160">✕ session expired</text>
           <circle class="trail-stop" cx="8" cy="120" r="6"/>
@@ -399,7 +415,7 @@
               <a href="/skills#skill-coordination">QA coordination</a>
               <a href="/skills#skill-accessibility">Accessibility testing</a>
             </nav>
-            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕ </span>20+ language and regional versions</span></p>
+            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕</span>20+ language and regional versions</span></p>
             <p>I led QA for the migration from Umbraco to Strapi and Next.js across more than 20 language and regional versions. I planned testing around release priorities and integration risks, coordinated coverage with developers and the client’s QA team, and communicated findings and release risks.</p>
             <p>I designed the automated test setup and maintained suites in Cypress, then Playwright. I combined functional testing and visual regression with accessibility and technical SEO checks to cover the risks that mattered to the release.</p>
             <a href="https://www.notum.tech/case-studies/axi-umbraco-to-strapi-migration">Read the Notum case study<span class="sr-only"> for Axi</span></a>
@@ -413,7 +429,7 @@
               <a href="/skills#skill-coordination">QA coordination</a>
               <a href="/skills#skill-migrations">Website migration testing</a>
             </nav>
-            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕ </span>handover mid-project</span></p>
+            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕</span>handover mid-project</span></p>
             <p>I prepared the test strategy and test plan for Scenic Group’s migration from Sitecore to Strapi. The plan gave the team a shared starting point for what to test and how to organise the work.</p>
             <p>I handed the project over to a junior QA colleague and supported them as they got familiar with the project and gradually took ownership of testing. After the handover, I stayed involved as a QA consultant to help with questions and testing decisions as the project progressed.</p>
             <a href="https://www.notum.tech/case-studies/from-twelve-websites-to-one-platform-scenic-groups-enterprise-migration-from-sitecore-to-strapi">Read the Notum case study<span class="sr-only"> for Scenic Group</span></a>
@@ -427,7 +443,7 @@
               <a href="/skills#skill-migrations">Website migration testing</a>
               <a href="/skills#skill-cms">CMS testing</a>
             </nav>
-            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕ </span>visitors arriving through old links</span></p>
+            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕</span>visitors arriving through old links</span></p>
             <p>I tested the CMS migration with a focus on changes that could affect organic search traffic. My QA work covered migrated content, URL behaviour, and redirects, with particular attention to what happened when visitors arrived through existing links.</p>
             <p>I treated content consistency and search visibility as release risks alongside the behaviour of the site itself.</p>
             <a href="https://www.notum.tech/case-studies/how-we-helped-meilisearch-to-get-the-most-out-of-strapi">Read the Notum case study<span class="sr-only"> for Meilisearch</span></a>
@@ -441,7 +457,7 @@
               <a href="/skills#skill-accessibility">Accessibility testing</a>
               <a href="/skills#skill-seo">Technical SEO testing</a>
             </nav>
-            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕ </span>regressions in existing journeys</span></p>
+            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕</span>regressions in existing journeys</span></p>
             <p>I supported ongoing QA for the official Strapi website as it evolved. I checked changes in the context of existing user journeys and revisited areas where a release could introduce regressions.</p>
             <p>Accessibility and technical SEO were recurring parts of my work. I reported findings and verified fixes so those checks could inform ongoing releases.</p>
             <a href="https://www.notum.tech/case-studies/official-strapi-io-website-long-term-maintenance">Read the Notum case study<span class="sr-only"> for Strapi.io</span></a>
@@ -455,7 +471,7 @@
               <a href="/skills#skill-cms">CMS testing</a>
               <a href="/skills#skill-detail">Attention to detail</a>
             </nav>
-            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕ </span>differences between brands</span></p>
+            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕</span>differences between brands</span></p>
             <p>I tested the migration of several brand websites into a shared CMS. My focus was on verifying migrated content and site behaviour across brands, including differences that could be missed by testing a single site.</p>
             <p>I looked at both shared behaviour and brand-specific pages, routes, and content so issues could be reported with the affected site clearly identified.</p>
             <a href="https://www.notum.tech/case-studies/direct-insurance-multi-brand-strapi-migration">Read the Notum case study<span class="sr-only"> for Direct</span></a>
@@ -469,7 +485,7 @@
               <a href="/skills#skill-functional">Functional testing</a>
               <a href="/skills#skill-user">Product thinking</a>
             </nav>
-            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕ </span>interactions beyond page load</span></p>
+            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕</span>interactions beyond page load</span></p>
             <p>I tested interactive stories and other media formats. My role was to follow the reader’s journey through the experience and verify that the interactive elements worked as intended alongside the editorial content.</p>
             <p>I used functional and exploratory testing to look at how people move through these stories, including interactions beyond simply loading the page.</p>
             <a href="https://www.notum.tech/case-studies/long-term-partnership-with-docmine-to-power-top-swiss-news-outlets">Read the Notum case study<span class="sr-only"> for Docmine</span></a>
@@ -483,7 +499,7 @@
               <a href="/skills#skill-functional">Functional testing</a>
               <a href="/skills#skill-bug-reporting">Bug reporting</a>
             </nav>
-            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕ </span>data entry mid-flow</span></p>
+            <p class="edge-chips"><span class="edge-chip"><span class="sr-only">Edge case: </span><span aria-hidden="true">✕</span>data entry mid-flow</span></p>
             <p>I performed functional testing on smaller client mobile projects, including an app for scheduling flight training. I checked how the application behaved across the user flow, including data entry, navigation, and the result of completing a task.</p>
             <p>The focus was on validating the app from the user’s perspective and reporting unexpected behaviour with reproducible steps.</p>
           </div>

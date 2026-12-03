@@ -461,6 +461,7 @@ footer .wordmark:hover .logo-dot { background: transparent; }
 }
 .timeline .work-project[open]::before { background: var(--sage-dark); }
 .edge-chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: -.35rem .9rem; }
+.edge-chip [aria-hidden="true"] { margin-inline-end: .4em; }
 .edge-chip {
   display: inline-flex; align-items: center; min-height: 26px; padding: .15rem .6rem; border-radius: 999px;
   background: var(--berry-soft); color: var(--berry); font-family: var(--font-mono); font-size: .78rem; font-weight: 600;
@@ -582,6 +583,13 @@ footer .wordmark:hover .logo-dot { background: transparent; }
 .talk-button:hover { border-color: var(--night-accent); }
 .talk-actions a:focus-visible { outline-color: var(--night-accent); }
 
+/* The path has a compact version for phones instead of a sideways-scrolling strip */
+.trail .trail-mobile { display: none; width: 100%; min-width: 0; height: auto; overflow: visible; }
+@media (max-width: 40rem) {
+  .trail .trail-desktop { display: none; }
+  .trail .trail-mobile { display: block; }
+}
+
 /* ---------- Motion ----------
    Everything below runs only for visitors who haven't asked for reduced motion.
    Features without browser support (e.g. animated <details>) simply open instantly. */
@@ -596,8 +604,9 @@ footer .wordmark:hover .logo-dot { background: transparent; }
   }
   details[open]::details-content { block-size: auto; }
   .work-project summary, .spec-group summary { transition: background-color .2s ease; }
-  .work-project summary::after { transition: background-size .25s ease, rotate .25s ease; }
-  .work-project[open] summary::after { rotate: 180deg; }
+  /* rotate inside the same transform as the centring, so the icon turns in place */
+  .work-project summary::after { transition: background-size .25s ease, transform .25s ease; }
+  .work-project[open] summary::after { transform: translateY(-50%) rotate(180deg); }
   .timeline .work-project::before { transition: background-color .25s ease; }
 
   /* Toast fades and slides in and out */
