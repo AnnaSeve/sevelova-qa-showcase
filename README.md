@@ -114,6 +114,8 @@ npm test -- tests/trailhead/hikes-api.spec.ts tests/trailhead/reservations-api.s
 | Sign-in errors block recovery or sign-out leaves account history visible | Wrong password and retry, session across reload, sign-out, and the guest view after sign-out | [Sign-in](tests/trailhead/login.spec.ts) |
 | The core journey breaks on narrow screens | Pixel 7 emulation checks horizontal overflow, filtering, and tap-to-confirm | [Mobile](tests/mobile.spec.ts) |
 
+The portfolio browser specs use [page objects](tests/portfolio/portfolio-pages.ts) for Skills, Shortlist, and Checkout. They own reusable locators and actions, and the specs describe and assert the behavior.
+
 The suite uses role and label locators, a fresh browser context per test, deterministic seed data, and automatic retrying assertions. The 503 test intercepts only the first catalog request, so recovery exercises the real catalog response.
 
 [GitHub Actions](.github/workflows/playwright.yml) runs the suite on pushes and pull requests. The HTML report includes traces and screenshots for failures that reach the browser.

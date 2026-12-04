@@ -1,4 +1,5 @@
-import { categories, currentSkillId, items, type Skill } from './portfolio-catalogue.js';
+import { currentSkillId } from './shortlist-store.js';
+import { categories, items, type Skill } from './portfolio-catalogue.js';
 import { requiredElement } from './portfolio-dom.js';
 
 export function mountSkillCards(isShortlisted: (id: string) => boolean, onToggle: (item: Skill, add: boolean) => void) {

@@ -11,11 +11,3 @@ const catalog = rawCatalogue as unknown as Record<Category, readonly SkillRow[]>
 
 export const items: Skill[] = (Object.keys(categories) as Category[]).flatMap((type) =>
   catalog[type].map(([id, name, description]) => ({ id, type, name, description })));
-const mergedSkills = new Map([
-  ['analytical', 'critical'], ['assumptions', 'critical'], ['integrity', 'critical'],
-  ['professional-curiosity', 'curiosity'], ['scepticism', 'happy-path'], ['questions', 'happy-path'],
-  ['business', 'user'], ['client', 'proactive'], ['feedback', 'proactive'],
-  ['fluent-developer', 'proactive'], ['versatility', 'adaptability']
-]);
-export const currentSkillId = (id: string) => mergedSkills.get(id) ?? id;
-

@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { ShortlistDialog, SkillsPage } from './portfolio/portfolio-pages';
 
 test('completes a reservation on a phone without horizontal overflow', async ({ page, trailhead }) => {
   await trailhead.load();
@@ -64,40 +65,42 @@ test('sign-in opens from the menu and returns focus to the hamburger when dismis
 });
 
 test('opens the new portfolio shortlist on a phone without horizontal overflow', async ({ page }) => {
-  await page.goto('/skills');
-  await page.getByRole('button', { name: 'Add to shortlist: API testing' }).tap();
-  await page.getByRole('button', { name: 'Shortlist 1', exact: true }).tap();
-  const cart = page.getByRole('dialog');
-  await expect(cart.getByRole('listitem')).toContainText('API testing');
-  await cart.getByRole('button', { name: 'Checkout' }).tap();
-  await expect(cart.getByLabel('Your email')).toBeVisible();
+  const skills = new SkillsPage(page);
+  await skills.goto();
+  const shortlist = new ShortlistDialog(page);
+  await skills.addButton('API testing').tap();
+  await shortlist.trigger(1).tap();
+  await expect(shortlist.items).toContainText('API testing');
+  await shortlist.checkoutButton.tap();
+  await expect(shortlist.checkout.email).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 
 test('all seven QA skill sets fit on mobile, including the longest preview', async ({ page }) => {
-  await page.goto('/skills');
-  const options = page.getByRole('group', { name: 'QA tasks' });
+  const skills = new SkillsPage(page);
+  await skills.goto();
+  const options = skills.presets;
   await expect(options.getByRole('button')).toHaveCount(7);
   await options.getByRole('button', { name: 'Beyond functional.' }).tap();
   await expect(page.getByRole('list', { name: 'Included skills' }).getByRole('listitem')).toHaveCount(8);
-  await expect(page.getByRole('button', { name: 'Add this skill set' })).toBeVisible();
+  await expect(skills.addPreset).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 
 test('a long mobile shortlist scrolls to checkout and shows one contextual message', async ({ page }) => {
-  await page.goto('/skills');
-  const presets = page.getByRole('group', { name: 'QA tasks' });
-  const add = page.getByRole('button', { name: 'Add this skill set', exact: true });
+  const skills = new SkillsPage(page);
+  await skills.goto();
+  const shortlist = new ShortlistDialog(page);
   for (const name of ['Building meaningful automation', 'Head-to-toe testing']) {
-    await presets.getByRole('button', { name, exact: true }).tap();
-    await add.tap();
+    await skills.presets.getByRole('button', { name, exact: true }).tap();
+    await skills.addPreset.tap();
   }
-  await page.getByRole('button', { name: 'Shortlist 15', exact: true }).tap();
-  const cart = page.getByRole('dialog');
-  await expect(cart.getByRole('listitem')).toHaveCount(15);
+  await shortlist.trigger(15).tap();
+  const cart = shortlist.dialog;
+  await expect(shortlist.items).toHaveCount(15);
   await expect(cart.locator('#shortlist-toast:popover-open')).toHaveText('A rather comprehensive QA configuration.');
   await expect(cart.getByText('Ambitious. I like it.')).toBeHidden();
-  await cart.getByRole('button', { name: 'Checkout', exact: true }).tap();
+  await shortlist.checkoutButton.tap();
   await expect(cart.locator('#checkout-count')).toHaveText('15');
-  await expect(cart.getByRole('button', { name: 'Send shortlist' })).toBeVisible();
+  await expect(shortlist.checkout.send).toBeVisible();
 });

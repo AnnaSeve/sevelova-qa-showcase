@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 
 test('HTML pages enforce framing protections and stage their resource policy in report-only mode', async ({ request }) => {
@@ -13,6 +14,14 @@ test('HTML pages enforce framing protections and stage their resource policy in 
   const missing = await request.get('/missing-portfolio-page');
   expect(missing.status()).toBe(404);
   expect(missing.headers()['x-frame-options']).toBe('DENY');
+});
+
+test('the portfolio policy allows the exact inline shortlist badge initializer', async ({ request }) => {
+  const response = await request.get('/skills');
+  const inlineScript = /<script>([\s\S]*?)<\/script>/.exec(await response.text())?.[1];
+  expect(inlineScript).toContain('cart-count');
+  const hash = createHash('sha256').update(inlineScript!).digest('base64');
+  expect(response.headers()['content-security-policy-report-only']).toContain(`'sha256-${hash}'`);
 });
 
 test('the Python worker response limits network access to the pinned runtime and disallows nested workers', async ({ request }) => {

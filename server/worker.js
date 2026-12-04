@@ -1,5 +1,5 @@
 import { securityHeaders } from './security-headers.js';
-import { assets, portfolioPages } from 'site:assets';
+import { assets, portfolioPages, shortlistBadgeHash } from 'site:assets';
 import { hikesById, summaries } from './hikes.js';
 import { json, unsupported } from './http.js';
 import { getPortfolioCatalogue } from './portfolio-catalog.js';
@@ -69,7 +69,7 @@ export default {
       }
       response = new Response(body, {
         status: asset ? 200 : 404,
-        headers: securityHeaders(content.type, assetPath)
+        headers: securityHeaders(content.type, assetPath, !asset || portfolioPages.has(page) ? shortlistBadgeHash : undefined)
       });
     } else {
       response = new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });

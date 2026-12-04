@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,6 +34,23 @@ const root = new URL('../', import.meta.url);
 const bundleOptions = { absWorkingDir: fileURLToPath(root), bundle: true, format: 'esm', target: 'es2022' };
 const browser = await build({ ...bundleOptions, entryPoints: ['public/portfolio.ts'], write: false });
 assets.push(['/portfolio.js', { type: 'text/javascript; charset=utf-8', body: browser.outputFiles[0].text }]);
+// Inline the small badge initializer immediately after its element so it needs no additional request.
+const skillCatalogue = JSON.parse(await readFile(new URL('../server/portfolio-skills.json', import.meta.url), 'utf8'));
+const validSkillIds = Object.values(skillCatalogue).flatMap((category) => category.map(([id]) => id));
+const badgeBundle = await build({
+  ...bundleOptions,
+  format: 'iife',
+  minify: true,
+  write: false,
+  stdin: {
+    resolveDir: fileURLToPath(root),
+    contents: `import { readSelection } from './public/shortlist-store.ts';
+const selection = readSelection(new Set(${JSON.stringify(validSkillIds)}));
+document.getElementById('cart-count').textContent = String(selection?.quantities.size ?? 0);`
+  }
+});
+const badgeInitializer = badgeBundle.outputFiles[0].text.trim();
+const badgeScriptHash = `'sha256-${createHash('sha256').update(badgeInitializer).digest('base64')}'`;
 const portfolio = await readFile(new URL('../public/portfolio.html', import.meta.url), 'utf8');
 const trailheadSpecs = [
   ['Browser tests', 'browser-booking', 'trailhead/reservations.spec.ts', 'Books the last spots, checks persistence after reload, and verifies that cancellation restores availability.', '/case-studies/trailhead/booking.spec.ts'],
@@ -43,6 +61,7 @@ const trailheadSpecs = [
 ];
 const portfolioSpecs = [
   ['Browser tests', 'portfolio-ui', 'portfolio/portfolio.spec.ts', 'Covers the shortlist and checkout journey, email fallback, accessibility checks, and navigation between portfolio pages.'],
+  ['Test support', 'portfolio-page-objects', 'portfolio/portfolio-pages.ts', 'Shows the page objects and fixtures used to drive the skills catalogue, shortlist, and checkout.'],
   ['API tests', 'portfolio-catalogue', 'portfolio/portfolio-catalog-api.spec.ts', 'Checks catalogue filters, individual skill responses, and whether preset bundles reference valid skills.'],
   ['API tests', 'portfolio-contact', 'portfolio/portfolio-contact-api.spec.ts', 'Checks that the contact endpoint accepts valid inquiries and rejects unknown skills, invalid quantities, and cross-origin requests.']
 ];
@@ -123,6 +142,7 @@ const portfolioPages = [
       .replace(/<!-- page:([a-z-]+) -->([\s\S]*?)<!-- endpage -->/g, (_, section, html) => section === page ? html : '')
       .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
       .replace('<!-- page-metadata -->', pageMetadata(title, description))
+      .replace('<!-- shortlist-badge -->', () => `<script>${badgeInitializer}</script>`)
       .replace('<!-- test-showcase -->', () => testShowcases.get(page) ?? '')
       .replace(`data-route="${testShowcases.has(page) ? 'case-studies' : page}"`, 'aria-current="page"')
   }
@@ -156,7 +176,8 @@ await Promise.all([
       setup(builder) {
         builder.onResolve({ filter: /^site:assets$/ }, () => ({ path: 'assets', namespace: 'site' }));
         builder.onLoad({ filter: /.*/, namespace: 'site' }, () => ({
-          contents: `export const portfolioPages = new Map(${JSON.stringify(portfolioPages)});
+          contents: `export const shortlistBadgeHash = ${JSON.stringify(badgeScriptHash)};
+export const portfolioPages = new Map(${JSON.stringify(portfolioPages)});
 export const assets = new Map(${JSON.stringify(workerAssets)});`,
           loader: 'js'
         }));

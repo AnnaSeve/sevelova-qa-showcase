@@ -69,7 +69,8 @@ mobileNavigation.addEventListener('change', syncNavigation);
 syncNavigation();
 
 const dialog = requiredElement<HTMLDialogElement>('shortlist');
-const stored = readSelection() ?? { quantities: new Map<string, number>(), bundles: new Map<string, string[]>(), hadItems: false };
+const validSkillIds = new Set(items.map(({ id }) => id));
+const stored = readSelection(validSkillIds) ?? { quantities: new Map<string, number>(), bundles: new Map<string, string[]>(), hadItems: false };
 const selected = stored.quantities;
 const appliedBundles = stored.bundles;
 let hadItems = stored.hadItems;
@@ -218,7 +219,8 @@ function quantityControl(item: Skill): HTMLElement {
 const cartItems = requiredElement('cart-items');
 
 function renderCart() {
-  requiredElement('cart-count').textContent = String(selected.size);
+  const count = requiredElement('cart-count');
+  count.textContent = String(selected.size);
   for (const receipt of document.querySelectorAll('[data-receipt-count]')) receipt.textContent = String(selected.size);
   requiredElement('empty-cart').hidden = selected.size > 0;
   requiredElement('quantity-note').hidden = selected.size === 0;
@@ -349,7 +351,7 @@ requiredElement('open-cart').addEventListener('click', () => {
 dialog.addEventListener('close', hideShortlistToast);
 
 function syncStoredSelection() {
-  const restored = readSelection();
+  const restored = readSelection(validSkillIds);
   if (!restored) return;
   selected.clear();
   for (const [id, quantity] of restored.quantities) selected.set(id, quantity);

@@ -1,13 +1,18 @@
-import { currentSkillId, items } from './portfolio-catalogue.js';
+const mergedSkills = new Map([
+  ['analytical', 'critical'], ['assumptions', 'critical'], ['integrity', 'critical'],
+  ['professional-curiosity', 'curiosity'], ['scepticism', 'happy-path'], ['questions', 'happy-path'],
+  ['business', 'user'], ['client', 'proactive'], ['feedback', 'proactive'],
+  ['fluent-developer', 'proactive'], ['versatility', 'adaptability']
+]);
+export const currentSkillId = (id: string) => mergedSkills.get(id) ?? id;
 
 export const shortlistKey = 'anna.shortlist.v1';
 type StoredShortlist = { quantities: Map<string, number>; bundles: Map<string, string[]>; hadItems: boolean };
 
-export function readSelection(): StoredShortlist | undefined {
+export function readSelection(validIds: ReadonlySet<string>): StoredShortlist | undefined {
   const quantities = new Map<string, number>();
   const bundles = new Map<string, string[]>();
   let hadItems = false;
-  const validIds = new Set(items.map((item) => item.id));
   try {
     const record: unknown = JSON.parse(localStorage.getItem(shortlistKey) ?? 'null');
     if (Array.isArray(record)) {

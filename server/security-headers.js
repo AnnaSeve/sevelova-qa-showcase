@@ -9,7 +9,7 @@ const documentPolicy = [
   "form-action 'self'"
 ];
 
-export function securityHeaders(type, path) {
+export function securityHeaders(type, path, inlineScriptHash) {
   const headers = {
     'Content-Type': type,
     'Cache-Control': 'no-store',
@@ -30,6 +30,7 @@ export function securityHeaders(type, path) {
     // Enforce embedding and base-URL restrictions while checking the resource allowlist in report-only mode.
     headers['Content-Security-Policy'] = "frame-ancestors 'none'; object-src 'none'; base-uri 'none'";
     const policy = [...documentPolicy];
+    if (inlineScriptHash) policy[1] += ` ${inlineScriptHash}`;
     if (path === '/python-speedrun/index.html') {
       policy[1] += ' https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/';
       policy.push("worker-src 'self'");

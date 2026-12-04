@@ -1,13 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { ShortlistDialog, SkillsPage, test } from './portfolio-pages';
 
-test('a recruiter searches and sends selected skills and qualities from checkout', async ({ page }) => {
+test('a recruiter searches and sends selected skills and qualities from checkout', async ({ page, skills, shortlist }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Beyond the happy path.');
   await page.getByRole('link', { name: 'Build a shortlist' }).click();
   await expect(page).toHaveURL('/skills');
-  await page.getByRole('button', { name: 'Add to shortlist: Website migration testing' }).click();
-  const search = page.getByRole('searchbox', { name: 'Find a skill' });
+  await skills.add('Website migration testing');
+  const search = skills.search;
   await search.fill('xyzzy');
   await expect(page.getByText('No matching skills.')).toBeVisible();
   const footer = page.getByRole('contentinfo');
@@ -19,59 +20,81 @@ test('a recruiter searches and sends selected skills and qualities from checkout
   await expect(search).toBeFocused();
   await search.fill('playwright');
   await expect(page.getByRole('heading', { name: 'Playwright', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Add to shortlist: Playwright', exact: true }).click();
+  await skills.add('Playwright');
   await search.clear();
-  await page.getByRole('group', { name: 'Filter shortlist items' }).getByRole('button', { name: 'Ways of working', exact: true }).click();
+  await skills.category('Ways of working').click();
   await expect(page.getByRole('heading', { name: 'Playwright', exact: true })).toBeHidden();
-  await page.getByRole('button', { name: 'Add to shortlist: A suspicious relationship with the happy path' }).click();
-  await page.getByRole('button', { name: 'Shortlist 3', exact: true }).click();
+  await skills.add('A suspicious relationship with the happy path');
+  await shortlist.open(3);
 
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('listitem')).toHaveCount(3);
-  await dialog.getByRole('button', { name: 'Checkout' }).click();
+  const dialog = shortlist.dialog;
+  await expect(shortlist.items).toHaveCount(3);
+  await shortlist.checkoutButton.click();
   await expect(dialog.getByRole('heading', { name: 'Let’s talk.' })).toBeFocused();
-  await dialog.getByLabel('Your name').fill('Alex Recruiter');
-  await dialog.getByLabel('Your email').fill('alex@example.com');
-  await dialog.getByLabel('What are you hiring for?').fill('QA for R&D + web');
+  await shortlist.checkout.fill({ name: 'Alex Recruiter', email: 'alex@example.com', message: 'QA for R&D + web' });
   const sent = page.waitForResponse((response) => response.url().endsWith('/api/portfolio/contact'));
-  await dialog.getByRole('button', { name: 'Send shortlist' }).click();
+  await shortlist.checkout.send.click();
   const response = await sent;
   expect(response.status()).toBe(202);
   expect(response.request().postDataJSON()).toMatchObject({
     name: 'Alex Recruiter', email: 'alex@example.com', message: 'QA for R&D + web',
     skills: ['migrations', 'playwright', 'happy-path']
   });
-  await expect(dialog.getByRole('heading', { name: 'Inquiry received.' })).toBeFocused();
+  await expect(shortlist.checkout.confirmation).toBeFocused();
 });
 
-test('shortlist edits in two tabs preserve both selections and stay in sync', async ({ context, page }) => {
+test('shortlist edits in two tabs preserve both selections and stay in sync', async ({ context, page, skills, shortlist }) => {
   const other = await context.newPage();
-  await Promise.all([page.goto('/skills'), other.goto('/skills')]);
+  const otherSkills = new SkillsPage(other);
+  const otherShortlist = new ShortlistDialog(other);
+  await Promise.all([skills.goto(), otherSkills.goto()]);
   await Promise.all([
-    page.getByRole('button', { name: 'Add to shortlist: Exploratory testing', exact: true }).click(),
-    other.getByRole('button', { name: 'Add to shortlist: Functional testing', exact: true }).click()
+    skills.add('Exploratory testing'),
+    otherSkills.add('Functional testing')
   ]);
-  for (const tab of [page, other]) {
-    await expect(tab.getByRole('button', { name: 'Shortlist 2', exact: true })).toBeVisible();
+  for (const tab of [shortlist, otherShortlist]) {
+    await expect(tab.trigger(2)).toBeVisible();
   }
   await other.reload();
-  await expect(other.getByRole('button', { name: 'Shortlist 2', exact: true })).toBeVisible();
-  await other.getByRole('button', { name: 'Remove from shortlist: Functional testing', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Shortlist 1', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Remove from shortlist: Exploratory testing', exact: true })).toBeVisible();
+  await expect(otherShortlist.trigger(2)).toBeVisible();
+  await otherSkills.removeButton('Functional testing').click();
+  await expect(shortlist.trigger(1)).toBeVisible();
+  await expect(skills.removeButton('Exploratory testing')).toBeVisible();
 });
 
-test('merged skills preserve saved interest and old deep links', async ({ page }) => {
+test('an unvisited page shows the saved shortlist count before the main script loads', async ({ page, skills, shortlist }) => {
+  await skills.goto();
+  await skills.add('API testing');
+  await expect(shortlist.trigger(1)).toBeVisible();
+
+  let releaseScript!: () => void;
+  const scriptReleased = new Promise<void>((resolve) => { releaseScript = resolve; });
+  await page.route('**/portfolio.js', async (route) => {
+    await scriptReleased;
+    await route.continue();
+  }, { times: 1 });
+
+  try {
+    await page.goto('/experience', { waitUntil: 'commit' });
+    await expect(shortlist.trigger(1)).toBeVisible();
+    await expect(shortlist.trigger(0)).toHaveCount(0);
+  } finally {
+    releaseScript();
+  }
+
+  await expect(shortlist.trigger(1)).toBeVisible();
+});
+
+test('merged skills preserve saved interest and old deep links', async ({ page, skills, shortlist }) => {
   await page.addInitScript(() => localStorage.setItem('anna.shortlist.v1', JSON.stringify({
     quantities: { scepticism: 3, questions: 2, ticketing: 1 }
   })));
   await page.goto('/skills#skill-scepticism');
   await expect(page.getByRole('heading', { name: 'A suspicious relationship with the happy path' })).toBeVisible();
-  const filters = page.getByRole('group', { name: 'Filter shortlist items' });
-  await expect(filters.getByRole('button', { name: 'Ways of working' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(skills.category('Ways of working')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#skills article:visible')).toHaveCount(14);
-  await page.getByRole('button', { name: 'Shortlist 2', exact: true }).click();
-  const cart = page.getByRole('dialog');
+  await shortlist.open(2);
+  const cart = shortlist.dialog;
   await expect(cart.getByRole('group', { name: 'Quantity for A suspicious relationship with the happy path' })).toHaveText('−3+');
   await expect(cart.getByText('Jira & ticket hygiene')).toBeVisible();
 });
@@ -104,18 +127,17 @@ for (const [status, feedback] of [
   [503, 'Direct sending is unavailable.'],
   [429, 'The form has reached its sending limit.']
 ] as const) {
-  test(`checkout offers an email draft when sending returns ${status}`, async ({ page }) => {
+  test(`checkout offers an email draft when sending returns ${status}`, async ({ page, skills, shortlist }) => {
     await page.route('**/api/portfolio/contact', (route) => route.fulfill({ status }));
-    await page.goto('/skills');
-    await page.getByRole('button', { name: 'Add to shortlist: API testing' }).click();
-    await page.getByRole('button', { name: 'Shortlist 1', exact: true }).click();
-    const dialog = page.getByRole('dialog');
-    await dialog.getByRole('button', { name: 'Checkout' }).click();
-    await dialog.getByLabel('Your name').fill('Alex Recruiter');
-    await dialog.getByLabel('Your email').fill('alex@example.com');
-    await dialog.getByRole('button', { name: 'Send shortlist' }).click();
+    await skills.goto();
+    await skills.add('API testing');
+    await shortlist.open(1);
+    const dialog = shortlist.dialog;
+    await shortlist.checkoutButton.click();
+    await shortlist.checkout.fill({ name: 'Alex Recruiter', email: 'alex@example.com' });
+    await shortlist.checkout.send.click();
     await expect(dialog.getByRole('status')).toContainText(feedback);
-    const link = dialog.getByRole('link', { name: 'Open email draft' });
+    const link = shortlist.checkout.emailDraft;
     await expect(link).toBeVisible();
     const draft = new URL((await link.getAttribute('href'))!);
     expect(draft.protocol).toBe('mailto:');
@@ -124,27 +146,25 @@ for (const [status, feedback] of [
   });
 }
 
-test('the shortlist persists across reload and an empty shortlist can open contact', async ({ page }) => {
-  await page.goto('/skills');
-  await page.getByRole('button', { name: 'Add to shortlist: API testing' }).click();
-  await expect(page.getByRole('button', { name: 'Remove from shortlist: API testing' })).toBeVisible();
+test('the shortlist persists across reload and an empty shortlist can open contact', async ({ page, skills, shortlist }) => {
+  await skills.goto();
+  await skills.add('API testing');
+  await expect(skills.removeButton('API testing')).toBeVisible();
   await page.reload();
-  const cart = page.getByRole('button', { name: 'Shortlist 1', exact: true });
-  await cart.click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByRole('button', { name: 'Remove API testing' }).click();
-  await expect(dialog.getByRole('button', { name: 'Contact Anna' })).toBeEnabled();
+  await shortlist.open(1);
+  await shortlist.remove('API testing').click();
+  await expect(shortlist.contactButton).toBeEnabled();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Shortlist 0', exact: true })).toBeFocused();
+  await expect(shortlist.trigger(0)).toBeFocused();
 });
 
-test('the portfolio and checkout have no axe violations in the selected WCAG rules', async ({ page }) => {
-  await page.goto('/skills');
+test('the portfolio and checkout have no axe violations in the selected WCAG rules', async ({ page, skills, shortlist }) => {
+  await skills.goto();
   const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
   expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
-  await page.getByRole('button', { name: 'Add to shortlist: API testing' }).click();
-  await page.getByRole('button', { name: 'Shortlist 1', exact: true }).click();
-  await page.getByRole('button', { name: 'Checkout' }).click();
+  await skills.add('API testing');
+  await shortlist.open(1);
+  await shortlist.checkoutButton.click();
   expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
 });
 
@@ -185,8 +205,8 @@ test('project entries expand by keyboard and expose their Notum case studies', a
   await expect(search.getByRole('link', { name: 'Read the Notum case study for Meilisearch' })).toHaveAttribute('href', 'https://www.notum.tech/case-studies/how-we-helped-meilisearch-to-get-the-most-out-of-strapi');
 });
 
-test('a card chip opens its category and clears the previous search', async ({ page }) => {
-  await page.goto('/skills');
+test('a card chip opens its category and clears the previous search', async ({ page, skills }) => {
+  await skills.goto();
   const filters = page.getByRole('group', { name: 'Filter shortlist items' });
   await filters.getByRole('button', { name: 'All skills', exact: true }).click();
   const search = page.getByRole('searchbox');
@@ -203,30 +223,29 @@ test('a card chip opens its category and clears the previous search', async ({ p
   await expect(page.getByRole('heading', { name: 'Playwright', exact: true })).toBeHidden();
 });
 
-test('the shortlist carries across Skills and Experience and browser Back returns to Skills', async ({ page }) => {
-  await page.goto('/skills');
+test('the shortlist carries across Skills and Experience and browser Back returns to Skills', async ({ page, skills, shortlist }) => {
+  await skills.goto();
   await expect(page).toHaveTitle('Skills | Anna Ševelová');
-  await page.getByRole('button', { name: 'Add to shortlist: API testing' }).click();
+  await skills.add('API testing');
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   await nav.getByRole('link', { name: 'Experience' }).click();
   await expect(page).toHaveURL('/experience');
   await expect(nav.getByRole('link', { name: 'Experience' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What I’ve tested.');
   await expect(page.getByRole('searchbox')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Shortlist 1', exact: true }).click();
-  const cart = page.getByRole('dialog');
-  await expect(cart.getByRole('listitem')).toContainText('API testing');
-  await cart.getByRole('button', { name: 'Remove API testing' }).click();
-  await expect(cart.getByRole('listitem')).toHaveCount(0);
+  await shortlist.open(1);
+  await expect(shortlist.items).toContainText('API testing');
+  await shortlist.remove('API testing').click();
+  await expect(shortlist.items).toHaveCount(0);
   await page.keyboard.press('Escape');
   await page.goBack();
   await expect(page).toHaveURL('/skills');
-  await expect(page.getByRole('button', { name: 'Add to shortlist: API testing' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Shortlist 0', exact: true })).toBeVisible();
+  await expect(skills.addButton('API testing')).toBeVisible();
+  await expect(shortlist.trigger(0)).toBeVisible();
 });
 
 
-test('a featured project opens its accordion and its skill chip reveals the matching card', async ({ page }) => {
+test('a featured project opens its accordion and its skill chip reveals the matching card', async ({ page, shortlist }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Explore the Scenic Group project' }).click();
   await expect(page).toHaveURL('/experience#project-scenic');
@@ -243,7 +262,7 @@ test('a featured project opens its accordion and its skill chip reveals the matc
     .getByRole('button', { name: 'Strategy & analytical skills' });
   await expect(category).toHaveAttribute('aria-pressed', 'true');
   await card.getByRole('button', { name: 'Add to shortlist: Test strategy' }).click();
-  await expect(page.getByRole('button', { name: 'Shortlist 1', exact: true })).toBeVisible();
+  await expect(shortlist.trigger(1)).toBeVisible();
 });
 
 
@@ -303,7 +322,8 @@ test('the portfolio case study links to expandable browser and API specs', async
   await study.getByRole('link', { name: 'Read the portfolio tests' }).click();
   await expect(page).toHaveURL('/case-studies/portfolio/tests');
   await expect(page.getByRole('heading', { name: 'Portfolio Playwright tests.' })).toBeVisible();
-  await expect(page.locator('[data-spec]')).toHaveCount(3);
+  await expect(page.locator('[data-spec]')).toHaveCount(4);
+  await expect(page.getByText('portfolio-pages.ts', { exact: true })).toBeVisible();
   const browserSpec = page.locator('#portfolio-ui');
   await browserSpec.getByText('portfolio.spec.ts', { exact: true }).click();
   await expect(browserSpec.getByRole('button', { name: 'Copy portfolio.spec.ts' })).toBeVisible();
@@ -328,12 +348,12 @@ test('Python Speedrun opens from the portfolio and serves its lessons without Cl
   await expect(page).toHaveURL('/case-studies#python-case');
 });
 
-test('a shortlist starter adds missing skills and keeps manual selections throughout checkout', async ({ page }) => {
-  await page.goto('/skills');
-  await page.getByRole('button', { name: 'Add to shortlist: API testing' }).click();
-  await page.getByRole('button', { name: 'Add to shortlist: Technical SEO testing' }).click();
-  await page.getByRole('button', { name: 'Shortlist 2', exact: true }).click();
-  await page.getByRole('button', { name: 'Increase quantity for Technical SEO testing' }).click();
+test('a shortlist starter adds missing skills and keeps manual selections throughout checkout', async ({ page, skills, shortlist }) => {
+  await skills.goto();
+  await skills.add('API testing');
+  await skills.add('Technical SEO testing');
+  await shortlist.open(2);
+  await shortlist.increase('Technical SEO testing').click();
   await page.keyboard.press('Escape');
 
   const starter = page.getByRole('region', { name: "What's on your QA agenda?" });
@@ -342,34 +362,34 @@ test('a shortlist starter adds missing skills and keeps manual selections throug
     'Website migration testing', 'CMS testing', 'Technical SEO testing', 'Visual regression testing',
     'Integration testing', 'Accessibility testing', 'Test strategy'
   ]);
-  await starter.getByRole('button', { name: 'Add this skill set' }).click();
+  await skills.addPreset.click();
   await expect(starter.getByRole('button', { name: 'Skill set already on shortlist' })).toBeDisabled();
 
   await page.getByRole('link', { name: 'Experience', exact: true }).click();
-  await page.getByRole('button', { name: 'Shortlist 8', exact: true }).click();
-  const cart = page.getByRole('dialog');
-  await expect(cart.getByRole('listitem')).toHaveCount(8);
-  await cart.getByRole('button', { name: 'Checkout' }).click();
+  await shortlist.open(8);
+  const cart = shortlist.dialog;
+  await expect(shortlist.items).toHaveCount(8);
+  await shortlist.checkoutButton.click();
   await cart.getByText('Review selected skills').click();
   for (const skill of ['API testing ×1', 'Technical SEO testing ×2', 'Test strategy ×1']) {
     await expect(cart.getByText(skill, { exact: true })).toBeVisible();
   }
 });
 
-test('the Skills page remains usable if shortlist starters need a retry', async ({ page }) => {
+test('the Skills page remains usable if shortlist starters need a retry', async ({ page, skills }) => {
   await page.route('**/api/portfolio/presets', (route) =>
     route.fulfill({ json: [{ id: 'invalid', name: 'Invalid', description: 'Invalid', skills: ['unknown'] }] }), { times: 1 });
-  await page.goto('/skills');
+  await skills.goto();
   const starter = page.getByRole('region', { name: "What's on your QA agenda?" });
   await expect(starter.getByRole('status')).toContainText('Shortlist starters couldn’t load');
-  await expect(page.getByRole('button', { name: 'Add to shortlist: API testing' })).toBeVisible();
+  await expect(skills.addButton('API testing')).toBeVisible();
   await starter.getByRole('button', { name: 'Retry loading starters' }).click();
   await expect(starter.getByRole('button', { name: 'Getting ready for release' })).toBeFocused();
 });
 
 
-test('Taking ownership of QA and Head-to-toe testing are selectable skill sets', async ({ page }) => {
-  await page.goto('/skills');
+test('Taking ownership of QA and Head-to-toe testing are selectable skill sets', async ({ page, skills, shortlist }) => {
+  await skills.goto();
   const starter = page.getByRole('region', { name: "What's on your QA agenda?" });
   await starter.getByRole('button', { name: 'Taking ownership of QA', exact: true }).click();
   await expect(starter.getByRole('listitem')).toHaveText([
@@ -381,19 +401,19 @@ test('Taking ownership of QA and Head-to-toe testing are selectable skill sets',
     'Requirements analysis', 'Exploratory testing', 'Functional testing', 'End-to-end testing',
     'API testing', 'Integration testing', 'Systems thinking', 'Release verification'
   ]);
-  await starter.getByRole('button', { name: 'Add this skill set', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Shortlist 8', exact: true })).toBeVisible();
+  await skills.addPreset.click();
+  await expect(shortlist.trigger(8)).toBeVisible();
 });
 
-test('quantity messages change from 1 to 5, retain keyboard focus, and carry into checkout', async ({ page }) => {
+test('quantity messages change from 1 to 5, retain keyboard focus, and carry into checkout', async ({ page, skills, shortlist }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('anna.shortlist.v1')) localStorage.setItem('anna.shortlist.v1', '["exploratory"]');
   });
-  await page.goto('/skills');
-  await page.getByRole('button', { name: 'Shortlist 1', exact: true }).click();
-  const cart = page.getByRole('dialog');
-  const plus = cart.getByRole('button', { name: 'Increase quantity for Exploratory testing' });
-  const minus = cart.getByRole('button', { name: 'Decrease quantity for Exploratory testing' });
+  await skills.goto();
+  await shortlist.open(1);
+  const cart = shortlist.dialog;
+  const plus = shortlist.increase('Exploratory testing');
+  const minus = shortlist.decrease('Exploratory testing');
   await expect(minus).toBeDisabled();
   for (const joke of [
     'The happy path is getting lonely.',
@@ -411,51 +431,48 @@ test('quantity messages change from 1 to 5, retain keyboard focus, and carry int
   await expect(cart.getByText('At this point, even the documentation is under investigation.', { exact: true })).toBeVisible();
 
   await page.reload();
-  await page.getByRole('button', { name: 'Shortlist 1', exact: true }).click();
-  await cart.getByRole('button', { name: 'Checkout' }).click();
-  const summary = cart.getByRole('region', { name: 'Order summary' });
+  await shortlist.open(1);
+  await shortlist.checkoutButton.click();
+  const summary = shortlist.checkout.details;
   await summary.getByText('Review selected skills').click();
   await expect(summary.getByRole('listitem')).toHaveText('Exploratory testing ×4');
   await expect(summary.locator('#checkout-count')).toHaveText('1');
   await expect(summary.locator('.order-reptile')).toContainText('Geralt is an independent contractor and is not included in this offer.');
-  await cart.getByLabel('Your name').fill('Alex Example');
-  await cart.getByLabel('Your email').fill('alex@example.com');
+  await shortlist.checkout.fill({ name: 'Alex Example', email: 'alex@example.com' });
   const response = page.waitForResponse((result) => result.url().endsWith('/api/portfolio/contact'));
-  await cart.getByRole('button', { name: 'Send shortlist' }).click();
+  await shortlist.checkout.send.click();
   const sent = await response;
   expect(sent.request().postDataJSON()).toMatchObject({ skills: ['exploratory'], quantities: { exploratory: 4 } });
-  await expect(cart.getByRole('heading', { name: 'Inquiry received.' })).toBeVisible();
+  await expect(shortlist.checkout.confirmation).toBeVisible();
 });
 
-test('clearing a shortlist shows the regression message and an empty inquiry can be sent', async ({ page }) => {
+test('clearing a shortlist shows the regression message and an empty inquiry can be sent', async ({ page, skills, shortlist }) => {
   await page.goto('/skills#skill-humour');
-  await page.getByRole('button', { name: 'Add to shortlist: Killer sense of humour' }).click();
-  await page.getByRole('button', { name: 'Shortlist 1', exact: true }).click();
-  const cart = page.getByRole('dialog');
+  await skills.add('Killer sense of humour');
+  await shortlist.open(1);
+  const cart = shortlist.dialog;
   await expect(cart.locator('#shortlist-toast:popover-open #toast-message')).toHaveText('An unconventional recruitment strategy, but I respect it.');
   await cart.getByRole('button', { name: 'Clear shortlist' }).click();
   await expect(cart.locator('#shortlist-toast:popover-open #toast-message')).toHaveText('Shortlist cleared.');
   await expect(cart.locator('#toast-context')).toHaveText("Regression complete. We're back to the initial state.");
-  await cart.getByRole('button', { name: 'Contact Anna' }).click();
-  await cart.getByLabel('Your name').fill('Alex Example');
-  await cart.getByLabel('Your email').fill('alex@example.com');
-  await cart.getByRole('button', { name: 'Send shortlist' }).click();
-  await expect(cart.getByRole('heading', { name: 'Inquiry received.' })).toBeVisible();
+  await shortlist.contactButton.click();
+  await shortlist.checkout.fill({ name: 'Alex Example', email: 'alex@example.com' });
+  await shortlist.checkout.send.click();
+  await expect(shortlist.checkout.confirmation).toBeVisible();
 });
 
-test('adding skills shows a temporary toast and announces contextual feedback', async ({ page }) => {
+test('adding skills shows a temporary toast and announces contextual feedback', async ({ page, skills, shortlist }) => {
   await page.clock.install();
-  await page.goto('/skills');
-  await page.getByRole('button', { name: 'Add to shortlist: Exploratory testing' }).click();
+  await skills.goto();
+  await skills.add('Exploratory testing');
   const toast = page.locator('#shortlist-toast:popover-open');
   await expect(toast).toHaveText('Exploratory testing added to your shortlist.');
-  await expect(page.getByRole('button', { name: 'Remove from shortlist: Exploratory testing' })).toBeFocused();
+  await expect(skills.removeButton('Exploratory testing')).toBeFocused();
   await page.clock.fastForward(5100);
   await expect(toast).toHaveCount(0);
 
-  const filters = page.getByRole('group', { name: 'Filter shortlist items' });
-  await filters.getByRole('button', { name: 'Automation & technical skills' }).click();
-  await page.getByRole('button', { name: 'Add to shortlist: Playwright', exact: true }).click();
+  await skills.category('Automation & technical skills').click();
+  await skills.add('Playwright');
   await expect(toast.locator('#toast-message')).toHaveText('Playwright added to your shortlist.');
   await expect(toast.locator('#toast-context')).toHaveText('Machines and humans working together. As they should.');
   await expect(page.locator('#cart-status')).toHaveText('Playwright added to your shortlist. Machines and humans working together. As they should.');
