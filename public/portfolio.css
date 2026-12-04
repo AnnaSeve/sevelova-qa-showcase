@@ -264,6 +264,8 @@ footer .copyright { color: var(--on-night-muted); font-size: .875rem; }
 
 dialog { position: fixed; width: min(37rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; padding: clamp(1.1rem, 5vw, 2rem); }
 dialog::backdrop { background: var(--backdrop); }
+/* Reserve the scrollbar space where the full navigation shows, so the layout doesn’t shift between short and long pages or when a dialog locks scrolling. */
+@media (width >= 770px) { html { scrollbar-gutter: stable both-edges; } }
 html:has(dialog[open]) { overflow: hidden; }
 dialog h2 { padding-inline-end: 2.6rem; margin-bottom: 1rem; font-size: clamp(2rem,5vw,3rem); }
 .close-form { position: absolute; top: .75rem; right: .75rem; }

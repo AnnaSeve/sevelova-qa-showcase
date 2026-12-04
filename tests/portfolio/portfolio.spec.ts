@@ -534,3 +534,13 @@ test('every portfolio page starts its heading outline with the h1 and has no emp
     expect(headings.map((heading) => heading.text), route).not.toContain('Nothing here.');
   }
 });
+
+test('the header keeps the same position on short and long pages', async ({ page }) => {
+  const positions = [];
+  for (const route of ['/', '/skills', '/experience', '/nope']) {
+    await page.goto(route);
+    positions.push(await page.locator('.top-row').evaluate((row) => row.getBoundingClientRect().left));
+  }
+  expect(new Set(positions).size).toBe(1);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarGutter)).toBe('stable both-edges');
+});

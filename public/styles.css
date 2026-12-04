@@ -184,6 +184,8 @@ dialog label { margin-top: .75rem; }
   .header-actions { justify-content: end; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: .5rem; }
   .info-layout { grid-template-columns: 1fr; }
 }
+/* Reserve the scrollbar space where the full navigation shows, so the layout doesn’t shift between short and long pages or when a dialog locks scrolling. */
+@media (width > 46rem) { html { scrollbar-gutter: stable both-edges; } }
 html:has(#mobile-menu[open]) { overflow: hidden; }
 #mobile-menu {
   position: fixed; inset: .75rem .75rem auto auto; margin: 0;
