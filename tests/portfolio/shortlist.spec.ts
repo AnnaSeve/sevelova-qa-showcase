@@ -185,6 +185,19 @@ test.describe('persistence', () => {
     await expect(shortlist.dialog.getByText('Jira & ticket hygiene')).toBeVisible();
   });
 
+  test('blocked storage never undoes the visitor’s picks on the current page', async ({ page, skills, shortlist }) => {
+    // Reading works but saving fails, as with a full quota.
+    await page.addInitScript(() => {
+      Storage.prototype.setItem = () => { throw new DOMException('Quota exceeded', 'QuotaExceededError'); };
+    });
+    await skills.goto();
+    await skills.add('API testing');
+    await skills.add('Playwright');
+    await expect(shortlist.trigger(2)).toBeVisible();
+    await shortlist.open(2);
+    await expect(shortlist.items).toHaveCount(2);
+  });
+
   test('the shortlist survives a reload and an empty shortlist can still open contact', async ({ page, skills, shortlist }) => {
     await skills.goto();
     await skills.add('API testing');

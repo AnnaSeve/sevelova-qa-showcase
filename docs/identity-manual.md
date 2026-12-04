@@ -1,18 +1,6 @@
 # anna. Identity Manual
 
-Implementation guide for the visual identity layers of Anna Ševelová's QA portfolio: the path motif, mono labels, the berry accent, shortlist reactions and Geralt (the blue-tongued skink mascot).
-
-## Notes for the implementer (Codex)
-
-- Do the steps **in order**. Steps 1 and 2 define the variables and fonts that everything else uses.
-- **Keep the site's existing serif (headlines) and sans (body) fonts.** The only new font is JetBrains Mono.
-- If the site already has CSS variables for the cream background, forest green and text colour, **map to the existing ones** and add only the new tokens (`--berry`, `--berry-soft`, `--night`, `--tongue`).
-- Paste the Geralt SVGs **exactly as given**. Don't redraw or simplify them.
-- All animations must respect `prefers-reduced-motion`.
-- Keep the existing shortlist logic. Step 7 only adds visual reactions on top of it.
-- After each step, run its **Check** list.
-
----
+How the visual identity of Anna Ševelová's QA portfolio is built: the path motif, mono labels, the berry accent, shortlist reactions and Geralt (the blue-tongued skink mascot).
 
 ## Step 1 · Colour tokens
 

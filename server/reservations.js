@@ -11,14 +11,28 @@ export const reservationHoldMs = 60 * 60 * 1000;
 
 async function releaseExpired(db) {
   await db.prepare('DELETE FROM reservations WHERE created_at <= ?').bind(Date.now() - reservationHoldMs).run();
+  // Guests who never signed in and have nothing booked no longer need a row.
+  await db.prepare(`
+    DELETE FROM visitors WHERE signed_in = 0 AND NOT EXISTS (SELECT 1 FROM reservations WHERE visitor_id = visitors.id)
+  `).run();
 }
 
+// The cookie alone identifies a visitor. A database row is only created once the visitor signs in
+// or books, so crawlers and drive-by visits don't fill the database.
 async function findVisitor(request, db) {
   const cookie = request.headers.get('Cookie') ?? '';
   const token = cookie.split(';').map((item) => item.trim()).find((item) => item.startsWith(sessionCookie + '='));
   const id = token?.slice(sessionCookie.length + 1);
   if (!id || !requestIdPattern.test(id)) return null;
-  return db.prepare('SELECT id, signed_in FROM visitors WHERE id = ?').bind(id).first();
+  const row = await db.prepare('SELECT id, signed_in FROM visitors WHERE id = ?').bind(id).first();
+  return row ?? { id, signed_in: 0 };
+}
+
+async function storeVisitor(db, id, signedIn) {
+  await db.prepare(`
+    INSERT INTO visitors (id, signed_in) VALUES (?, ?)
+    ON CONFLICT(id) DO UPDATE SET signed_in = excluded.signed_in
+  `).bind(id, Number(signedIn)).run();
 }
 
 export async function session(request, db, method) {
@@ -26,7 +40,6 @@ export async function session(request, db, method) {
   if (method === 'GET') {
     if (visitor) return json({ signedIn: Boolean(visitor.signed_in) });
     const id = crypto.randomUUID();
-    await db.prepare('INSERT INTO visitors (id) VALUES (?)').bind(id).run();
     const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : '';
     return json({ signedIn: false }, 200, {
       'Set-Cookie': `${sessionCookie}=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${secure}`
@@ -43,7 +56,7 @@ export async function session(request, db, method) {
   }
 
   const signedIn = method === 'POST';
-  await db.prepare('UPDATE visitors SET signed_in = ? WHERE id = ?').bind(Number(signedIn), visitor.id).run();
+  await storeVisitor(db, visitor.id, signedIn);
   return json({ signedIn });
 }
 
@@ -63,6 +76,7 @@ async function reserve(request, db, visitor) {
   }
 
   const total = trip.price * body.quantity;
+  await db.prepare('INSERT INTO visitors (id) VALUES (?) ON CONFLICT(id) DO NOTHING').bind(visitor.id).run();
   const result = await db.prepare(`
     INSERT INTO reservations (id, visitor_id, signed_in, trip_id, guest, quantity, total, created_at)
     SELECT ?, ?, ?, ?, ?, ?, ?, ?
@@ -75,10 +89,17 @@ async function reserve(request, db, visitor) {
     return json(reservationPayload({ id: body.id, tripId: trip.id, guest, quantity: body.quantity, total }), 201);
   }
   const existing = await db.prepare(`
-    SELECT ${reservationColumns} FROM reservations WHERE id = ? AND visitor_id = ? AND signed_in = ?
-  `).bind(body.id, visitor.id, visitor.signed_in).first();
-  if (existing?.tripId === trip.id && existing.guest === guest && existing.quantity === body.quantity) {
-    return json(reservationPayload(existing));
+    SELECT ${reservationColumns}, visitor_id AS visitorId, signed_in AS signedIn FROM reservations WHERE id = ?
+  `).bind(body.id).first();
+  if (existing) {
+    const sameRequest = existing.visitorId === visitor.id && existing.signedIn === visitor.signed_in &&
+      existing.tripId === trip.id && existing.guest === guest && existing.quantity === body.quantity;
+    if (sameRequest) {
+      const { visitorId, signedIn, ...reservation } = existing;
+      return json(reservationPayload(reservation));
+    }
+    // The client chose an ID that is already taken. Say so, instead of blaming capacity.
+    return json({ error: 'id_conflict' }, 409);
   }
   return json({ error: 'capacity_unavailable' }, 409);
 }

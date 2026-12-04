@@ -30,7 +30,6 @@ test.describe('crawling', () => {
       expect(html, route).toContain(`<meta property="og:url" content="${url}">`);
       expect(html, route).toContain(`<meta property="og:image" content="${siteOrigin}/portfolio-social.jpg">`);
     }
-    expect(await (await request.get('/hikes/ember')).text()).not.toContain('rel="canonical"');
     expect(await (await request.get('/missing-page')).text()).not.toContain('rel="canonical"');
   });
 });
@@ -47,6 +46,9 @@ test.describe('page metadata', () => {
       await expect(metaTag(page, 'og:description')).toHaveAttribute('content', text);
       await expect(metaTag(page, 'twitter:title')).toHaveAttribute('content', await page.title());
       await expect(metaTag(page, 'twitter:card')).toHaveAttribute('content', 'summary_large_image');
+      await expect(metaTag(page, 'og:type')).toHaveAttribute('content', route === '/about-me' ? 'profile' : 'website');
+      await expect(metaTag(page, 'og:site_name')).toHaveAttribute('content', 'Anna Ševelová');
+      await expect(metaTag(page, 'og:locale')).toHaveAttribute('content', 'en_GB');
     }
     expect(descriptions.size).toBe(portfolioRoutes.length);
   });
@@ -74,9 +76,16 @@ test.describe('page metadata', () => {
         '@type': 'Person',
         '@id': website.publisher['@id'],
         name: 'Anna Ševelová',
-        sameAs: ['https://www.linkedin.com/in/anna-sevelova/']
+        sameAs: ['https://www.linkedin.com/in/anna-sevelova/'],
+        worksFor: { '@type': 'Organization', name: 'NOTUM Technologies' }
       }
     });
+  });
+
+  test('hike pages ship their own title and description before any script runs', async ({ request }) => {
+    const html = await (await request.get('/hikes/ember')).text();
+    expect(html).toContain('<title>Ember Ridge Traverse | Trailhead</title>');
+    expect(html).toMatch(/<meta name="description" content="[^"]*Trailhead QA demo\.">/);
   });
 });
 

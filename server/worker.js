@@ -1,4 +1,4 @@
-import { securityHeaders } from './security-headers.js';
+import { securityHeaders, transportSecurity } from './security-headers.js';
 import { assets, portfolioPages } from 'site:assets';
 import { hikesById, summaries } from './hikes.js';
 import { json, unsupported } from './http.js';
@@ -22,6 +22,8 @@ async function getApiResponse(request, env, path, method) {
   if (path === '/api/reservations' || path.startsWith('/api/reservations/')) {
     return reservationApi(request, db, path, method);
   }
+  const hikePath = path === '/api/hikes' || path.startsWith('/api/hikes/');
+  if (!hikePath) return json({ error: 'not_found' }, 404);
   if (method !== 'GET' && method !== 'HEAD') return unsupported('GET, HEAD');
   if (path === '/api/hikes') return json(summaries.map(await availableHikes(db)));
 
@@ -30,14 +32,27 @@ async function getApiResponse(request, env, path, method) {
   return hike ? json((await availableHikes(db))(hike)) : json({ error: 'not_found' }, 404);
 }
 
+// Static files from Workers assets get the same baseline headers as everything else.
 // Font files never change under the same name, so browsers can keep them for a year. Without this,
 // every page load revalidated them, text flashed in a fallback font and the header changed width.
-function withFontCaching(response, pathname) {
-  const cached = new Response(response.body, response);
-  cached.headers.set('Cache-Control', pathname.endsWith('.woff2')
-    ? 'public, max-age=31536000, immutable'
-    : 'public, max-age=86400');
-  return cached;
+function withStaticHeaders(response, pathname) {
+  const result = new Response(response.body, response);
+  result.headers.set('X-Content-Type-Options', 'nosniff');
+  result.headers.set('Strict-Transport-Security', transportSecurity);
+  if (pathname.startsWith('/fonts/')) {
+    result.headers.set('Cache-Control', pathname.endsWith('.woff2')
+      ? 'public, max-age=31536000, immutable'
+      : 'public, max-age=86400');
+  }
+  return result;
+}
+
+/** One preferred URL per page: no trailing slash (except the Speedrun folder) and no /index.html. */
+function preferredPath(pathname) {
+  if (pathname === '/index.html') return '/trailhead';
+  if (pathname === '/python-speedrun') return '/python-speedrun/';
+  if (pathname.length > 1 && pathname.endsWith('/') && pathname !== '/python-speedrun/') return pathname.replace(/\/+$/, '');
+  return pathname;
 }
 
 export default {
@@ -60,13 +75,13 @@ export default {
         response = json({ error: 'service_unavailable' }, 503);
       }
     } else if (method === 'GET' || method === 'HEAD') {
-      const hikeId = /^\/hikes\/([^/]+)\/?$/.exec(pathname)?.[1];
-      const page = pathname.replace(/\/$/, '') || '/';
-      if (pathname === '/python-speedrun') {
-        const url = new URL(request.url);
-        url.pathname += '/';
+      const preferred = preferredPath(pathname);
+      if (preferred !== pathname) {
+        url.pathname = preferred;
         return Response.redirect(url, 308);
       }
+      const hikeId = /^\/hikes\/([^/]+)$/.exec(pathname)?.[1];
+      const page = pathname;
       if (legacyTrailheadPaths.has(page)) {
         const url = new URL(request.url);
         url.pathname = `/trailhead${page}`;
@@ -79,8 +94,7 @@ export default {
       const asset = missingHike ? undefined : portfolioPages.get(page) ?? assets.get(assetPath);
       if (!asset && env?.ASSETS && !missingHike) {
         const staticResponse = await env.ASSETS.fetch(request);
-        if (staticResponse.ok && pathname.startsWith('/fonts/')) return withFontCaching(staticResponse, pathname);
-        if (staticResponse.status !== 404) return staticResponse;
+        if (staticResponse.status !== 404) return withStaticHeaders(staticResponse, pathname);
       }
       const content = asset ?? portfolioPages.get(null);
       const body = content.binary ? Uint8Array.from(atob(content.body), (byte) => byte.charCodeAt(0)) : content.body;
@@ -88,7 +102,7 @@ export default {
         status: asset ? 200 : 404,
         headers: securityHeaders(content.type, assetPath, content.badgeScriptHash)
       });
-      if (asset && pathname.startsWith('/fonts/')) response = withFontCaching(response, pathname);
+      if (asset && pathname.startsWith('/fonts/')) response = withStaticHeaders(response, pathname);
     } else {
       response = new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
     }

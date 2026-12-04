@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
@@ -14,8 +14,8 @@ const publicFiles = new Map([
   ['favicon.ico', 'image/vnd.microsoft.icon'],
   ['robots.txt', 'text/plain; charset=utf-8'],
   ['portfolio-social.jpg', 'image/jpeg'],
-  ['speedrun-python.jpg', 'image/jpeg'],
-  ['speedrun-pytest.jpg', 'image/jpeg'],
+  ['speedrun-python.webp', 'image/webp'],
+  ['speedrun-pytest.webp', 'image/webp'],
   ['python-speedrun/index.html', 'text/html; charset=utf-8'],
   ['python-speedrun/playground.js', 'text/javascript; charset=utf-8'],
   ['python-speedrun/playground.css', 'text/css; charset=utf-8'],
@@ -121,6 +121,16 @@ const testShowcases = new Map([
   ['portfolio-tests', await buildTestShowcase(portfolioSpecs)]
 ]);
 
+function replaceOnce(text, pattern, replacement, label) {
+  let matched = false;
+  const result = text.replace(pattern, (...match) => {
+    matched = true;
+    return typeof replacement === 'function' ? replacement(...match) : replacement;
+  });
+  if (!matched) throw new Error(`Build: ${label} not found`);
+  return result;
+}
+
 const siteUrl = (path) => new URL(path, 'https://sevelova.dev').href;
 const socialImage = siteUrl('/portfolio-social.jpg');
 const socialImageAlt = '“It should work.” What if it doesn’t? Anna Ševelová · QA portfolio.';
@@ -131,7 +141,9 @@ const person = {
   jobTitle: 'QA Engineer',
   url: siteUrl('/about-me'),
   image: siteUrl('/anna-portrait.webp'),
-  sameAs: ['https://www.linkedin.com/in/anna-sevelova/']
+  sameAs: ['https://www.linkedin.com/in/anna-sevelova/'],
+  worksFor: { '@type': 'Organization', name: 'NOTUM Technologies', url: 'https://www.notum.tech' },
+  knowsAbout: ['Software testing', 'Test automation', 'Playwright', 'Accessibility testing', 'Website migration testing', 'Technical SEO testing']
 };
 const structuredData = new Map([
   ['/', {
@@ -152,6 +164,9 @@ function pageMetadata(title, description, path) {
   const preferredUrl = path ? siteUrl(path) : undefined;
   const tags = [
     ['name', 'description', description],
+    ['property', 'og:type', path === '/about-me' ? 'profile' : 'website'],
+    ['property', 'og:site_name', 'Anna Ševelová'],
+    ['property', 'og:locale', 'en_GB'],
     ['property', 'og:title', title],
     ['property', 'og:description', description],
     ['property', 'og:image', socialImage],
@@ -188,7 +203,15 @@ const demos = [
   ['/trailhead/about', '/index.html', 'About Trailhead | Guided Hike Booking Demo', 'Learn what Trailhead does and how its fictional hikes and reservations provide a working example for browser, accessibility, and API testing.'],
   ['/trailhead/contact', '/index.html', 'Contact Trailhead | Guided Hike Booking Demo', 'Open the Trailhead contact page for information about the fictional guided hike booking app and its role in Anna Ševelová’s QA portfolio.']
 ];
-const sitemapRoutes = [...indexablePortfolioPages.map(([route]) => route), '/trailhead', '/python-speedrun/'];
+const trips = JSON.parse(await readFile(new URL('../server/trips.json', import.meta.url), 'utf8'));
+// Each hike page is a real, shareable URL, so it gets its own title, description and canonical link.
+for (const trip of trips) {
+  demos.push([`/hikes/${trip.id}`, '/index.html', `${trip.name} | Trailhead`, `${trip.description} A fictional guided hike in Anna Ševelová’s Trailhead QA demo.`]);
+}
+const sitemapRoutes = [
+  ...indexablePortfolioPages.map(([route]) => route), '/case-studies/trailhead/tests', '/case-studies/portfolio/tests',
+  '/trailhead', '/trailhead/about', '/trailhead/contact', ...trips.map((trip) => `/hikes/${trip.id}`), '/python-speedrun/'
+];
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -211,7 +234,7 @@ const portfolioPages = [
     body: portfolio
       .replace(/<!-- page:([a-z-]+) -->([\s\S]*?)<!-- endpage -->/g, (_, section, html) => section === page ? html : '')
       .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
-      .replace('<!-- page-metadata -->', pageMetadata(title, description, path))
+      .replace('<!-- page-metadata -->', () => pageMetadata(title, description, path))
       .replace('<!-- shortlist-badge -->', () => `<script>${badgeInitializer}</script>`)
       .replace('<!-- test-showcase -->', () => testShowcases.get(page) ?? '')
       .replace(`data-route="${testShowcases.has(page) ? 'case-studies' : page}"`, 'aria-current="page"')
@@ -219,7 +242,8 @@ const portfolioPages = [
 ]);
 for (const [path, assetPath, title, description] of demos) {
   const asset = assets.find(([assetUrl]) => assetUrl === assetPath)[1];
-  const body = asset.body.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`).replace(/<meta name="description" content="[^"]*">/, () => pageMetadata(title, description, path));
+  const titled = replaceOnce(asset.body, /<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`, `<title> in ${assetPath}`);
+  const body = replaceOnce(titled, /<meta name="description" content="[^"]*">/, () => pageMetadata(title, description, path), `description in ${assetPath}`);
   if (assetPath === '/index.html') {
     // Hike itineraries and Trailhead info pages share index.html and must keep their own URLs.
     portfolioPages.push([path, { ...asset, body }]);
@@ -234,7 +258,7 @@ const output = new URL('../dist/', import.meta.url);
 if (cloudflare) {
   const directory = fileURLToPath(new URL('cloudflare/assets/', output));
   const staticAssets = assets.filter(canServeStatically);
-  staticAssets.push(['/_headers', { body: '/cv/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n' }]);
+  staticAssets.push(['/_headers', { body: '/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n' }]);
   await rm(directory, { recursive: true, force: true });
   await Promise.all(staticAssets.map(async ([path, asset]) => {
     const file = join(directory, path.slice(1));
@@ -245,9 +269,7 @@ if (cloudflare) {
 const workerAssets = cloudflare
   ? assets.filter((entry) => !canServeStatically(entry))
   : assets;
-await Promise.all(['server/', '.openai/'].map((dir) => mkdir(new URL(dir, output), { recursive: true })));
 await Promise.all([
-  copyFile(new URL('../.openai/hosting.json', import.meta.url), new URL('.openai/hosting.json', output)),
   build({
     ...bundleOptions,
     entryPoints: ['server/worker.js'],

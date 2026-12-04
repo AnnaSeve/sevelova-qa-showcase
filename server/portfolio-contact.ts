@@ -63,7 +63,7 @@ export async function sendPortfolioMessage(request: Request, env?: PortfolioCont
     reply_to: email,
     subject: 'QA portfolio shortlist',
     text: ['Hi Anna,', '', 'I explored your QA portfolio and would like to talk about:',
-      ...(skills.length ? skills.map((id) => `- ${portfolioSkillNames.get(id)} (interest: ${quantities.get(id)}/5)`) : ['No competencies selected.']), '', message, '', `From: ${name} <${email}>`].join('\n')
+      ...(skills.length ? skills.map((id) => `- ${portfolioSkillNames.get(id)} (interest: ${quantities.get(id)}/5)`) : ['No skills selected.']), '', message, '', `From: ${name} <${email}>`].join('\n')
   };
 
   if (!env?.sendPortfolioTestEmail && (!env?.RESEND_API_KEY || !mail.from)) {

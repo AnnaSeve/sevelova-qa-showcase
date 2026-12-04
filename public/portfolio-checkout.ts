@@ -55,7 +55,7 @@ export function mountCheckout(
       'Hi Anna,',
       '',
       'I explored your QA portfolio and would like to talk about:',
-      ...(shortlist.length ? shortlist.map((item) => `- ${item.name} (interest: ${item.quantity}/5)`) : ['No competencies selected.']),
+      ...(shortlist.length ? shortlist.map((item) => `- ${item.name} (interest: ${item.quantity}/5)`) : ['No skills selected.']),
       '',
       message.trim(),
       '',
@@ -65,6 +65,10 @@ export function mountCheckout(
       '&body=' + encodeURIComponent(body);
     draft.hidden = false;
   }
+
+  contact.addEventListener('input', (event) => {
+    if (event.target instanceof HTMLElement) event.target.removeAttribute('aria-invalid');
+  });
 
   let submittingInquiry = false;
   dialog.addEventListener('cancel', (event) => {
@@ -104,6 +108,10 @@ export function mountCheckout(
       });
       if (response.status === 422) {
         contactStatus.textContent = 'Check your name, email, and shortlist, then try again.';
+        // Take the visitor straight to the field that most likely needs fixing.
+        const invalid = contact.querySelector<HTMLInputElement>(name.trim() ? 'input[name="email"]' : 'input[name="name"]');
+        invalid?.setAttribute('aria-invalid', 'true');
+        invalid?.focus();
         return;
       }
       if (response.status === 429) {

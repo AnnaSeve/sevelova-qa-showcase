@@ -3,7 +3,10 @@
 export const siteOrigin = 'https://sevelova.dev';
 
 export const portfolioRoutes = ['/', '/about-me', '/skills', '/experience', '/case-studies'] as const;
-export const sitemapRoutes = ['/', '/about-me', '/case-studies', '/skills', '/experience', '/trailhead', '/python-speedrun/'] as const;
+export const sitemapRoutes = [
+  '/', '/about-me', '/case-studies', '/skills', '/experience', '/case-studies/trailhead/tests', '/case-studies/portfolio/tests',
+  '/trailhead', '/trailhead/about', '/trailhead/contact', '/hikes/cedar', '/hikes/ember', '/hikes/granite', '/python-speedrun/'
+] as const;
 
 export const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 

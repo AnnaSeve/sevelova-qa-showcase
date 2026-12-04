@@ -428,8 +428,8 @@ activeNav.setAttribute('aria-current', hikeId ? 'location' : 'page');
 placeNavigation();
 
 if (infoPage) {
-  const [id, title] = infoPage;
-  document.title = `${title} | Trailhead`;
+  // The server already sends each info page with its own title.
+  const [id] = infoPage;
   byId(`${id}-page`).hidden = false;
 } else if (hikeId) {
   byId('hike-page').hidden = false;

@@ -9,10 +9,14 @@ const documentPolicy = [
   "form-action 'self'"
 ];
 
+export const transportSecurity = 'max-age=31536000; includeSubDomains';
+
 export function securityHeaders(type, path, inlineScriptHash) {
   const headers = {
     'Content-Type': type,
-    'Cache-Control': 'no-store',
+    // HTML revalidates on every visit but stays eligible for the back/forward cache; other files revalidate too.
+    'Cache-Control': type.startsWith('text/html') ? 'no-cache' : 'public, max-age=0, must-revalidate',
+    'Strict-Transport-Security': transportSecurity,
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin'
   };
@@ -27,15 +31,14 @@ export function securityHeaders(type, path, inlineScriptHash) {
   } else if (type.startsWith('text/html')) {
     headers['X-Frame-Options'] = 'DENY';
     headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()';
-    // Enforce embedding and base-URL restrictions while checking the resource allowlist in report-only mode.
-    headers['Content-Security-Policy'] = "frame-ancestors 'none'; object-src 'none'; base-uri 'none'";
+    // The full allowlist is enforced. A Playwright spec visits every page and fails on any violation.
     const policy = [...documentPolicy];
     if (inlineScriptHash) policy[1] += ` ${inlineScriptHash}`;
     if (path === '/python-speedrun/index.html') {
       policy[1] += ' https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/';
       policy.push("worker-src 'self'");
     }
-    headers['Content-Security-Policy-Report-Only'] = policy.join('; ');
+    headers['Content-Security-Policy'] = policy.join('; ');
   }
   return headers;
 }

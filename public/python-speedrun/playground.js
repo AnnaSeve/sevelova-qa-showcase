@@ -99,6 +99,8 @@
     const total = allTasks.length, d = allTasks.filter(({ lesson: l, task: t }) => done.has(key(l, t))).length;
     $("progress-fill").style.width = (100 * d / total) + "%";
     $("progress-label").textContent = `${d} / ${total} tasks`;
+    $("progress").setAttribute("aria-valuemax", String(total));
+    $("progress").setAttribute("aria-valuenow", String(d));
   }
   $("lesson-select").onchange = (e) => { const l = LESSONS.find((x) => x.id === e.target.value); go(l, l.tasks.find((t) => !done.has(key(l, t))) || l.tasks[0]); };
 
@@ -152,8 +154,11 @@
       const b = document.createElement("button");
       const isDone = done.has(key(l, tk));
       b.className = "task-tab" + (tk === t ? " active" : "") + (isDone ? " done" : "");
-      b.setAttribute("role", "tab");
-      b.innerHTML = (isDone ? "✓ " : "") + (i + 1);
+      b.type = "button";
+      // Plain buttons: these switch tasks like a stepper, they aren't ARIA tabs with panels.
+      b.setAttribute("aria-label", `Task ${i + 1}: ${tk.title}${isDone ? " (done)" : ""}`);
+      if (tk === t) b.setAttribute("aria-current", "step");
+      b.textContent = (isDone ? "✓ " : "") + (i + 1);
       b.title = tk.title;
       b.onclick = () => go(l, tk);
       tabs.appendChild(b);

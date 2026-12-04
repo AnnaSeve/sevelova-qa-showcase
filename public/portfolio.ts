@@ -70,6 +70,9 @@ syncNavigation();
 
 const dialog = requiredElement<HTMLDialogElement>('shortlist');
 const validSkillIds = new Set(items.map(({ id }) => id));
+// When saving fails, the copy in storage is stale. Reading it back would undo the visitor's last change.
+let storageInSync = true;
+
 const stored = readSelection(validSkillIds) ?? { quantities: new Map<string, number>(), bundles: new Map<string, string[]>(), hadItems: false };
 const selected = stored.quantities;
 const appliedBundles = stored.bundles;
@@ -89,7 +92,7 @@ function persistSelection() {
   for (const [id, skills] of appliedBundles) {
     if (!skills.every((skill) => selected.has(skill))) appliedBundles.delete(id);
   }
-  saveStoredSelection({ quantities: selected, bundles: appliedBundles, hadItems });
+  storageInSync = saveStoredSelection({ quantities: selected, bundles: appliedBundles, hadItems });
 }
 
 function saveSelection(message: string) {
@@ -351,6 +354,7 @@ requiredElement('open-cart').addEventListener('click', () => {
 dialog.addEventListener('close', hideShortlistToast);
 
 function syncStoredSelection() {
+  if (!storageInSync) return;
   const restored = readSelection(validSkillIds);
   if (!restored) return;
   selected.clear();
@@ -396,9 +400,19 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-sp
     const code = button.closest('[data-spec]')?.querySelector('code');
     if (!code) return;
     const status = requiredElement('test-copy-status');
+    const label = button.getAttribute('aria-label') ?? '';
+    // Keep the visible text and the accessible name in step, then reset both.
+    const show = (text: string) => {
+      button.textContent = text;
+      button.setAttribute('aria-label', label.replace(/^Copy/, text));
+      window.setTimeout(() => {
+        button.textContent = 'Copy';
+        button.setAttribute('aria-label', label);
+      }, 2500);
+    };
     try {
       await navigator.clipboard.writeText(code.textContent ?? '');
-      button.textContent = 'Copied';
+      show('Copied');
       status.textContent = 'Test code copied to the clipboard.';
     } catch {
       const range = document.createRange();
@@ -406,7 +420,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-sp
       const selection = window.getSelection();
       selection?.removeAllRanges();
       selection?.addRange(range);
-      button.textContent = 'Code selected';
+      show('Code selected');
       status.textContent = 'Clipboard unavailable. The test code is selected for manual copying.';
     }
   });

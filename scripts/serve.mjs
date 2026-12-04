@@ -1,30 +1,10 @@
 import { createServer } from 'node:http';
-import { readFileSync, readdirSync } from 'node:fs';
-import { DatabaseSync } from 'node:sqlite';
 import worker from '../dist/server/index.js';
+import { asD1, openDatabase } from './d1-sqlite.mjs';
 
 const port = Number(process.env.PORT ?? 4173);
 const origin = `http://127.0.0.1:${port}`;
-const database = new DatabaseSync(process.env.TRAILHEAD_DB ?? 'trailhead.sqlite');
-const migrations = new URL('../drizzle/', import.meta.url);
-for (const filename of readdirSync(migrations).filter((name) => name.endsWith('.sql')).sort()) {
-  database.exec(readFileSync(new URL(filename, migrations), 'utf8'));
-}
-
-// Adapt Node's SQLite statements to the subset of the D1 interface used by the Worker.
-const DB = {
-  prepare(sql) {
-    const statement = database.prepare(sql);
-    return {
-      bind: (...values) => ({
-        first: () => statement.get(...values) ?? null,
-        all: () => ({ results: statement.all(...values) }),
-        run: () => ({ meta: statement.run(...values) })
-      }),
-      all: () => ({ results: statement.all() })
-    };
-  }
-};
+const DB = asD1(openDatabase(process.env.TRAILHEAD_DB ?? 'trailhead.sqlite'));
 
 createServer(async (request, response) => {
   try {
@@ -40,7 +20,7 @@ createServer(async (request, response) => {
       PORTFOLIO_FROM_EMAIL: process.env.PORTFOLIO_FROM_EMAIL,
       ...(process.env.PORTFOLIO_EMAIL_TEST === '1' ? {
         sendPortfolioTestEmail: (mail) => ({ ok: mail.to[0] === 'sevelova.an@gmail.com' &&
-          mail.text.includes(mail.reply_to) && (mail.text.includes('- ') || mail.text.includes('No competencies selected.')) })
+          mail.text.includes(mail.reply_to) && (mail.text.includes('- ') || mail.text.includes('No skills selected.')) })
       } : {})
     });
     response.writeHead(result.status, Object.fromEntries(result.headers));

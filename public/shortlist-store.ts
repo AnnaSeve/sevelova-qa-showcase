@@ -40,15 +40,18 @@ export function readSelection(validIds: ReadonlySet<string>): StoredShortlist | 
   return { quantities, bundles, hadItems };
 }
 
-export function saveStoredSelection({ quantities, bundles, hadItems }: StoredShortlist) {
+/** Returns false when the browser refused to store it (full or blocked storage). */
+export function saveStoredSelection({ quantities, bundles, hadItems }: StoredShortlist): boolean {
   try {
     localStorage.setItem(shortlistKey, JSON.stringify({
       quantities: Object.fromEntries(quantities),
       bundles: Object.fromEntries(bundles),
       hadItems
     }));
+    return true;
   } catch {
     // The shortlist remains usable for the current page.
+    return false;
   }
 }
 

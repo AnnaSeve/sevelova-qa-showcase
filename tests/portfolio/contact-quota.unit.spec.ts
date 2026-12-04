@@ -1,13 +1,5 @@
-import { expect, test as base } from '@playwright/test';
-import { createWorkerHarness, origin, type WorkerHarness } from '../support/worker';
-
-const test = base.extend<{ worker: WorkerHarness }>({
-  worker: async ({}, use) => {
-    const worker = await createWorkerHarness();
-    await use(worker);
-    worker.close();
-  }
-});
+import { expect } from '@playwright/test';
+import { origin, workerTest as test, type WorkerHarness } from '../support/worker';
 
 /** Sends one contact request from `ip` and returns the status. `delivered` controls the fake email provider. */
 async function contactFrom(worker: WorkerHarness, ip: string, delivered = true) {

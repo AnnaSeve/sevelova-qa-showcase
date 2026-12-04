@@ -11,11 +11,11 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand"><span class="brand-mark">&gt;&gt;&gt;</span> Python Speedrun</div>
-    <div class="progress" aria-label="Overall progress">
+    <div class="progress" id="progress" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuenow="0">
       <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
       <span class="progress-label" id="progress-label">0 / 0 tasks</span>
     </div>
-    <div class="status" id="py-status"><span class="dot"></span><span id="py-status-text">Starting Python…</span></div>
+    <div class="status" id="py-status" role="status"><span class="dot"></span><span id="py-status-text">Starting Python…</span></div>
   </div>
 </header>
 
@@ -31,8 +31,8 @@
       <summary><span class="chev">▸</span> Lesson <span class="hint" id="lesson-hint">Read this first</span></summary>
       <div class="prose" id="lesson-intro"></div>
     </details>
-    <section class="task" id="task" aria-live="polite">
-      <div class="task-tabs" id="task-tabs" role="tablist"></div>
+    <section class="task" id="task">
+      <div class="task-tabs" id="task-tabs" role="group" aria-label="Tasks in this lesson"></div>
       <h2 id="task-title"></h2>
       <div class="prose" id="task-prompt"></div>
       <div class="editor" id="editor"></div>
@@ -44,7 +44,7 @@
         <button class="btn quiet" id="answer-btn">Show answer</button>
         <button class="btn quiet" id="reset-btn">Start over</button>
       </div>
-      <div class="results" id="results"></div>
+      <div class="results" id="results" aria-live="polite"></div>
       <div class="answer" id="answer" hidden></div>
     </section>
   </main>
