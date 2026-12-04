@@ -30,7 +30,7 @@
       </button>
       <dialog id="portfolio-menu" aria-labelledby="portfolio-menu-title">
         <form method="dialog" class="close-form"><button type="submit" aria-label="Close menu" autofocus>×</button></form>
-        <h2 id="portfolio-menu-title">Menu</h2>
+        <p class="display-title menu-title" id="portfolio-menu-title">Menu</p>
       </dialog>
     </div>
   </header>
@@ -356,9 +356,9 @@
           <button type="button" class="outline" id="retry-presets" hidden>Retry loading starters</button>
           <div class="preset-options" id="preset-options" role="group" aria-label="QA tasks" hidden></div>
           <div id="preset-preview" class="preset-preview" hidden>
-            <h3 id="preset-name"></h3>
+            <p class="preset-name" id="preset-name"></p>
             <p id="preset-description"></p>
-            <h4 id="preset-skills-label">Included skills</h4>
+            <p class="preset-skills-label" id="preset-skills-label">Included skills</p>
             <ul id="preset-skills" class="preset-skills" role="list" aria-labelledby="preset-skills-label"></ul>
             <button type="button" class="button" id="add-preset">Add this skill set</button>
           </div>
@@ -387,7 +387,7 @@
             </svg>
           </div>
           <div>
-            <h2>Nothing <em>here.</em></h2>
+            <p class="display-title empty-title">Nothing <em>here.</em></p>
             <p id="skills-empty-text">Geralt searched every card. Try “Playwright” or “accessibility”.</p>
             <button type="button" class="outline" id="reset-skills" hidden>Clear filters</button>
           </div>

@@ -21,7 +21,7 @@ test('portfolio switches to a right-side menu drawer strictly below 770px', asyn
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(menu.getByRole('button', { name: 'Close menu' })).toBeFocused();
   await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
-  await menu.getByRole('heading', { name: 'Menu' }).click();
+  await menu.getByText('Menu', { exact: true }).click();
   await expect(menu).toBeVisible();
   await page.mouse.click(5, 5);
   await expect(menu).toBeHidden();

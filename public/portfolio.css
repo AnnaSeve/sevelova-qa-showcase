@@ -89,8 +89,8 @@ button, input, textarea { font: inherit; }
 button, .button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 h1, h2, h3, p { margin: 0; }
-h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.025em; line-height: 1.02; text-wrap: balance; }
-h2 { font-size: clamp(2.1rem, 5vw, 3.7rem); }
+h1, h2, .display-title { font-family: var(--font-display); font-weight: 600; letter-spacing: -.025em; line-height: 1.02; text-wrap: balance; }
+h2, .menu-title { font-size: clamp(2.1rem, 5vw, 3.7rem); }
 .site-top { border-bottom: 1px solid var(--line); }
 .top-row, .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.6rem; }
 .top-row nav, footer nav { display: flex; flex-wrap: wrap; gap: 1.25rem; font-weight: 650; }
@@ -163,7 +163,8 @@ h1 em { color: var(--sage-dark); font-weight: 500; }
 .preset-options, .preset-skills { display: flex; flex-wrap: wrap; gap: .45rem; }
 .preset-options button[aria-pressed=true] { border-color: var(--sage-dark); background: var(--pale); }
 .preset-preview { width: 100%; border-top: 1px solid var(--line); padding-top: .85rem; }
-.preset-preview h4 { margin: .9rem 0 .35rem; }
+.role-presets .preset-name { font-size: 1.17em; font-weight: 700; color: var(--ink); margin: 0; }
+.role-presets .preset-skills-label { margin: .9rem 0 .35rem; font-weight: 700; color: var(--ink); }
 .preset-skills { padding: 0; list-style: none; margin: 0 0 .9rem; }
 .preset-skills li { padding: .2rem .55rem; border-radius: 999px; background: var(--pale); font-size: .875rem; }
 .shelf-controls { margin-bottom: 1rem; display: grid; gap: .75rem; }
@@ -354,7 +355,7 @@ dialog h2:focus:not(:focus-visible) { outline: none; }
 .featured-type { font-size: .8rem; font-weight: 600; }
 #skill-count, .project-context, .experience-date { font-size: .875rem; }
 .card .category { font-size: .7rem; font-weight: 600; }
-h2 em { color: var(--sage-dark); font-weight: 500; }
+h2 em, .display-title em { color: var(--sage-dark); font-weight: 500; }
 .shortlist-banner h2 em { color: var(--night-accent); }
 
 /* Logo: the full stop is a status dot that turns into a check */
@@ -485,7 +486,7 @@ footer .wordmark:hover .logo-dot { background: transparent; }
   padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--line); border-radius: .9rem; background: var(--paper);
 }
 .empty-state .geralt-panel { background: var(--pale); }
-.empty-state h2 { font-size: clamp(1.7rem, 3.5vw, 2.4rem); }
+.empty-state .empty-title { font-size: clamp(1.7rem, 3.5vw, 2.4rem); color: var(--ink); margin: 0; max-width: none; }
 .empty-state p { color: var(--muted); margin-block: .5rem 1rem; max-width: 46ch; }
 .not-found { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); align-items: center; gap: 2rem; }
 .not-found .eyebrow { color: var(--berry); }

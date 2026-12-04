@@ -523,3 +523,14 @@ test('Speedrun editor: Tab indents, Esc then Tab moves focus out', async ({ page
   await page.keyboard.press('Tab');
   await expect(input).not.toBeFocused();
 });
+
+test('every portfolio page starts its heading outline with the h1 and has no empty headings', async ({ page }) => {
+  for (const route of ['/', '/about-me', '/skills', '/experience', '/case-studies']) {
+    await page.goto(route);
+    const headings = await page.locator('h1, h2, h3, h4, h5, h6').evaluateAll((elements) =>
+      elements.map((element) => ({ level: element.tagName, text: element.textContent?.trim() ?? '' })));
+    expect(headings[0]?.level, route).toBe('H1');
+    expect(headings.filter((heading) => !heading.text), route).toEqual([]);
+    expect(headings.map((heading) => heading.text), route).not.toContain('Nothing here.');
+  }
+});
