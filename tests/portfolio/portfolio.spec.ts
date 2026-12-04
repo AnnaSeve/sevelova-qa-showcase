@@ -44,6 +44,23 @@ test('a recruiter searches and sends selected skills and qualities from checkout
   await expect(dialog.getByRole('heading', { name: 'Inquiry received.' })).toBeFocused();
 });
 
+test('shortlist edits in two tabs preserve both selections and stay in sync', async ({ context, page }) => {
+  const other = await context.newPage();
+  await Promise.all([page.goto('/skills'), other.goto('/skills')]);
+  await Promise.all([
+    page.getByRole('button', { name: 'Add to shortlist: Exploratory testing', exact: true }).click(),
+    other.getByRole('button', { name: 'Add to shortlist: Functional testing', exact: true }).click()
+  ]);
+  for (const tab of [page, other]) {
+    await expect(tab.getByRole('button', { name: 'Shortlist 2', exact: true })).toBeVisible();
+  }
+  await other.reload();
+  await expect(other.getByRole('button', { name: 'Shortlist 2', exact: true })).toBeVisible();
+  await other.getByRole('button', { name: 'Remove from shortlist: Functional testing', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Shortlist 1', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove from shortlist: Exploratory testing', exact: true })).toBeVisible();
+});
+
 test('merged skills preserve saved interest and old deep links', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('anna.shortlist.v1', JSON.stringify({
     quantities: { scepticism: 3, questions: 2, ticketing: 1 }
@@ -200,6 +217,7 @@ test('the shortlist carries across Skills and Experience and browser Back return
   const cart = page.getByRole('dialog');
   await expect(cart.getByRole('listitem')).toContainText('API testing');
   await cart.getByRole('button', { name: 'Remove API testing' }).click();
+  await expect(cart.getByRole('listitem')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await page.goBack();
   await expect(page).toHaveURL('/skills');

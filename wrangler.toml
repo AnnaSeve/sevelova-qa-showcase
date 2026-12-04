@@ -1,7 +1,7 @@
 # Cloudflare Workers deployment for sevelova.dev
-# The build embeds the portfolio pages, assets and the Trailhead app into one Worker.
+# HTML and the APIs run in the Worker. Wrangler serves the static assets separately.
 name = "sevelova-qa-showcase"
-main = "dist/server/index.js"
+main = "dist/cloudflare/index.js"
 compatibility_date = "2025-09-01"
 
 routes = [
@@ -9,7 +9,11 @@ routes = [
 ]
 
 [build]
-command = "npm run build"
+command = "npm run build:cloudflare"
+
+[assets]
+directory = "./dist/cloudflare/assets"
+html_handling = "none"
 
 # Trailhead reservations, sessions and the contact rate limit.
 [[d1_databases]]

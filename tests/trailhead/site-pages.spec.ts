@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test } from '../fixtures';
 
 test('opens About from the navbar and Contact from the footer', async ({ page }) => {
   await page.goto('/trailhead');

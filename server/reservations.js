@@ -1,5 +1,8 @@
+import { hikesById } from './hikes.js';
+import { json, unsupported } from './http.js';
+import { requestIdPattern } from './request-id.js';
+
 const sessionCookie = 'trailhead_visitor';
-const visitorIdPattern = /^[a-f0-9-]{36}$/;
 const demoEmail = 'guest@trailhead.example';
 const demoPassword = 'TrailheadDemo!';
 const reservationColumns = 'id, trip_id AS tripId, guest, quantity, total';
@@ -8,11 +11,11 @@ async function findVisitor(request, db) {
   const cookie = request.headers.get('Cookie') ?? '';
   const token = cookie.split(';').map((item) => item.trim()).find((item) => item.startsWith(sessionCookie + '='));
   const id = token?.slice(sessionCookie.length + 1);
-  if (!id || !visitorIdPattern.test(id)) return null;
+  if (!id || !requestIdPattern.test(id)) return null;
   return db.prepare('SELECT id, signed_in FROM visitors WHERE id = ?').bind(id).first();
 }
 
-async function session(request, db, method) {
+export async function session(request, db, method) {
   const visitor = await findVisitor(request, db);
   if (method === 'GET') {
     if (visitor) return json({ signedIn: Boolean(visitor.signed_in) });
@@ -49,7 +52,7 @@ async function reserve(request, db, visitor) {
 
   const guest = typeof body.guest === 'string' ? body.guest.trim() : '';
   if (!guest || guest.length > 80 || !Number.isSafeInteger(body.quantity) || body.quantity < 1 ||
-      typeof body.id !== 'string' || !visitorIdPattern.test(body.id)) {
+      typeof body.id !== 'string' || !requestIdPattern.test(body.id)) {
     return json({ error: 'invalid_reservation' }, 422);
   }
 
@@ -74,7 +77,7 @@ async function reserve(request, db, visitor) {
   return json({ error: 'capacity_unavailable' }, 409);
 }
 
-async function reservationApi(request, db, path, method) {
+export async function reservationApi(request, db, path, method) {
   const detail = /^\/api\/reservations\/([a-f0-9-]{36})$/.exec(path);
   if (path !== '/api/reservations' && !detail) return json({ error: 'not_found' }, 404);
   if (detail ? method !== 'DELETE' : method !== 'GET' && method !== 'POST') {
@@ -96,7 +99,7 @@ async function reservationApi(request, db, path, method) {
   return json(results.map(reservationPayload));
 }
 
-async function availableHikes(db) {
+export async function availableHikes(db) {
   const { results } = await db.prepare('SELECT trip_id, SUM(quantity) AS reserved FROM reservations GROUP BY trip_id').all();
   const reserved = new Map(results.map((row) => [row.trip_id, row.reserved]));
   return (trip) => ({ ...trip, available: Math.max(0, trip.capacity - (reserved.get(trip.id) ?? 0)) });

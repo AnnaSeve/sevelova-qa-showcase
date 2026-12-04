@@ -1,11 +1,9 @@
-type PortfolioSkillRow = readonly [id: string, name: string, description?: string];
-declare const portfolioCatalogue: Readonly<Record<string, readonly PortfolioSkillRow[]>>;
-declare function unsupported(methods: string): Response;
-declare function json(data: unknown, status?: number): Response;
+import portfolioCatalogue from './portfolio-skills.json';
+import { json, unsupported } from './http.js';
 
 const catalogueSkills = Object.entries(portfolioCatalogue).flatMap(([category, entries]) =>
   entries.map(([id, name, description]) => ({ id, name, description, category })));
-const portfolioSkills = catalogueSkills.map(({ id, name }) => [id, name] as const);
+export const portfolioSkills = catalogueSkills.map(({ id, name }) => [id, name] as const);
 const catalogueById = new Map(catalogueSkills.map((skill) => [skill.id, skill]));
 
 const portfolioPresets = [
@@ -53,7 +51,7 @@ const portfolioPresets = [
   }
 ];
 
-function getPortfolioCatalogue(request: Request): Response {
+export function getPortfolioCatalogue(request: Request): Response {
   if (request.method !== 'GET' && request.method !== 'HEAD') return unsupported('GET, HEAD');
   const url = new URL(request.url);
 

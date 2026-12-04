@@ -1,3 +1,8 @@
+import { reserveContactSlot, type QuotaDatabase } from './contact-quota.js';
+import { json, unsupported } from './http.js';
+import { portfolioSkills } from './portfolio-catalog.js';
+import { requestIdPattern } from './request-id.js';
+
 type PortfolioMail = {
   from?: string;
   to: string[];
@@ -9,22 +14,16 @@ type PortfolioMail = {
 type PortfolioContactEnv = {
   RESEND_API_KEY?: string;
   PORTFOLIO_FROM_EMAIL?: string;
-  DB: {
-    prepare(sql: string): {
-      bind(window: number): { run(): Promise<{ meta: { changes: number } }> };
-    };
-  };
+  DB: QuotaDatabase;
   sendPortfolioTestEmail?: (mail: PortfolioMail) => { ok: boolean } | Promise<{ ok: boolean }>;
 };
 
 type ContactInput = Partial<Record<'id' | 'name' | 'email' | 'message' | 'skills' | 'quantities', unknown>>;
 
-declare const visitorIdPattern: RegExp;
-
 const portfolioSkillNames = new Map(portfolioSkills);
 const portfolioEmail = 'sevelova.an@gmail.com';
 
-async function sendPortfolioMessage(request: Request, env?: PortfolioContactEnv): Promise<Response> {
+export async function sendPortfolioMessage(request: Request, env?: PortfolioContactEnv): Promise<Response> {
   if (request.method !== 'POST') return unsupported('POST');
   if (request.headers.get('Origin') !== new URL(request.url).origin) {
     return json({ error: 'origin_not_allowed' }, 403);
@@ -41,7 +40,7 @@ async function sendPortfolioMessage(request: Request, env?: PortfolioContactEnv)
   const skills: unknown[] = Array.isArray(data?.skills) ? [...new Set<unknown>(data.skills)] : [];
   if (!name || name.length > 80 || email.length > 254 || !/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(email) ||
       message === null || message.length > 700 || !Array.isArray(data?.skills) || !skills.every((id): id is string => typeof id === 'string' && portfolioSkillNames.has(id)) ||
-      typeof id !== 'string' || !visitorIdPattern.test(id)) {
+      typeof id !== 'string' || !requestIdPattern.test(id)) {
     return json({ error: 'invalid_message' }, 422);
   }
 
@@ -71,16 +70,9 @@ async function sendPortfolioMessage(request: Request, env?: PortfolioContactEnv)
     return json({ error: 'email_not_configured' }, 503);
   }
 
-  const windowStart = Math.floor(Date.now() / 3_600_000);
-  const limit = await env.DB.prepare(`
-    INSERT INTO portfolio_email_limit (id, window_start, attempts)
-    VALUES (1, ?, 1)
-    ON CONFLICT(id) DO UPDATE SET
-      window_start = excluded.window_start,
-      attempts = CASE WHEN portfolio_email_limit.window_start = excluded.window_start THEN portfolio_email_limit.attempts + 1 ELSE 1 END
-    WHERE portfolio_email_limit.window_start <> excluded.window_start OR portfolio_email_limit.attempts < 10
-  `).bind(windowStart).run();
-  if (!limit.meta.changes) return json({ error: 'email_rate_limited' }, 429);
+  // The hosted Workers obtain this address from Cloudflare. Local requests use the shared quota.
+  const releaseSlot = await reserveContactSlot(env.DB, request.headers.get('CF-Connecting-IP'));
+  if (!releaseSlot) return json({ error: 'email_rate_limited' }, 429);
 
   const delivery = env.sendPortfolioTestEmail
     ? await env.sendPortfolioTestEmail(mail)
@@ -94,5 +86,7 @@ async function sendPortfolioMessage(request: Request, env?: PortfolioContactEnv)
       body: JSON.stringify(mail),
       signal: AbortSignal.timeout(8000)
     }).catch(() => null);
+  // A timeout can be ambiguous, so hold its quota slot until the window expires.
+  if (delivery && !delivery.ok) await releaseSlot();
   return delivery?.ok ? json({ accepted: true }, 202) : json({ error: 'email_delivery_unavailable' }, 502);
 }

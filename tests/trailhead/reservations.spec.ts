@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test } from '../fixtures';
 
 const trip = 'Ember Ridge Traverse';
 const guestName = 'Alex Rivera';

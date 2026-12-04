@@ -1,28 +1,9 @@
-const categories = { testing: 'Testing & quality assurance', automation: 'Automation & technical skills',
-  strategy: 'Strategy & analytical skills', tools: 'Tools & platforms', working: 'Ways of working' };
-
-type Category = keyof typeof categories;
-type SkillRow = readonly [id: string, name: string, description?: string];
-type Skill = { id: string; type: Category; name: string; description?: string };
-type ContactFields = { name: string; email: string; message: string };
-
-declare const catalog: Record<Category, readonly SkillRow[]>;
-
-const items: Skill[] = (Object.keys(categories) as Category[]).flatMap((type) =>
-  catalog[type].map(([id, name, description]) => ({ id, type, name, description })));
-const mergedSkills = new Map([
-  ['analytical', 'critical'], ['assumptions', 'critical'], ['integrity', 'critical'],
-  ['professional-curiosity', 'curiosity'], ['scepticism', 'happy-path'], ['questions', 'happy-path'],
-  ['business', 'user'], ['client', 'proactive'], ['feedback', 'proactive'],
-  ['fluent-developer', 'proactive'], ['versatility', 'adaptability']
-]);
-const currentSkillId = (id: string) => mergedSkills.get(id) ?? id;
-
-function requiredElement<T extends HTMLElement = HTMLElement>(id: string): T {
-  const element = document.getElementById(id);
-  if (!element) throw new Error(`Missing portfolio element: ${id}`);
-  return element as T;
-}
+import { mountSkillCards } from './portfolio-skill-cards.js';
+import { mountCheckout } from './portfolio-checkout.js';
+import { requiredElement } from './portfolio-dom.js';
+import { items, type Skill } from './portfolio-catalogue.js';
+import { quantityMessage } from './shortlist-humour.js';
+import { readSelection, saveStoredSelection, shortlistKey, withShortlistLock } from './shortlist-store.js';
 
 // Home: draw the happy path when it scrolls into view, once.
 const trail = document.querySelector<HTMLElement>('.trail');
@@ -87,19 +68,8 @@ navigation.addEventListener('click', (event) => {
 mobileNavigation.addEventListener('change', syncNavigation);
 syncNavigation();
 
-const key = 'anna.shortlist.v1';
-const cards = document.getElementById('skills');
 const dialog = requiredElement<HTMLDialogElement>('shortlist');
-const heading = requiredElement('cart-title');
-const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
-const contact = requiredElement<HTMLFormElement>('contact-form');
-const draft = requiredElement('draft');
-const contactStatus = requiredElement('contact-status');
-let requestId: string | undefined;
-const skillSearch = document.querySelector<HTMLInputElement>('#skill-search');
-let filter = 'all';
-type StoredShortlist = { quantities: Map<string, number>; bundles: Map<string, string[]>; hadItems: boolean };
-const stored = readSelection();
+const stored = readSelection() ?? { quantities: new Map<string, number>(), bundles: new Map<string, string[]>(), hadItems: false };
 const selected = stored.quantities;
 const appliedBundles = stored.bundles;
 let hadItems = stored.hadItems;
@@ -112,57 +82,18 @@ const presetPanel = document.getElementById('role-presets');
 const skillsById = new Map(items.map((item) => [item.id, item]));
 let activePreset: ShortlistPreset | undefined;
 
-function readSelection(): StoredShortlist {
-  const quantities = new Map<string, number>();
-  const bundles = new Map<string, string[]>();
-  let hadItems = false;
-  const validIds = new Set(items.map((item) => item.id));
-  try {
-    const record = JSON.parse(localStorage.getItem(key) ?? 'null');
-    if (Array.isArray(record)) {
-      for (const id of record) {
-        if (typeof id === 'string' && validIds.has(currentSkillId(id))) quantities.set(currentSkillId(id), 1);
-      }
-      return { quantities, bundles, hadItems: quantities.size > 0 };
-    }
-    for (const [storedId, quantity] of Object.entries(record?.quantities ?? {})) {
-      const id = currentSkillId(storedId);
-      if (validIds.has(id) && typeof quantity === 'number' && Number.isInteger(quantity) && quantity >= 1 && quantity <= 5) {
-        quantities.set(id, Math.max(quantity, quantities.get(id) ?? 1));
-      }
-    }
-    for (const [id, skills] of Object.entries(record?.bundles ?? {})) {
-      if (Array.isArray(skills) && skills.length && skills.every((skill) => typeof skill === 'string' && quantities.has(currentSkillId(skill)))) {
-        bundles.set(id, [...new Set<string>(skills.map(currentSkillId))]);
-      }
-    }
-    hadItems = record?.hadItems === true || quantities.size > 0;
-  } catch {
-    // An unavailable or invalid storage value starts with an empty shortlist.
-  }
-  return { quantities, bundles, hadItems };
-}
-
 function persistSelection() {
-  requestId = undefined;
+  checkout.invalidateSelection();
   hadItems ||= selected.size > 0;
   for (const [id, skills] of appliedBundles) {
     if (!skills.every((skill) => selected.has(skill))) appliedBundles.delete(id);
   }
-  try {
-    localStorage.setItem(key, JSON.stringify({
-      quantities: Object.fromEntries(selected),
-      bundles: Object.fromEntries(appliedBundles),
-      hadItems
-    }));
-  } catch {
-    // The shortlist remains usable for the current page.
-  }
+  saveStoredSelection({ quantities: selected, bundles: appliedBundles, hadItems });
 }
 
 function saveSelection(message: string) {
   persistSelection();
-  updateCards();
+  skillCards.render();
   renderCart();
   renderPreset();
   showShortlistToast(message, changedContext());
@@ -182,128 +113,21 @@ function celebrateAddition() {
   if (logo) restartAnimation(logo, 'is-flashing', 900);
 }
 
-function updateSelection(item: Skill) {
-  const adding = !selected.has(item.id);
-  if (adding) selected.set(item.id, 1);
-  else selected.delete(item.id);
-  saveSelection(`${item.name} ${adding ? 'added to' : 'removed from'} your shortlist.`);
-  if (adding) {
-    const view = cardViews.get(`skill-${item.id}`);
-    if (view) restartAnimation(view.button, 'just-added', 600);
-    celebrateAddition();
-  }
-}
-
-type CardView = { item: Skill; card: HTMLElement; button: HTMLButtonElement; label: HTMLSpanElement; status: HTMLSpanElement; searchText: string };
-const cardViews = new Map<string, CardView>();
-const svgNamespace = 'http://www.w3.org/2000/svg';
-
-function tickIcon(): SVGSVGElement {
-  const icon = document.createElementNS(svgNamespace, 'svg');
-  icon.setAttribute('viewBox', '0 0 16 16');
-  icon.setAttribute('aria-hidden', 'true');
-  icon.classList.add('tick');
-  const path = document.createElementNS(svgNamespace, 'path');
-  path.setAttribute('d', 'M3 8.5l3.2 3.2L13 4.5');
-  icon.append(path);
-  return icon;
-}
-
-if (cards && skillSearch) {
-  items.forEach((item, index) => {
-    const card = document.createElement('article');
-    card.className = 'card';
-    card.id = `skill-${item.id}`;
-    card.tabIndex = -1;
-    const meta = document.createElement('div');
-    meta.className = 'card-meta';
-    const skillId = document.createElement('span');
-    skillId.className = 'skill-id';
-    skillId.setAttribute('aria-hidden', 'true');
-    skillId.textContent = `QA-${String(index + 1).padStart(3, '0')}`;
-    const category = document.createElement('button');
-    category.type = 'button';
-    category.className = 'category';
-    category.textContent = categories[item.type];
-    category.addEventListener('click', () => {
-      skillSearch.value = '';
-      selectCategory(item.type)?.focus();
-    });
-    const title = document.createElement('h3');
-    title.textContent = item.name;
-
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'button';
-    const label = document.createElement('span');
-    button.append(tickIcon(), label);
-    button.addEventListener('click', () => updateSelection(item));
-    const status = document.createElement('span');
-    status.className = 'card-status';
-    status.setAttribute('aria-hidden', 'true');
-    const foot = document.createElement('div');
-    foot.className = 'card-foot';
-    foot.append(button, status);
-    const searchText = [item.name, item.description].filter(Boolean).join(' ').toLowerCase();
-    cardViews.set(card.id, { item, card, button, label, status, searchText });
-    meta.append(skillId, category);
-    card.append(meta, title);
-    if (item.description) {
-      const description = document.createElement('p');
-      description.textContent = item.description;
-      card.append(description);
+async function updateSelection(item: Skill, adding: boolean) {
+  await withShortlistLock(() => {
+    syncStoredSelection();
+    if (adding) selected.set(item.id, selected.get(item.id) ?? 1);
+    else selected.delete(item.id);
+    saveSelection(`${item.name} ${adding ? 'added to' : 'removed from'} your shortlist.`);
+    if (adding) {
+      const button = skillCards.getButton(item.id);
+      if (button) restartAnimation(button, 'just-added', 600);
+      celebrateAddition();
     }
-    card.append(foot);
-    cards.append(card);
   });
 }
 
-function updateCards() {
-  if (!skillSearch) return;
-  const query = skillSearch.value.trim().toLowerCase();
-  let count = 0;
-  for (const { item, card, button, label, status, searchText } of cardViews.values()) {
-    card.hidden = (filter !== 'all' && item.type !== filter) || !searchText.includes(query);
-    if (!card.hidden) count += 1;
-
-    const isSelected = selected.has(item.id);
-    const action = isSelected ? 'Remove from shortlist' : 'Add to shortlist';
-    button.classList.toggle('is-shortlisted', isSelected);
-    label.textContent = action;
-    button.setAttribute('aria-label', `${action}: ${item.name}`);
-    status.textContent = isSelected ? '✓ in shortlist' : 'not in shortlist';
-    status.classList.toggle('is-in', isSelected);
-  }
-  requiredElement('skill-count').textContent = count ? `${count} matching ${count === 1 ? 'skill' : 'skills'}` : 'No matching skills.';
-  requiredElement('reset-skills').hidden = count > 0;
-  requiredElement('skills-empty').hidden = count > 0;
-  const shownQuery = skillSearch.value.trim();
-  requiredElement('skills-empty-text').textContent = shownQuery
-    ? `Geralt searched every card. Nothing matches “${shownQuery}”. Try “Playwright” or “accessibility”.`
-    : 'Geralt searched every card. Try “Playwright” or “accessibility”.';
-}
-
-skillSearch?.addEventListener('input', updateCards);
-document.getElementById('reset-skills')?.addEventListener('click', () => {
-  if (!skillSearch) return;
-  skillSearch.value = '';
-  selectCategory('all');
-  skillSearch.focus();
-});
-
-function selectCategory(category: string | undefined) {
-  if (!category) return;
-  const active = filters.find((button) => button.dataset.filter === category);
-  if (!active) return;
-  filter = category;
-  for (const button of filters) button.setAttribute('aria-pressed', String(button === active));
-  updateCards();
-  return active;
-}
-
-for (const button of filters) {
-  button.addEventListener('click', () => selectCategory(button.dataset.filter));
-}
+const skillCards = mountSkillCards((id) => selected.has(id), updateSelection);
 
 const shortlistedItems = () => items.filter((item) => selected.has(item.id));
 
@@ -368,7 +192,8 @@ function quantityControl(item: Skill): HTMLElement {
     button.className = 'outline';
     button.textContent = symbol;
     button.setAttribute('aria-label', `${label} quantity for ${item.name}`);
-    button.addEventListener('click', () => {
+    button.addEventListener('click', () => withShortlistLock(() => {
+      syncStoredSelection();
       const next = (selected.get(item.id) ?? 1) + delta;
       if (next < 1 || next > 5 || !selected.has(item.id)) return;
       selected.set(item.id, next);
@@ -377,7 +202,7 @@ function quantityControl(item: Skill): HTMLElement {
       const amount = `${item.name}, quantity ${next}.`;
       const joke = quantityMessage(item.id, next);
       showShortlistToast(joke || amount, changedContext(), joke ? `${amount} ${joke}` : amount);
-    });
+    }));
   }
   function update() {
     const quantity = selected.get(item.id) ?? 1;
@@ -412,8 +237,8 @@ function renderCart() {
     remove.className = 'outline';
     remove.textContent = 'Remove';
     remove.setAttribute('aria-label', `Remove ${item.name}`);
-    remove.addEventListener('click', () => {
-      updateSelection(item);
+    remove.addEventListener('click', async () => {
+      await updateSelection(item, false);
       const buttons = cartItems.querySelectorAll<HTMLButtonElement>('button[aria-label^="Remove "]');
       (buttons[Math.min(index, buttons.length - 1)] ?? requiredElement('checkout')).focus();
     });
@@ -424,11 +249,12 @@ function renderCart() {
   }));
 }
 
-requiredElement('clear-shortlist').addEventListener('click', () => {
+requiredElement('clear-shortlist').addEventListener('click', () => withShortlistLock(() => {
+  syncStoredSelection();
   selected.clear();
   saveSelection('Shortlist cleared.');
   requiredElement('checkout').focus();
-});
+}));
 
 function renderPreset() {
   if (!activePreset) return;
@@ -495,7 +321,8 @@ function isShortlistPreset(value: unknown): value is ShortlistPreset {
 
 if (presetPanel) {
   requiredElement('retry-presets').addEventListener('click', loadPresets);
-  requiredElement('add-preset').addEventListener('click', () => {
+  requiredElement('add-preset').addEventListener('click', () => withShortlistLock(() => {
+    syncStoredSelection();
     if (!activePreset) return;
     const missing = activePreset.skills.filter((id) => !selected.has(id) && skillsById.has(id));
     if (!missing.length) return;
@@ -503,144 +330,45 @@ if (presetPanel) {
     appliedBundles.set(activePreset.id, activePreset.skills);
     saveSelection(`${missing.length} ${missing.length === 1 ? 'skill' : 'skills'} added to your shortlist.`);
     celebrateAddition();
-  });
+  }));
   loadPresets();
 }
 
-function showCheckout(active: boolean) {
-  hideShortlistToast();
-  heading.textContent = active ? 'Let’s talk.' : 'Your shortlist';
-  requiredElement('cart-view').hidden = active;
-  requiredElement('checkout-view').hidden = !active;
-  draft.hidden = true;
-  contactStatus.textContent = '';
-  contact.hidden = false;
-  requiredElement('order-summary').hidden = false;
-  requiredElement('inquiry-confirmation').hidden = true;
-  if (active) {
-    requiredElement('checkout-count').textContent = String(selected.size);
-    const selection = requiredElement<HTMLDetailsElement>('checkout-selection');
-    selection.hidden = selected.size === 0;
-    selection.open = false;
-    requiredElement('checkout-summary').replaceChildren(...shortlistedItems().map((item) => {
-      const entry = document.createElement('li');
-      entry.textContent = `${item.name} ×${selected.get(item.id)}`;
-      return entry;
-    }));
-  }
-  heading.focus();
-}
+const checkout = mountCheckout(
+  dialog,
+  () => shortlistedItems().map((item) => ({ ...item, quantity: selected.get(item.id) ?? 1 })),
+  hideShortlistToast
+);
 
 requiredElement('open-cart').addEventListener('click', () => {
-  showCheckout(false);
+  checkout.show(false);
   dialog.showModal();
   const context = cartContext();
   if (context) showShortlistToast(context);
 });
 dialog.addEventListener('close', hideShortlistToast);
-requiredElement('checkout').addEventListener('click', () => showCheckout(true));
-requiredElement('back-to-cart').addEventListener('click', () => showCheckout(false));
-contact.addEventListener('input', () => {
-  requestId = undefined;
-  draft.hidden = true;
-  contactStatus.textContent = '';
-});
 
-type ShortlistedSkill = Skill & { quantity: number };
-
-function prepareEmailDraft({ name, email, message, shortlist }: ContactFields & { shortlist: ShortlistedSkill[] }) {
-  const body = [
-    'Hi Anna,',
-    '',
-    'I explored your QA portfolio and would like to talk about:',
-    ...(shortlist.length ? shortlist.map((item) => `- ${item.name} (interest: ${item.quantity}/5)`) : ['No competencies selected.']),
-    '',
-    message.trim(),
-    '',
-    `From: ${name.trim()} <${email.trim()}>`
-  ].join('\r\n');
-  requiredElement<HTMLAnchorElement>('email-draft').href = 'mailto:sevelova.an@gmail.com?subject=' + encodeURIComponent('QA portfolio shortlist') +
-    '&body=' + encodeURIComponent(body);
-  draft.hidden = false;
-}
-
-let submittingInquiry = false;
-dialog.addEventListener('cancel', (event) => {
-  if (submittingInquiry) event.preventDefault();
-});
-
-contact.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const submit = contact.querySelector<HTMLButtonElement>('button[type="submit"]');
-  if (!submit || submit.disabled) return;
-  const fields = new FormData(contact);
-  const name = String(fields.get('name') ?? '');
-  const email = String(fields.get('email') ?? '');
-  const message = String(fields.get('message') ?? '');
-  const shortlist = shortlistedItems().map((item) => ({ ...item, quantity: selected.get(item.id) ?? 1 }));
-  const id = requestId ??= crypto.randomUUID();
-  submittingInquiry = true;
-  const navigation = [requiredElement<HTMLButtonElement>('back-to-cart'),
-    dialog.querySelector<HTMLButtonElement>('.close-form button')];
-  const fieldsToLock = contact.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea');
-  submit.disabled = true;
-  for (const button of navigation) if (button) button.disabled = true;
-  for (const field of fieldsToLock) field.readOnly = true;
-  draft.hidden = true;
-  contactStatus.textContent = 'Sending…';
-
-  try {
-    const response = await fetch('/api/portfolio/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(12000),
-      body: JSON.stringify({
-        id, name, email, message,
-        skills: shortlist.map((item) => item.id),
-        quantities: Object.fromEntries(shortlist.map((item) => [item.id, item.quantity]))
-      })
-    });
-    if (response.status === 422) {
-      contactStatus.textContent = 'Check your name, email, and shortlist, then try again.';
-      return;
-    }
-    if (response.status === 429) {
-      contactStatus.textContent = 'The form has reached its sending limit. Try again later or open an email draft.';
-      prepareEmailDraft({ name, email, message, shortlist });
-      return;
-    }
-    if (response.status !== 202) throw new Error('Email unavailable');
-    contact.reset();
-    requestId = undefined;
-    contactStatus.textContent = '';
-    contact.hidden = true;
-    requiredElement('order-summary').hidden = true;
-    requiredElement('inquiry-confirmation').hidden = false;
-    requiredElement('inquiry-title').focus();
-  } catch {
-    contactStatus.textContent = 'Direct sending is unavailable. You can open a draft in your email app.';
-    prepareEmailDraft({ name, email, message, shortlist });
-  } finally {
-    submittingInquiry = false;
-    submit.disabled = false;
-    for (const button of navigation) if (button) button.disabled = false;
-    for (const field of fieldsToLock) field.readOnly = false;
-  }
-});
-
-window.addEventListener('pageshow', (event) => {
-  if (!event.persisted) return;
+function syncStoredSelection() {
   const restored = readSelection();
+  if (!restored) return;
   selected.clear();
   for (const [id, quantity] of restored.quantities) selected.set(id, quantity);
   appliedBundles.clear();
   for (const [id, skills] of restored.bundles) appliedBundles.set(id, skills);
   hadItems = restored.hadItems;
+}
+
+function refreshShortlist() {
+  syncStoredSelection();
   previousContext = cartContext();
-  updateCards();
+  skillCards.render();
   renderCart();
   renderPreset();
-  if (dialog.open) showCheckout(false);
+  checkout.invalidateSelection();
+}
+window.addEventListener('pageshow', (event) => { if (event.persisted) refreshShortlist(); });
+window.addEventListener('storage', (event) => {
+  if (event.storageArea === localStorage && (event.key === shortlistKey || event.key === null)) refreshShortlist();
 });
 
 if (location.pathname === '/') {
@@ -648,18 +376,12 @@ if (location.pathname === '/') {
   const destination = destinations.get(location.hash);
   if (destination) location.replace(destination);
 }
-updateCards();
+skillCards.render();
 renderCart();
 
 function openLinkedContent() {
   const id = location.hash.slice(1);
-  const view = id.startsWith('skill-') ? cardViews.get(`skill-${currentSkillId(id.slice(6))}`) : undefined;
-  if (view && skillSearch) {
-    skillSearch.value = '';
-    selectCategory(view.item.type);
-    view.card.focus();
-    return;
-  }
+  if (skillCards.openLinkedSkill(id)) return;
   const target = document.getElementById(id);
   if (target instanceof HTMLDetailsElement && target.matches('.work-project, [data-spec]')) {
     target.open = true;

@@ -6,6 +6,18 @@ The portfolio has five pages: Home at `/`, About me at `/about-me`, the skills c
 
 The portfolio browser code and contact endpoint are written in TypeScript. Run `npm run typecheck` for strict checking. The build emits JavaScript for the browser and the Worker.
 
+## Repository map
+
+| Path | What you’ll find |
+| --- | --- |
+| `public/` | Portfolio and Trailhead views, styles, browser code, and public assets |
+| `public/python-speedrun/` | The Python and pytest playground |
+| `server/` | Worker routes, catalogue and contact handlers, and Trailhead reservations |
+| `scripts/` | The esbuild pipeline and local Worker server |
+| `drizzle/` | SQLite and D1 schema migrations |
+| `tests/portfolio/`, `tests/trailhead/` | Playwright specs by app. Shared navigation and mobile specs live at the test root. |
+| `branding/`, `docs/` | Brand source files and documentation assets |
+
 ## Portfolio catalogue API
 
 `GET /api/portfolio/skills` supports optional `category` and `q` filters. `GET /api/portfolio/skills/:id` returns a single skill. `GET /api/portfolio/presets` powers the shortlist starters on Skills. A starter adds the missing skills to the saved shortlist and leaves existing selections in place.
@@ -16,7 +28,7 @@ The CV is generated from `branding/cv/build-cv.mjs` in English and Czech. Run `n
 
 ## Python Speedrun
 
-The playground at `/python-speedrun/` serves the original lessons and pytest exercises from the portfolio. It runs Python in the browser with Pyodide 0.26.4 and saves progress in browser storage. The first load requires internet access for Pyodide and CodeMirror.
+The playground at `/python-speedrun/` serves the original lessons and pytest exercises from the portfolio. It runs Python in the browser with Pyodide 0.26.4 and saves progress in browser storage. The first load requires internet access for Pyodide and CodeMirror. Python executes in a dedicated browser worker with a restrictive Content Security Policy on its script response. Keep that route inside the Worker when changing the static asset configuration. The HTML pages enforce framing protection and carry a separate report-only resource policy.
 
 ## Direct portfolio email
 
@@ -81,25 +93,25 @@ Unknown hikes return JSON with HTTP 404. Unsupported methods return HTTP 405 and
 curl http://127.0.0.1:4173/api/hikes/ember
 
 # With the preview server stopped
-npm test -- tests/hikes-api.spec.ts tests/reservations-api.spec.ts
+npm test -- tests/trailhead/hikes-api.spec.ts tests/trailhead/reservations-api.spec.ts
 ```
 
 ## What the suite covers
 
 | Risk | Checks | Spec |
 | --- | --- | --- |
-| The portfolio loses selections or prepares the wrong message | Filters, persistence, removal, checkout, encoded email draft, axe, and phone layout | [Portfolio](tests/portfolio.spec.ts), [Mobile](tests/mobile.spec.ts) |
-| A reservation has the wrong total, is lost on reload, or leaves inventory stuck | Exact receipt and total, sold-out transition, reload, cancellation, and restored capacity | [Reservations](tests/reservations.spec.ts) |
-| Invalid input creates a reservation | Empty, fractional, zero, and over-capacity group sizes, plus whitespace-only guest names | [Reservations](tests/reservations.spec.ts) |
-| Users cannot find a trip or recover from an outage | Combined filters, empty state, reset, sold-out action, and a one-time HTTP 503 followed by a real retry | [Catalog](tests/catalog.spec.ts) |
-| The itinerary is unavailable or does not match the hike being booked | Dedicated URLs, browser back, route and packing sections, booking handoff, HTTP 404, recovery from HTTP 503, and mobile layout | [Itinerary](tests/itinerary.spec.ts) |
-| The catalog API breaks its consumers | Direct HTTP checks with Playwright’s request fixture for JSON payloads, ordered itinerary data, 404, 405, and HEAD | [Hike API](tests/hikes-api.spec.ts) |
-| Visitors get lost between pages or cannot recover from invalid contact details | Navbar and footer navigation, current-page indication, invalid email handling, and demo submission | [Site pages](tests/site-pages.spec.ts) |
+| The portfolio loses selections or prepares the wrong message | Filters, persistence, removal, checkout, encoded email draft, axe, and phone layout | [Portfolio](tests/portfolio/portfolio.spec.ts), [Mobile](tests/mobile.spec.ts) |
+| A reservation has the wrong total, is lost on reload, or leaves inventory stuck | Exact receipt and total, sold-out transition, reload, cancellation, and restored capacity | [Reservations](tests/trailhead/reservations.spec.ts) |
+| Invalid input creates a reservation | Empty, fractional, zero, and over-capacity group sizes, plus whitespace-only guest names | [Reservations](tests/trailhead/reservations.spec.ts) |
+| Users cannot find a trip or recover from an outage | Combined filters, empty state, reset, sold-out action, and a one-time HTTP 503 followed by a real retry | [Catalog](tests/trailhead/catalog.spec.ts) |
+| The itinerary is unavailable or does not match the hike being booked | Dedicated URLs, browser back, route and packing sections, booking handoff, HTTP 404, recovery from HTTP 503, and mobile layout | [Itinerary](tests/trailhead/itinerary.spec.ts) |
+| The catalog API breaks its consumers | Direct HTTP checks with Playwright’s request fixture for JSON payloads, ordered itinerary data, 404, 405, and HEAD | [Hike API](tests/trailhead/hikes-api.spec.ts) |
+| Visitors get lost between pages or cannot recover from invalid contact details | Navbar and footer navigation, current-page indication, invalid email handling, and demo submission | [Site pages](tests/trailhead/site-pages.spec.ts) |
 | Navigation fails at the mobile breakpoint | Desktop alignment, visibility just below and above the breakpoint, modal focus and Escape, backdrop dismissal, scroll lock and release, and mobile tap-through | [Navigation](tests/navigation.spec.ts), [Mobile](tests/mobile.spec.ts) |
-| Two visitors book the same spots or access each other’s reservations | Concurrent booking, visitor isolation, retry, server pricing, and cancellation | [Reservation API](tests/reservations-api.spec.ts) |
-| A keyboard user loses their place | Focus enters the dialog, Escape dismisses it, and focus returns to the trigger | [Accessibility](tests/accessibility.spec.ts) |
-| Common accessibility issues go undetected | axe scans the catalog, booking dialog, and sign-in dialog against selected WCAG A/AA rules | [Accessibility](tests/accessibility.spec.ts), [Sign-in](tests/login.spec.ts) |
-| Sign-in errors block recovery or sign-out leaves account history visible | Wrong password and retry, session across reload, sign-out, and the guest view after sign-out | [Sign-in](tests/login.spec.ts) |
+| Two visitors book the same spots or access each other’s reservations | Concurrent booking, visitor isolation, retry, server pricing, and cancellation | [Reservation API](tests/trailhead/reservations-api.spec.ts) |
+| A keyboard user loses their place | Focus enters the dialog, Escape dismisses it, and focus returns to the trigger | [Accessibility](tests/trailhead/accessibility.spec.ts) |
+| Common accessibility issues go undetected | axe scans the catalog, booking dialog, and sign-in dialog against selected WCAG A/AA rules | [Accessibility](tests/trailhead/accessibility.spec.ts), [Sign-in](tests/trailhead/login.spec.ts) |
+| Sign-in errors block recovery or sign-out leaves account history visible | Wrong password and retry, session across reload, sign-out, and the guest view after sign-out | [Sign-in](tests/trailhead/login.spec.ts) |
 | The core journey breaks on narrow screens | Pixel 7 emulation checks horizontal overflow, filtering, and tap-to-confirm | [Mobile](tests/mobile.spec.ts) |
 
 The suite uses role and label locators, a fresh browser context per test, deterministic seed data, and automatic retrying assertions. The 503 test intercepts only the first catalog request, so recovery exercises the real catalog response.
@@ -114,4 +126,6 @@ The suite uses role and label locators, a fresh browser context per test, determ
 
 ## Share with a reviewer
 
-Run `npm run build` to generate the deployable Worker at `dist/server/index.js`. Deploy the Worker with its `DB` binding and apply the SQL migration in `drizzle/` for a no-install demo. Share the demo URL and repository together so a reviewer can try the flow and inspect the tests and CI report.
+The standard `npm run build` emits a self-contained Worker at `dist/server/index.js` for the local server and Sites. The Wrangler configuration runs `npm run build:cloudflare` instead, which emits the Worker and a separate static asset directory under `dist/cloudflare/`. Apply the SQL migrations in `drizzle/` to the target database before deploying either build.
+
+Share the demo URL and repository together so a reviewer can try the flow and inspect the tests and CI report.

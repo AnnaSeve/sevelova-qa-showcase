@@ -1,28 +1,22 @@
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-
-async function compileTypeScript(path) {
-  const source = await readFile(new URL(path, import.meta.url), 'utf8');
-  return ts.transpileModule(source, {
-    compilerOptions: {
-      target: ts.ScriptTarget.ES2022,
-      module: ts.ModuleKind.ESNext
-    },
-    fileName: path
-  }).outputText;
-}
+import { build } from 'esbuild';
 
 const publicFiles = new Map([
   ['index.html', 'text/html; charset=utf-8'],
   ['styles.css', 'text/css; charset=utf-8'],
   ['app.js', 'text/javascript; charset=utf-8'],
   ['portfolio.css', 'text/css; charset=utf-8'],
-  ['portfolio.js', 'text/javascript; charset=utf-8'],
   ['favicon.svg', 'image/svg+xml'],
   ['portfolio-social.jpg', 'image/jpeg'],
   ['speedrun-python.jpg', 'image/jpeg'],
   ['speedrun-pytest.jpg', 'image/jpeg'],
   ['python-speedrun/index.html', 'text/html; charset=utf-8'],
+  ['python-speedrun/playground.js', 'text/javascript; charset=utf-8'],
+  ['python-speedrun/playground.css', 'text/css; charset=utf-8'],
+  ['python-speedrun/runner.js', 'text/javascript; charset=utf-8'],
   ['python-speedrun/data.js', 'text/javascript; charset=utf-8'],
   ['python-speedrun/pytest-wheels.js', 'text/javascript; charset=utf-8'],
   ['anna-portrait.webp', 'image/webp'],
@@ -30,27 +24,27 @@ const publicFiles = new Map([
   ['cv/Anna_Sevelova_CV_CZ.pdf', 'application/pdf']
 ]);
 
-const catalog = JSON.parse(await readFile(new URL('../server/portfolio-skills.json', import.meta.url), 'utf8'));
 const assets = await Promise.all([...publicFiles].map(async ([name, type]) => {
   const binary = type.startsWith('image/') || type === 'application/pdf';
-  const source = name === 'portfolio.js'
-    ? [await compileTypeScript('../public/shortlist-humour.ts'), await compileTypeScript('../public/portfolio.ts')].join('\n')
-    : await readFile(new URL(`../public/${name}`, import.meta.url), binary ? 'base64' : 'utf8');
-  const body = name === 'portfolio.js' ? `const catalog = ${JSON.stringify(catalog)};\n${source}` : source;
+  const body = await readFile(new URL(`../public/${name}`, import.meta.url), binary ? 'base64' : 'utf8');
   return [`/${name}`, { type, body, binary }];
 }));
+const root = new URL('../', import.meta.url);
+const bundleOptions = { absWorkingDir: fileURLToPath(root), bundle: true, format: 'esm', target: 'es2022' };
+const browser = await build({ ...bundleOptions, entryPoints: ['public/portfolio.ts'], write: false });
+assets.push(['/portfolio.js', { type: 'text/javascript; charset=utf-8', body: browser.outputFiles[0].text }]);
 const portfolio = await readFile(new URL('../public/portfolio.html', import.meta.url), 'utf8');
 const trailheadSpecs = [
-  ['Browser tests', 'browser-booking', 'reservations.spec.ts', 'Books the last spots, checks persistence after reload, and verifies that cancellation restores availability.', '/case-studies/trailhead/booking.spec.ts'],
+  ['Browser tests', 'browser-booking', 'trailhead/reservations.spec.ts', 'Books the last spots, checks persistence after reload, and verifies that cancellation restores availability.', '/case-studies/trailhead/booking.spec.ts'],
   ['Browser tests', 'browser-navigation', 'navigation.spec.ts', 'Checks responsive navigation, keyboard dismissal, and scroll locking.'],
-  ['Browser tests', 'browser-accessibility', 'accessibility.spec.ts', 'Runs axe checks and verifies keyboard focus when opening and closing a booking dialog.'],
-  ['API tests', 'api-booking', 'reservations-api.spec.ts', 'Sends simultaneous reservations and checks that inventory is shared, bookings are isolated, and cancellation releases spots.', '/case-studies/trailhead/reservations-api.spec.ts'],
-  ['API tests', 'api-catalogue', 'hikes-api.spec.ts', 'Checks hike summaries, itinerary details, and error responses for missing routes and unsupported methods.']
+  ['Browser tests', 'browser-accessibility', 'trailhead/accessibility.spec.ts', 'Runs axe checks and verifies keyboard focus when opening and closing a booking dialog.'],
+  ['API tests', 'api-booking', 'trailhead/reservations-api.spec.ts', 'Sends simultaneous reservations and checks that inventory is shared, bookings are isolated, and cancellation releases spots.', '/case-studies/trailhead/reservations-api.spec.ts'],
+  ['API tests', 'api-catalogue', 'trailhead/hikes-api.spec.ts', 'Checks hike summaries, itinerary details, and error responses for missing routes and unsupported methods.']
 ];
 const portfolioSpecs = [
-  ['Browser tests', 'portfolio-ui', 'portfolio.spec.ts', 'Covers the shortlist and checkout journey, email fallback, accessibility checks, and navigation between portfolio pages.'],
-  ['API tests', 'portfolio-catalogue', 'portfolio-catalog-api.spec.ts', 'Checks catalogue filters, individual skill responses, and whether preset bundles reference valid skills.'],
-  ['API tests', 'portfolio-contact', 'portfolio-contact-api.spec.ts', 'Checks that the contact endpoint accepts valid inquiries and rejects unknown skills, invalid quantities, and cross-origin requests.']
+  ['Browser tests', 'portfolio-ui', 'portfolio/portfolio.spec.ts', 'Covers the shortlist and checkout journey, email fallback, accessibility checks, and navigation between portfolio pages.'],
+  ['API tests', 'portfolio-catalogue', 'portfolio/portfolio-catalog-api.spec.ts', 'Checks catalogue filters, individual skill responses, and whether preset bundles reference valid skills.'],
+  ['API tests', 'portfolio-contact', 'portfolio/portfolio-contact-api.spec.ts', 'Checks that the contact endpoint accepts valid inquiries and rejects unknown skills, invalid quantities, and cross-origin requests.']
 ];
 
 const escapeHtml = (value) => value.replace(/[&<>"']/g, (char) => ({
@@ -74,8 +68,9 @@ function highlightTypeScript(source) {
 
 async function buildTestShowcase(specs) {
   const specGroups = new Map();
-  for (const [group, id, filename, summary, legacyPath] of specs) {
-    const source = await readFile(new URL(`../tests/${filename}`, import.meta.url), 'utf8');
+  for (const [group, id, sourcePath, summary, legacyPath] of specs) {
+    const filename = sourcePath.split('/').at(-1);
+    const source = await readFile(new URL(`../tests/${sourcePath}`, import.meta.url), 'utf8');
     if (legacyPath) assets.push([legacyPath, { type: 'text/plain; charset=utf-8', body: source }]);
     const entries = specGroups.get(group) ?? [];
     entries.push(`<details id="${id}" data-spec>
@@ -132,23 +127,40 @@ const portfolioPages = [
       .replace(`data-route="${testShowcases.has(page) ? 'case-studies' : page}"`, 'aria-current="page"')
   }
 ]);
-const hikes = JSON.parse(await readFile(new URL('../server/trips.json', import.meta.url), 'utf8'));
-const reservations = await readFile(new URL('../server/reservations.js', import.meta.url), 'utf8');
-const skillApi = await compileTypeScript('../server/portfolio-catalog.ts');
-const contact = await compileTypeScript('../server/portfolio-contact.ts');
-const worker = await readFile(new URL('../server/worker.js', import.meta.url), 'utf8');
+const cloudflare = process.argv.includes('--cloudflare');
+const canServeStatically = ([path, asset]) =>
+  path !== '/python-speedrun/runner.js' && !asset.type.startsWith('text/html') && (publicFiles.has(path.slice(1)) || path === '/portfolio.js');
 const output = new URL('../dist/', import.meta.url);
+if (cloudflare) {
+  const directory = fileURLToPath(new URL('cloudflare/assets/', output));
+  const staticAssets = assets.filter(canServeStatically);
+  await rm(directory, { recursive: true, force: true });
+  await Promise.all(staticAssets.map(async ([path, asset]) => {
+    const file = join(directory, path.slice(1));
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, asset.body, asset.binary ? 'base64' : 'utf8');
+  }));
+}
+const workerAssets = cloudflare
+  ? assets.filter((entry) => !canServeStatically(entry))
+  : assets;
 await Promise.all(['server/', '.openai/'].map((dir) => mkdir(new URL(dir, output), { recursive: true })));
 await Promise.all([
   copyFile(new URL('../.openai/hosting.json', import.meta.url), new URL('.openai/hosting.json', output)),
-  writeFile(new URL('server/index.js', output), [
-    `const portfolioPages = new Map(${JSON.stringify(portfolioPages)});`,
-    `const assets = new Map(${JSON.stringify(assets)});`,
-    `const hikes = ${JSON.stringify(hikes)};`,
-    `const portfolioCatalogue = ${JSON.stringify(catalog)};`,
-    skillApi,
-    reservations,
-    contact,
-    worker
-  ].join('\n'))
+  build({
+    ...bundleOptions,
+    entryPoints: ['server/worker.js'],
+    outfile: cloudflare ? 'dist/cloudflare/index.js' : 'dist/server/index.js',
+    plugins: [{
+      name: 'site-assets',
+      setup(builder) {
+        builder.onResolve({ filter: /^site:assets$/ }, () => ({ path: 'assets', namespace: 'site' }));
+        builder.onLoad({ filter: /.*/, namespace: 'site' }, () => ({
+          contents: `export const portfolioPages = new Map(${JSON.stringify(portfolioPages)});
+export const assets = new Map(${JSON.stringify(workerAssets)});`,
+          loader: 'js'
+        }));
+      }
+    }]
+  })
 ]);

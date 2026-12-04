@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test } from '../fixtures';
 
 test('combines text and difficulty filters, then restores the full catalog', async ({ page, trailhead }) => {
   await trailhead.load();

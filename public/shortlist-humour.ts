@@ -68,6 +68,6 @@ const quantityMessages: Readonly<Record<string, readonly string[]>> = {
   "happy-path": ["We may be taking the scenic route.", "The alternate route is surprisingly busy.", "Let's see what happens if someone changes their mind.", "I've found the users who never read our script."],
 };
 
-function quantityMessage(id: string, quantity: number): string {
+export function quantityMessage(id: string, quantity: number): string {
   return quantityMessages[id]?.[quantity - 2] ?? '';
 }

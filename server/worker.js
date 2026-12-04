@@ -1,18 +1,13 @@
+import { securityHeaders } from './security-headers.js';
+import { assets, portfolioPages } from 'site:assets';
+import { hikesById, summaries } from './hikes.js';
+import { json, unsupported } from './http.js';
+import { getPortfolioCatalogue } from './portfolio-catalog.js';
+import { sendPortfolioMessage } from './portfolio-contact.js';
+import { availableHikes, reservationApi, session } from './reservations.js';
+
 const pagePaths = new Set(['/trailhead', '/trailhead/about', '/trailhead/contact']);
 const legacyTrailheadPaths = new Set(['/about', '/contact']);
-const hikesById = new Map(hikes.map((hike) => [hike.id, hike]));
-const summaries = hikes.map(({ id, name, region, difficulty, distance, price, capacity, description }) => ({
-  id, name, region, difficulty, distance, price, capacity, description
-}));
-
-function json(data, status = 200, headers = {}) {
-  return Response.json(data, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
-}
-
-function unsupported(methods) {
-  return json({ error: 'method_not_allowed' }, 405, { Allow: methods });
-}
-
 async function getApiResponse(request, env, path, method) {
   if (path === '/api/portfolio/contact') return sendPortfolioMessage(request, env);
   if (path === '/api/portfolio/presets' || path === '/api/portfolio/skills' || path.startsWith('/api/portfolio/skills/')) {
@@ -74,7 +69,7 @@ export default {
       }
       response = new Response(body, {
         status: asset ? 200 : 404,
-        headers: { 'Content-Type': content.type, 'Cache-Control': 'no-store' }
+        headers: securityHeaders(content.type, assetPath)
       });
     } else {
       response = new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
