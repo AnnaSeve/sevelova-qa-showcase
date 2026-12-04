@@ -30,6 +30,16 @@ async function getApiResponse(request, env, path, method) {
   return hike ? json((await availableHikes(db))(hike)) : json({ error: 'not_found' }, 404);
 }
 
+// Font files never change under the same name, so browsers can keep them for a year. Without this,
+// every page load revalidated them, text flashed in a fallback font and the header changed width.
+function withFontCaching(response, pathname) {
+  const cached = new Response(response.body, response);
+  cached.headers.set('Cache-Control', pathname.endsWith('.woff2')
+    ? 'public, max-age=31536000, immutable'
+    : 'public, max-age=86400');
+  return cached;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -69,6 +79,7 @@ export default {
       const asset = missingHike ? undefined : portfolioPages.get(page) ?? assets.get(assetPath);
       if (!asset && env?.ASSETS && !missingHike) {
         const staticResponse = await env.ASSETS.fetch(request);
+        if (staticResponse.ok && pathname.startsWith('/fonts/')) return withFontCaching(staticResponse, pathname);
         if (staticResponse.status !== 404) return staticResponse;
       }
       const content = asset ?? portfolioPages.get(null);
@@ -77,6 +88,7 @@ export default {
         status: asset ? 200 : 404,
         headers: securityHeaders(content.type, assetPath, content.badgeScriptHash)
       });
+      if (asset && pathname.startsWith('/fonts/')) response = withFontCaching(response, pathname);
     } else {
       response = new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
     }

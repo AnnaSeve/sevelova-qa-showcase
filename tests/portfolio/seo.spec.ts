@@ -61,3 +61,15 @@ test('Home and About me publish connected website and profile structured data', 
     }
   });
 });
+
+test('fonts are preloaded and cached long-term so text never flashes in a fallback font', async ({ page, request }) => {
+  await page.goto('/');
+  const preloads = await page.locator('link[rel="preload"][as="font"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+  expect(preloads).toHaveLength(2);
+  for (const href of preloads) {
+    const response = await request.get(href!);
+    expect(response.ok()).toBeTruthy();
+    expect(response.headers()['cache-control']).toBe('public, max-age=31536000, immutable');
+  }
+  expect((await request.get('/fonts/portfolio.css')).headers()['cache-control']).toBe('public, max-age=86400');
+});
