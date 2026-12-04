@@ -25,13 +25,15 @@ test('contact quotas isolate clients, preserve the global cap, and refund a reje
     };
 
     expect(await contact('192.0.2.1', false)).toBe(502);
-    for (let count = 0; count < 4; count++) expect(await contact('192.0.2.1')).toBe(202);
+    for (let count = 0; count < 3; count++) expect(await contact('192.0.2.1')).toBe(202);
     expect(await contact('192.0.2.1')).toBe(429);
-    for (let count = 0; count < 4; count++) expect(await contact('192.0.2.2')).toBe(202);
+    for (let client = 2; client <= 9; client++) {
+      for (let count = 0; count < 3; count++) expect(await contact(`192.0.2.${client}`)).toBe(202);
+    }
     const finalSlots = await Promise.all([
-      contact('192.0.2.3'), contact('192.0.2.4'), contact('192.0.2.5')
+      contact('192.0.2.10'), contact('192.0.2.11'), contact('192.0.2.12'), contact('192.0.2.13')
     ]);
-    expect(finalSlots.sort()).toEqual([202, 202, 429]);
+    expect(finalSlots.sort()).toEqual([202, 202, 202, 429]);
   } finally {
     database.close();
   }

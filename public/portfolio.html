@@ -6,9 +6,7 @@
   <!-- page-metadata -->
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="color-scheme" content="light dark">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap">
+  <link rel="stylesheet" href="/fonts/portfolio.css">
   <title>Anna Ševelová | QA Portfolio</title>
   <link rel="stylesheet" href="/portfolio.css">
   <script type="module" src="/portfolio.js"></script>
@@ -243,7 +241,7 @@
     <!-- endpage -->
     <!-- page:case-studies -->
     <section class="work wrap" aria-labelledby="cases-title">
-      <h1 class="page-title" id="cases-title">Case <em>studies.</em></h1>
+      <h1 class="page-title" id="cases-title">QA case <em>studies.</em></h1>
       <p class="intro">Try the projects and see what they test.</p>
       <div class="case-list">
         <article class="featured-card" id="trailhead-case" aria-labelledby="trailhead-title">
@@ -277,8 +275,8 @@
           <h2 id="python-title">Python Speedrun</h2>
           <p>Claude built this browser-based playground for my Python and pytest practice. In the pytest lessons, you write tests against a correct implementation and then see whether those same tests catch deliberately introduced bugs. It’s a practical way to see what your assertions actually cover.</p>
           <div class="speedrun-gallery">
-            <a href="/speedrun-python.jpg"><img src="/speedrun-python.jpg" alt="Python Speedrun lesson on numbers, text and None" width="1250" height="850" loading="lazy"></a>
-            <a href="/speedrun-pytest.jpg"><img src="/speedrun-pytest.jpg" alt="Python Speedrun’s first pytest lesson and test editor" width="1250" height="850" loading="lazy"></a>
+            <a href="/speedrun-python.jpg"><img src="/speedrun-python.jpg" alt="Python Speedrun lesson on numbers, text and None" width="1250" height="850" loading="lazy"><span class="sr-only">Open the Python lesson screenshot</span></a>
+            <a href="/speedrun-pytest.jpg"><img src="/speedrun-pytest.jpg" alt="Python Speedrun’s first pytest lesson and test editor" width="1250" height="850" loading="lazy"><span class="sr-only">Open the pytest lesson screenshot</span></a>
           </div>
           <div class="case-actions">
             <a class="button" href="/python-speedrun/">Open the playground</a>
@@ -403,12 +401,13 @@
     <section class="work wrap" id="work" aria-labelledby="work-title">
       <h1 class="page-title" id="work-title">What I’ve <em>tested.</em></h1>
       <article class="experience">
-        <div><h3>QA Engineer · NOTUM Technologies</h3><p class="experience-date">2022–present</p></div>
+        <div><h2 class="experience-role">QA Engineer · NOTUM Technologies</h2><p class="experience-date">2022–present</p></div>
         <p>I plan testing around release risks, automate critical user journeys, and coordinate QA with developers and client teams. My work spans CMS migrations, long-term platform maintenance, and mobile projects.</p>
       </article>
+      <h2 class="sr-only">Client projects</h2>
       <div class="work-accordion timeline">
         <details class="work-project" id="project-axi" name="portfolio-projects">
-          <summary><h3>Axi · QA Lead</h3><span class="project-context">Multiregion website migration</span></summary>
+          <summary><span class="project-name">Axi · QA Lead</span><span class="project-context">Multiregion website migration</span></summary>
           <div class="project-detail">
             <nav class="project-skills" aria-label="Skills used on this project">
               <a href="/skills#skill-playwright">Playwright</a>
@@ -423,7 +422,7 @@
           </div>
         </details>
         <details class="work-project" id="project-scenic" name="portfolio-projects">
-          <summary><h3>Scenic Group · QA strategy &amp; consulting</h3><span class="project-context">Enterprise migration from Sitecore to Strapi</span></summary>
+          <summary><span class="project-name">Scenic Group · QA strategy &amp; consulting</span><span class="project-context">Enterprise migration from Sitecore to Strapi</span></summary>
           <div class="project-detail">
             <nav class="project-skills" aria-label="Skills used on this project">
               <a href="/skills#skill-test-strategy">Test strategy</a>
@@ -437,7 +436,7 @@
           </div>
         </details>
         <details class="work-project" id="project-meilisearch" name="portfolio-projects">
-          <summary><h3>Meilisearch · CMS migration</h3><span class="project-context">SEO-sensitive migration</span></summary>
+          <summary><span class="project-name">Meilisearch · CMS migration</span><span class="project-context">SEO-sensitive migration</span></summary>
           <div class="project-detail">
             <nav class="project-skills" aria-label="Skills used on this project">
               <a href="/skills#skill-seo">Technical SEO testing</a>
@@ -451,7 +450,7 @@
           </div>
         </details>
         <details class="work-project" id="project-strapi" name="portfolio-projects">
-          <summary><h3>Strapi.io · Platform QA</h3><span class="project-context">Ongoing website maintenance</span></summary>
+          <summary><span class="project-name">Strapi.io · Platform QA</span><span class="project-context">Ongoing website maintenance</span></summary>
           <div class="project-detail">
             <nav class="project-skills" aria-label="Skills used on this project">
               <a href="/skills#skill-strapi">Strapi</a>
@@ -465,7 +464,7 @@
           </div>
         </details>
         <details class="work-project" id="project-direct" name="portfolio-projects">
-          <summary><h3>Direct · Multibrand migration</h3><span class="project-context">Shared CMS across brand websites</span></summary>
+          <summary><span class="project-name">Direct · Multibrand migration</span><span class="project-context">Shared CMS across brand websites</span></summary>
           <div class="project-detail">
             <nav class="project-skills" aria-label="Skills used on this project">
               <a href="/skills#skill-migrations">Website migration testing</a>
@@ -479,7 +478,7 @@
           </div>
         </details>
         <details class="work-project" id="project-docmine" name="portfolio-projects">
-          <summary><h3>Docmine · Interactive media</h3><span class="project-context">Digital storytelling projects</span></summary>
+          <summary><span class="project-name">Docmine · Interactive media</span><span class="project-context">Digital storytelling projects</span></summary>
           <div class="project-detail">
             <nav class="project-skills" aria-label="Skills used on this project">
               <a href="/skills#skill-exploratory">Exploratory testing</a>
@@ -493,7 +492,7 @@
           </div>
         </details>
         <details class="work-project" id="project-mobile" name="portfolio-projects">
-          <summary><h3>Mobile apps</h3><span class="project-context">Functional QA on client projects</span></summary>
+          <summary><span class="project-name">Mobile apps</span><span class="project-context">Functional QA on client projects</span></summary>
           <div class="project-detail">
             <nav class="project-skills" aria-label="Skills used on this project">
               <a href="/skills#skill-mobile">Mobile application testing</a>

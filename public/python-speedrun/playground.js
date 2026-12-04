@@ -107,15 +107,26 @@
     $("py-status-text").textContent = "The code editor couldn’t load. Try reloading the page.";
     return;
   }
+  let leaveOnTab = false;
   const cm = CodeMirror($("editor"), {
     mode: "python", lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false,
     viewportMargin: Infinity, autofocus: false,
     extraKeys: {
+      // Esc, then Tab, moves focus out of the editor, so keyboard users aren't trapped (WCAG 2.1.2).
+      Esc: () => { leaveOnTab = true; },
       Tab: (c) => c.somethingSelected() ? c.indentSelection("add") : c.replaceSelection("    ", "end"),
       "Shift-Tab": (c) => c.indentSelection("subtract"),
       "Cmd-Enter": () => run(), "Ctrl-Enter": () => run(),
     },
   });
+  cm.getInputField().setAttribute("aria-label", "Code editor");
+  cm.getInputField().setAttribute("aria-describedby", "editor-hint");
+  cm.on("keydown", (_c, event) => {
+    // After Esc, CodeMirror ignores Tab so the browser moves focus as usual.
+    if (event.key === "Tab" && leaveOnTab) { event.codemirrorIgnore = true; leaveOnTab = false; }
+    else if (!["Escape", "Shift"].includes(event.key)) leaveOnTab = false;
+  });
+  cm.on("blur", () => { leaveOnTab = false; });
   let errorLine = null;
   cm.on("change", () => {
     if (task) store.set("code:" + key(lesson, task), cm.getValue());

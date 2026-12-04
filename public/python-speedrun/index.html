@@ -2,9 +2,7 @@
 <title>Python Speedrun | Anna Ševelová</title>
 <meta name="description" content="Practise Python and pytest with small exercises and instant feedback in your browser.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/fonts/speedrun.css">
 
 <link rel="stylesheet" href="playground.css">
 </head>
@@ -27,7 +25,7 @@
     <div class="mobile-nav"><label for="lesson-select" class="eyebrow">Lesson</label><select id="lesson-select"></select></div>
     <div>
       <div class="eyebrow" id="lesson-eyebrow"></div>
-      <h1 id="lesson-title"></h1>
+      <h1 id="lesson-title">Python Speedrun</h1>
     </div>
     <details class="lesson-body" id="lesson-details" open>
       <summary><span class="chev">▸</span> Lesson <span class="hint" id="lesson-hint">Read this first</span></summary>
@@ -41,6 +39,7 @@
       <div class="actions">
         <button class="btn primary" id="run-btn" disabled>Run</button>
         <span class="kbd-hint" id="kbd-hint">or press ⌘/Ctrl + Enter</span>
+        <span class="kbd-hint" id="editor-hint">Esc, then Tab, leaves the editor</span>
         <span class="spacer"></span>
         <button class="btn quiet" id="answer-btn">Show answer</button>
         <button class="btn quiet" id="reset-btn">Start over</button>

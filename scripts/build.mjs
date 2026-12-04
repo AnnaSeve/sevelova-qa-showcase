@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
@@ -11,6 +11,7 @@ const publicFiles = new Map([
   ['app.js', 'text/javascript; charset=utf-8'],
   ['portfolio.css', 'text/css; charset=utf-8'],
   ['favicon.svg', 'image/svg+xml'],
+  ['favicon.ico', 'image/vnd.microsoft.icon'],
   ['robots.txt', 'text/plain; charset=utf-8'],
   ['portfolio-social.jpg', 'image/jpeg'],
   ['speedrun-python.jpg', 'image/jpeg'],
@@ -26,8 +27,18 @@ const publicFiles = new Map([
   ['cv/Anna_Sevelova_CV_CZ.pdf', 'application/pdf']
 ]);
 
+const fontAssetTypes = new Map([
+  ['css', 'text/css; charset=utf-8'],
+  ['woff2', 'font/woff2'],
+  ['txt', 'text/plain; charset=utf-8']
+]);
+for (const name of (await readdir(new URL('../public/fonts/', import.meta.url))).sort()) {
+  const type = fontAssetTypes.get(name.split('.').at(-1));
+  if (type) publicFiles.set(`fonts/${name}`, type);
+}
+
 const assets = await Promise.all([...publicFiles].map(async ([name, type]) => {
-  const binary = type.startsWith('image/') || type === 'application/pdf';
+  const binary = type.startsWith('image/') || type === 'application/pdf' || type === 'font/woff2';
   const body = await readFile(new URL(`../public/${name}`, import.meta.url), binary ? 'base64' : 'utf8');
   return [`/${name}`, { type, body, binary }];
 }));
@@ -110,34 +121,78 @@ const testShowcases = new Map([
   ['portfolio-tests', await buildTestShowcase(portfolioSpecs)]
 ]);
 
-function pageMetadata(title, description) {
+const siteUrl = (path) => new URL(path, 'https://sevelova.dev').href;
+const socialImage = siteUrl('/portfolio-social.jpg');
+const socialImageAlt = '“It should work.” What if it doesn’t? Anna Ševelová · QA portfolio.';
+const person = {
+  '@type': 'Person',
+  '@id': siteUrl('/about-me#anna'),
+  name: 'Anna Ševelová',
+  jobTitle: 'QA Engineer',
+  url: siteUrl('/about-me'),
+  image: siteUrl('/anna-portrait.webp'),
+  sameAs: ['https://www.linkedin.com/in/anna-sevelova/']
+};
+const structuredData = new Map([
+  ['/', {
+    '@type': 'WebSite',
+    '@id': siteUrl('/#website'),
+    url: siteUrl('/'),
+    name: 'Anna Ševelová',
+    publisher: { '@id': person['@id'] }
+  }],
+  ['/about-me', {
+    '@type': 'ProfilePage',
+    url: siteUrl('/about-me'),
+    mainEntity: person
+  }]
+]);
+
+function pageMetadata(title, description, path) {
+  const preferredUrl = path ? siteUrl(path) : undefined;
   const tags = [
     ['name', 'description', description],
     ['property', 'og:title', title],
     ['property', 'og:description', description],
-    ['property', 'og:image', '__PORTFOLIO_SOCIAL_IMAGE__'],
+    ['property', 'og:image', socialImage],
     ['property', 'og:image:width', '1200'],
     ['property', 'og:image:height', '630'],
+    ['property', 'og:image:alt', socialImageAlt],
     ['name', 'twitter:card', 'summary_large_image'],
     ['name', 'twitter:title', title],
     ['name', 'twitter:description', description],
-    ['name', 'twitter:image', '__PORTFOLIO_SOCIAL_IMAGE__']
+    ['name', 'twitter:image', socialImage],
+    ['name', 'twitter:image:alt', socialImageAlt]
   ];
-  return tags.map(([attribute, name, value]) => `<meta ${attribute}="${name}" content="${escapeHtml(value)}">`).join('\n  ');
+  if (preferredUrl) tags.push(['property', 'og:url', preferredUrl]);
+  const markup = tags.map(([attribute, name, value]) => `<meta ${attribute}="${name}" content="${escapeHtml(value)}">`);
+  if (preferredUrl) markup.push(`<link rel="canonical" href="${escapeHtml(preferredUrl)}">`);
+  const schema = structuredData.get(path);
+  if (schema) {
+    const json = JSON.stringify({ '@context': 'https://schema.org', ...schema }).replaceAll('<', '\\u003c');
+    markup.push(`<script type="application/ld+json">${json}</script>`);
+  }
+  return markup.join('\n  ');
 }
 
 const indexablePortfolioPages = [
-  ['/', 'home', 'Anna Ševelová | QA Portfolio', 'Meet Anna Ševelová, a QA engineer who tests beyond the happy path. Explore her work or build a shortlist for your team.'],
-  ['/about-me', 'about-me', 'About me | Anna Ševelová', 'Get to know Anna Ševelová and her approach to software quality, independent investigation, and testing beyond the happy path.'],
+  ['/', 'home', 'Anna Ševelová | QA Engineer and Test Automation Portfolio', 'Meet Anna Ševelová, a QA engineer who tests beyond the happy path. Explore her work or build a shortlist for your team.'],
+  ['/about-me', 'about-me', 'About me | Anna Ševelová, QA Engineer', 'Get to know Anna Ševelová and her approach to software quality, independent investigation, and testing beyond the happy path.'],
   ['/case-studies', 'case-studies', 'Case studies | Anna Ševelová', 'Try Trailhead and Python Speedrun, and see how Playwright tests the Trailhead booking flow and this portfolio’s interactive shortlist.'],
-  ['/skills', 'skills', 'Skills | Anna Ševelová', 'Explore Anna’s skills in testing, automation, and QA strategy. Pick the skills your team needs and send Anna your shortlist.'],
-  ['/experience', 'experience', 'Experience | Anna Ševelová', 'See Anna’s QA experience at NOTUM Technologies, from leading multilingual migrations to planning testing and mentoring junior QA.']
+  ['/skills', 'skills', 'QA and Test Automation Skills | Anna Ševelová', 'Explore Anna’s skills in testing, automation, and QA strategy. Pick the skills your team needs and send Anna your shortlist.'],
+  ['/experience', 'experience', 'QA Experience and Client Projects | Anna Ševelová', 'See Anna’s QA experience at NOTUM Technologies, from leading multilingual migrations to planning testing and mentoring junior QA.']
+];
+const demos = [
+  ['/trailhead', '/index.html', 'Trailhead | Guided Hikes', 'Try Anna Ševelová’s Trailhead QA demo. Browse fictional hikes, book the last spots, and cancel a reservation to restore availability.'],
+  ['/python-speedrun/', '/python-speedrun/index.html', 'Python Speedrun | Python and pytest Playground', 'Practise Python and pytest in your browser with short exercises and instant feedback. Write your own tests and see whether they catch deliberately introduced bugs.'],
+  ['/trailhead/about', '/index.html', 'About Trailhead | Guided Hike Booking Demo', 'Learn what Trailhead does and how its fictional hikes and reservations provide a working example for browser, accessibility, and API testing.'],
+  ['/trailhead/contact', '/index.html', 'Contact Trailhead | Guided Hike Booking Demo', 'Open the Trailhead contact page for information about the fictional guided hike booking app and its role in Anna Ševelová’s QA portfolio.']
 ];
 const sitemapRoutes = [...indexablePortfolioPages.map(([route]) => route), '/trailhead', '/python-speedrun/'];
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...sitemapRoutes.map((route) => `  <url><loc>${escapeHtml(new URL(route, 'https://sevelova.dev').href)}</loc></url>`),
+  ...sitemapRoutes.map((route) => `  <url><loc>${escapeHtml(siteUrl(route))}</loc></url>`),
   '</urlset>',
   ''
 ].join('\n');
@@ -145,22 +200,33 @@ assets.push(['/sitemap.xml', { type: 'application/xml; charset=utf-8', body: sit
 
 const portfolioPages = [
   ...indexablePortfolioPages,
-  ['/case-studies/trailhead/tests', 'trailhead-tests', 'Trailhead Playwright tests | Anna Ševelová', 'Read and copy the Playwright browser and API specs behind the Trailhead booking demo.'],
+  ['/case-studies/trailhead/tests', 'trailhead-tests', 'Trailhead Playwright tests | Anna Ševelová', 'Read and copy the Playwright browser and API tests behind Trailhead. See how the tests cover concurrent bookings, cancellations, navigation, and accessibility.'],
   ['/case-studies/portfolio/tests', 'portfolio-tests', 'Portfolio Playwright tests | Anna Ševelová', 'Read the Playwright specs behind Anna’s portfolio, from the shortlist and checkout in the browser to the catalogue and contact APIs.'],
   [null, 'not-found', 'Off the happy path | Anna Ševelová', 'This portfolio page could not be found. Return home or explore Anna’s QA skills.']
 ].map(([path, page, title, description]) => [
   path,
   {
     type: 'text/html; charset=utf-8',
+    badgeScriptHash,
     body: portfolio
       .replace(/<!-- page:([a-z-]+) -->([\s\S]*?)<!-- endpage -->/g, (_, section, html) => section === page ? html : '')
       .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
-      .replace('<!-- page-metadata -->', pageMetadata(title, description))
+      .replace('<!-- page-metadata -->', pageMetadata(title, description, path))
       .replace('<!-- shortlist-badge -->', () => `<script>${badgeInitializer}</script>`)
       .replace('<!-- test-showcase -->', () => testShowcases.get(page) ?? '')
       .replace(`data-route="${testShowcases.has(page) ? 'case-studies' : page}"`, 'aria-current="page"')
   }
 ]);
+for (const [path, assetPath, title, description] of demos) {
+  const asset = assets.find(([assetUrl]) => assetUrl === assetPath)[1];
+  const body = asset.body.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`).replace(/<meta name="description" content="[^"]*">/, () => pageMetadata(title, description, path));
+  if (assetPath === '/index.html') {
+    // Hike itineraries and Trailhead info pages share index.html and must keep their own URLs.
+    portfolioPages.push([path, { ...asset, body }]);
+  } else {
+    asset.body = body;
+  }
+}
 const cloudflare = process.argv.includes('--cloudflare');
 const canServeStatically = ([path, asset]) =>
   path !== '/python-speedrun/runner.js' && !asset.type.startsWith('text/html') && (publicFiles.has(path.slice(1)) || path === '/portfolio.js');
@@ -168,6 +234,7 @@ const output = new URL('../dist/', import.meta.url);
 if (cloudflare) {
   const directory = fileURLToPath(new URL('cloudflare/assets/', output));
   const staticAssets = assets.filter(canServeStatically);
+  staticAssets.push(['/_headers', { body: '/cv/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n' }]);
   await rm(directory, { recursive: true, force: true });
   await Promise.all(staticAssets.map(async ([path, asset]) => {
     const file = join(directory, path.slice(1));
@@ -190,8 +257,7 @@ await Promise.all([
       setup(builder) {
         builder.onResolve({ filter: /^site:assets$/ }, () => ({ path: 'assets', namespace: 'site' }));
         builder.onLoad({ filter: /.*/, namespace: 'site' }, () => ({
-          contents: `export const shortlistBadgeHash = ${JSON.stringify(badgeScriptHash)};
-export const portfolioPages = new Map(${JSON.stringify(portfolioPages)});
+          contents: `export const portfolioPages = new Map(${JSON.stringify(portfolioPages)});
 export const assets = new Map(${JSON.stringify(workerAssets)});`,
           loader: 'js'
         }));

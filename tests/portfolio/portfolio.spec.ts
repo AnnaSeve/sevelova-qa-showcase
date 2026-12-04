@@ -113,12 +113,13 @@ test('portfolio routes have distinct metadata and share a decodable social image
   expect(descriptions.size).toBe(5);
   await expect(page).toHaveTitle('Case studies | Anna Ševelová');
   const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+  const localImage = new URL(image!).pathname;
   const dimensions = await page.evaluate(async (src) => {
     const img = new Image();
     img.src = src!;
     await img.decode();
     return [img.naturalWidth, img.naturalHeight];
-  }, image);
+  }, localImage);
   expect(dimensions).toEqual([1200, 630]);
   expect((await request.get('/favicon.svg')).headers()['content-type']).toBe('image/svg+xml');
 });
@@ -161,10 +162,16 @@ test('the shortlist persists across reload and an empty shortlist can open conta
 test('the portfolio and checkout have no axe violations in the selected WCAG rules', async ({ page, skills, shortlist }) => {
   await skills.goto();
   const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+  // Check what visitors see once the cards have faded in, not a frame mid-transition.
+  const settle = () => page.evaluate(() => Promise.allSettled(document.getAnimations()
+    .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+    .map((animation) => animation.finished)));
+  await settle();
   expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
   await skills.add('API testing');
   await shortlist.open(1);
   await shortlist.checkoutButton.click();
+  await settle();
   expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
 });
 
@@ -225,7 +232,7 @@ test('a card chip opens its category and clears the previous search', async ({ p
 
 test('the shortlist carries across Skills and Experience and browser Back returns to Skills', async ({ page, skills, shortlist }) => {
   await skills.goto();
-  await expect(page).toHaveTitle('Skills | Anna Ševelová');
+  await expect(page).toHaveTitle('QA and Test Automation Skills | Anna Ševelová');
   await skills.add('API testing');
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   await nav.getByRole('link', { name: 'Experience' }).click();
@@ -337,7 +344,7 @@ test('Python Speedrun opens from the portfolio and serves its lessons without Cl
   await page.goto('/case-studies');
   await page.getByRole('link', { name: 'Open the playground' }).click();
   await expect(page).toHaveURL('/python-speedrun/');
-  await expect(page).toHaveTitle('Python Speedrun | Anna Ševelová');
+  await expect(page).toHaveTitle('Python Speedrun | Python and pytest Playground');
   const lessons = await request.get('/python-speedrun/data.js');
   expect(lessons.ok()).toBe(true);
   expect(await lessons.text()).toContain('Your first tests');
@@ -496,4 +503,23 @@ test('About offers the CV as English and Czech PDF downloads', async ({ page, re
   const download = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Download CV, English (PDF)' }).click();
   expect((await download).suggestedFilename()).toBe('Anna_Sevelova_CV_EN.pdf');
+});
+
+test('Experience headings follow h1 → h2 and project names stay out of the heading outline', async ({ page }) => {
+  await page.goto('/experience');
+  await expect(page.locator('main :is(h1, h2, h3)')).toHaveText([
+    'What I’ve tested.', 'QA Engineer · NOTUM Technologies', 'Client projects', 'Education & languages'
+  ]);
+  await expect(page.locator('summary h3')).toHaveCount(0);
+});
+
+test('Speedrun editor: Tab indents, Esc then Tab moves focus out', async ({ page }) => {
+  await page.goto('/python-speedrun/');
+  const input = page.getByRole('textbox', { name: 'Code editor' });
+  await input.focus();
+  await page.keyboard.press('Tab');
+  await expect(input).toBeFocused();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Tab');
+  await expect(input).not.toBeFocused();
 });

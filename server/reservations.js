@@ -6,6 +6,12 @@ const sessionCookie = 'trailhead_visitor';
 const demoEmail = 'guest@trailhead.example';
 const demoPassword = 'TrailheadDemo!';
 const reservationColumns = 'id, trip_id AS tripId, guest, quantity, total';
+// Demo bookings are held for an hour, so nobody can sell out the public demo for good.
+export const reservationHoldMs = 60 * 60 * 1000;
+
+async function releaseExpired(db) {
+  await db.prepare('DELETE FROM reservations WHERE created_at <= ?').bind(Date.now() - reservationHoldMs).run();
+}
 
 async function findVisitor(request, db) {
   const cookie = request.headers.get('Cookie') ?? '';
@@ -86,6 +92,7 @@ export async function reservationApi(request, db, path, method) {
 
   const visitor = await findVisitor(request, db);
   if (!visitor) return json({ error: 'session_required' }, 401);
+  await releaseExpired(db);
   if (detail) {
     const result = await db.prepare('DELETE FROM reservations WHERE id = ? AND visitor_id = ? AND signed_in = ?')
       .bind(detail[1], visitor.id, visitor.signed_in).run();
@@ -100,6 +107,7 @@ export async function reservationApi(request, db, path, method) {
 }
 
 export async function availableHikes(db) {
+  await releaseExpired(db);
   const { results } = await db.prepare('SELECT trip_id, SUM(quantity) AS reserved FROM reservations GROUP BY trip_id').all();
   const reserved = new Map(results.map((row) => [row.trip_id, row.reserved]));
   return (trip) => ({ ...trip, available: Math.max(0, trip.capacity - (reserved.get(trip.id) ?? 0)) });

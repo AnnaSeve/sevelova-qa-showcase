@@ -182,7 +182,8 @@ h1 em { color: var(--sage-dark); font-weight: 500; }
 .card:target { border-color: var(--sage-dark); box-shadow: 0 0 0 2px var(--sage-dark); }
 .card, .work-project { scroll-margin-block-start: 1rem; }
 .card .category:hover { background: var(--chip-hover); border-color: var(--chip-hover-line); }
-.card h3, .work h3 { font-size: 1.24rem; line-height: 1.25; }
+.card h3, .work h3, .experience-role, .project-name { font-size: 1.24rem; line-height: 1.25; }
+.experience .experience-role, .project-name { font-family: var(--font-body); font-weight: 700; letter-spacing: normal; text-wrap: wrap; }
 .card p, .work p { color: var(--muted); }
 .card .button { margin-top: auto; }
 .card .is-shortlisted { background: var(--chip-hover); color: var(--sage-dark); }

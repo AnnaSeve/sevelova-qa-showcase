@@ -1,5 +1,5 @@
 import { securityHeaders } from './security-headers.js';
-import { assets, portfolioPages, shortlistBadgeHash } from 'site:assets';
+import { assets, portfolioPages } from 'site:assets';
 import { hikesById, summaries } from './hikes.js';
 import { json, unsupported } from './http.js';
 import { getPortfolioCatalogue } from './portfolio-catalog.js';
@@ -32,7 +32,13 @@ async function getApiResponse(request, env, path, method) {
 
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    if (url.hostname === 'www.sevelova.dev') {
+      url.host = 'sevelova.dev';
+      url.protocol = 'https:';
+      return Response.redirect(url, 308);
+    }
+    const { pathname } = url;
     const method = request.method;
     let response;
 
@@ -61,15 +67,15 @@ export default {
       const assetPath = isInfoPage || hikeId ? '/index.html'
         : pathname === '/python-speedrun/' ? '/python-speedrun/index.html' : pathname;
       const asset = missingHike ? undefined : portfolioPages.get(page) ?? assets.get(assetPath);
-      const content = asset ?? portfolioPages.get(null);
-      let body = content.body;
-      if (content.binary) body = Uint8Array.from(atob(body), (byte) => byte.charCodeAt(0));
-      else if (content.type.startsWith('text/html')) {
-        body = body.replaceAll('__PORTFOLIO_SOCIAL_IMAGE__', new URL('/portfolio-social.jpg', request.url).href);
+      if (!asset && env?.ASSETS && !missingHike) {
+        const staticResponse = await env.ASSETS.fetch(request);
+        if (staticResponse.status !== 404) return staticResponse;
       }
+      const content = asset ?? portfolioPages.get(null);
+      const body = content.binary ? Uint8Array.from(atob(content.body), (byte) => byte.charCodeAt(0)) : content.body;
       response = new Response(body, {
         status: asset ? 200 : 404,
-        headers: securityHeaders(content.type, assetPath, !asset || portfolioPages.has(page) ? shortlistBadgeHash : undefined)
+        headers: securityHeaders(content.type, assetPath, content.badgeScriptHash)
       });
     } else {
       response = new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });

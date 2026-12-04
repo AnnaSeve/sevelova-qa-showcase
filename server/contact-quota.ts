@@ -6,8 +6,10 @@ export type QuotaDatabase = {
 
 export async function reserveContactSlot(db: QuotaDatabase, clientAddress: string | null) {
   const windowStart = Math.floor(Date.now() / 3_600_000);
-  const globalLimit = 10;
-  const clientLimit = clientAddress ? 4 : globalLimit;
+  // A low per-sender limit and a roomier site-wide cap, so a few senders can't lock everyone else out.
+  // When the cap is reached, the form still offers an email draft.
+  const globalLimit = 30;
+  const clientLimit = clientAddress ? 3 : globalLimit;
   // Include the window in the digest so the key is only useful for this quota window.
   const keyBytes = new TextEncoder().encode(`${windowStart}:${clientAddress ?? ''}`);
   const hash = await crypto.subtle.digest('SHA-256', keyBytes);
