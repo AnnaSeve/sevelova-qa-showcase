@@ -4,19 +4,29 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit",
     "build": "node scripts/build.mjs",
+    "build:cloudflare": "node scripts/build.mjs --cloudflare",
     "start": "npm run build && node scripts/serve.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "test": "playwright test",
+    "test:api": "playwright test --project=api",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report",
-    "build:cloudflare": "node scripts/build.mjs --cloudflare"
+    "check": "npm run lint && npm run build && npm run typecheck && npm test"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
-    "@playwright/test": "1.61.0",
+    "@eslint/js": "9.39.5",
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.20.7",
     "esbuild": "0.25.12",
-    "typescript": "5.9.3"
+    "eslint": "9.39.5",
+    "eslint-plugin-playwright": "2.12.2",
+    "globals": "17.15.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
   },
   "engines": {
     "node": ">=22.13",

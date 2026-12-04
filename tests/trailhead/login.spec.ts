@@ -1,80 +1,51 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '../fixtures';
+import { expect, test } from '../support/fixtures';
+import { demoAccount, hikes } from '../support/data';
 
-const email = 'guest@trailhead.example';
-const password = 'TrailheadDemo!';
-
-test('rejects an incorrect password and allows retrying with the demo account', async ({ page, trailhead }) => {
+test('rejects an incorrect password and allows retrying with the demo account', async ({ trailhead }) => {
   await trailhead.load();
-  const signIn = page.getByRole('button', { name: 'Sign in' });
-  await signIn.click();
-
-  const dialog = page.getByRole('dialog', { name: 'Sign in' });
-  const submit = dialog.getByRole('button', { name: 'Sign in' });
-  await dialog.getByLabel('Email').fill(email);
-  await dialog.getByLabel('Password', { exact: true }).fill('wrong-password');
-  await submit.click();
+  const dialog = await trailhead.logIn({ ...demoAccount, password: 'wrong-password' });
+  const password = dialog.getByLabel('Password', { exact: true });
   await expect(dialog.getByRole('alert')).toHaveText('Email or password is incorrect.');
-  await expect(dialog.getByLabel('Password', { exact: true })).toBeFocused();
+  await expect(password).toBeFocused();
 
-  await dialog.getByLabel('Password', { exact: true }).fill(password);
-  await submit.click();
+  await password.fill(demoAccount.password);
+  await dialog.getByRole('button', { name: 'Sign in' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole('button', { name: 'My account' })).toBeFocused();
+  await expect(trailhead.myAccount).toBeFocused();
 });
 
 test('keeps account reservations across reloads and hides them after sign-out', async ({ page, trailhead }) => {
   await trailhead.load();
-  const signIn = page.getByRole('button', { name: 'Sign in' });
-  const myAccount = page.getByRole('button', { name: 'My account' });
   const history = trailhead.reservationHistory;
 
   await test.step('Sign in and book a hike', async () => {
-    await signIn.click();
-    const login = page.getByRole('dialog', { name: 'Sign in' });
-    await login.getByLabel('Email').fill(email);
-    await login.getByLabel('Password', { exact: true }).fill(password);
-    await login.getByRole('button', { name: 'Sign in' }).click();
-
-    const booking = await trailhead.openBooking('Cedar Valley Loop');
-    await booking.getByRole('textbox', { name: 'Lead guest' }).fill('Alex Rivera');
-    await booking.getByRole('button', { name: 'Confirm reservation' }).click();
+    await trailhead.logIn();
+    const booking = await trailhead.openBooking(hikes.cedar);
+    await booking.book({ guest: 'Alex Rivera' });
     await expect(history.getByRole('status')).toHaveText('Reservation confirmed.');
   });
 
   await test.step('Reload and verify that the account can still see the reservation', async () => {
     await page.reload();
-    await expect(myAccount).toBeVisible();
-    await page.getByRole('button', { name: 'My reservations' }).click();
-    await expect(history.getByRole('listitem')).toContainText('Cedar Valley Loop · Alex Rivera');
+    await expect(trailhead.myAccount).toBeVisible();
+    await trailhead.myReservations.click();
+    await expect(history.getByRole('listitem')).toContainText(`${hikes.cedar} · Alex Rivera`);
     await history.getByRole('button', { name: 'Close', exact: true }).click();
   });
 
   await test.step('Sign out and verify that the guest view excludes the account reservation', async () => {
-    await myAccount.click();
+    await trailhead.myAccount.click();
     const account = page.getByRole('dialog', { name: 'Your account' });
-    await expect(account).toContainText(email);
+    await expect(account).toContainText(demoAccount.email);
     await account.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(account).toBeHidden();
-    await expect(myAccount).toBeFocused();
-    await myAccount.click();
+    await expect(trailhead.myAccount).toBeFocused();
+    await trailhead.myAccount.click();
     await account.getByRole('button', { name: 'Sign out' }).click();
-    await expect(signIn).toBeFocused();
+    await expect(trailhead.signIn).toBeFocused();
     await page.reload();
-    await expect(signIn).toBeVisible();
-    await page.getByRole('button', { name: 'My reservations' }).click();
+    await expect(trailhead.signIn).toBeVisible();
+    await trailhead.myReservations.click();
     await expect(history.getByRole('status')).toHaveText('You have no reservations.');
   });
-});
-
-test('the sign-in dialog has no axe violations in the selected WCAG rules', async ({ page, trailhead }) => {
-  await trailhead.load();
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Sign in' });
-  await expect(dialog.getByLabel('Email')).toBeFocused();
-  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  expect(result.violations).toEqual([]);
-  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
-  await expect(dialog).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Sign in' })).toBeFocused();
 });

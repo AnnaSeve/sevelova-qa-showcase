@@ -20,7 +20,7 @@ test('the portfolio policy allows the exact inline shortlist badge initializer',
   const response = await request.get('/skills');
   const inlineScript = /<script>([\s\S]*?)<\/script>/.exec(await response.text())?.[1];
   expect(inlineScript).toContain('cart-count');
-  const hash = createHash('sha256').update(inlineScript!).digest('base64');
+  const hash = createHash('sha256').update(inlineScript ?? '').digest('base64');
   expect(response.headers()['content-security-policy-report-only']).toContain(`'sha256-${hash}'`);
 });
 

@@ -15,7 +15,8 @@ The portfolio browser code and contact endpoint are written in TypeScript. Run `
 | `server/` | Worker routes, catalogue and contact handlers, and Trailhead reservations |
 | `scripts/` | The esbuild pipeline and local Worker server |
 | `drizzle/` | SQLite and D1 schema migrations |
-| `tests/portfolio/`, `tests/trailhead/` | Playwright specs by app. Shared navigation and mobile specs live at the test root. |
+| `tests/portfolio/`, `tests/trailhead/` | Playwright specs by app |
+| `tests/support/` | Shared fixtures, page objects, helpers, test data, and the in-process Worker harness |
 | `branding/`, `docs/` | Brand source files and documentation assets |
 
 ## Portfolio catalogue API
@@ -63,9 +64,12 @@ npm start
 Open the [portfolio](http://127.0.0.1:4173/) or [Trailhead case study](http://127.0.0.1:4173/trailhead). Stop the preview server before running the suite. The test runner starts and stops its own server on that port.
 
 ```sh
+npm run check     # Lint, build, typecheck, then the full suite (what CI runs)
 npm test          # Run the full suite
+npm run test:api  # Only API and unit specs, no browser
 npm run test:ui   # Explore the suite interactively
 npm run report    # Open the latest HTML report
+npm run lint:fix  # Fix what ESLint can fix on its own
 ```
 
 ## HTTP API
@@ -100,25 +104,32 @@ npm test -- tests/trailhead/hikes-api.spec.ts tests/trailhead/reservations-api.s
 
 | Risk | Checks | Spec |
 | --- | --- | --- |
-| The portfolio loses selections or prepares the wrong message | Filters, persistence, removal, checkout, encoded email draft, axe, and phone layout | [Portfolio](tests/portfolio/portfolio.spec.ts), [Mobile](tests/mobile.spec.ts) |
+| The portfolio loses selections or prepares the wrong message | Filters, persistence, removal, checkout, encoded email draft, axe, and phone layout | [Shortlist](tests/portfolio/shortlist.spec.ts), [Mobile](tests/portfolio/mobile.spec.ts) |
 | A reservation has the wrong total, is lost on reload, or leaves inventory stuck | Exact receipt and total, sold-out transition, reload, cancellation, and restored capacity | [Reservations](tests/trailhead/reservations.spec.ts) |
 | Invalid input creates a reservation | Empty, fractional, zero, and over-capacity group sizes, plus whitespace-only guest names | [Reservations](tests/trailhead/reservations.spec.ts) |
 | Users cannot find a trip or recover from an outage | Combined filters, empty state, reset, sold-out action, and a one-time HTTP 503 followed by a real retry | [Catalog](tests/trailhead/catalog.spec.ts) |
 | The itinerary is unavailable or does not match the hike being booked | Dedicated URLs, browser back, route and packing sections, booking handoff, HTTP 404, recovery from HTTP 503, and mobile layout | [Itinerary](tests/trailhead/itinerary.spec.ts) |
 | The catalog API breaks its consumers | Direct HTTP checks with Playwright’s request fixture for JSON payloads, ordered itinerary data, 404, 405, and HEAD | [Hike API](tests/trailhead/hikes-api.spec.ts) |
 | Visitors get lost between pages or cannot recover from invalid contact details | Navbar and footer navigation, current-page indication, invalid email handling, and demo submission | [Site pages](tests/trailhead/site-pages.spec.ts) |
-| Navigation fails at the mobile breakpoint | Desktop alignment, visibility just below and above the breakpoint, modal focus and Escape, backdrop dismissal, scroll lock and release, and mobile tap-through | [Navigation](tests/navigation.spec.ts), [Mobile](tests/mobile.spec.ts) |
+| Navigation fails at the mobile breakpoint | Desktop alignment, visibility just below and above the breakpoint, modal focus and Escape, backdrop dismissal, scroll lock and release, and mobile tap-through | [Trailhead navigation](tests/trailhead/navigation.spec.ts), [Portfolio navigation](tests/portfolio/navigation.spec.ts), [Mobile](tests/trailhead/mobile.spec.ts) |
 | Two visitors book the same spots or access each other’s reservations | Concurrent booking, visitor isolation, retry, server pricing, and cancellation | [Reservation API](tests/trailhead/reservations-api.spec.ts) |
 | A keyboard user loses their place | Focus enters the dialog, Escape dismisses it, and focus returns to the trigger | [Accessibility](tests/trailhead/accessibility.spec.ts) |
-| Common accessibility issues go undetected | axe scans the catalog, booking dialog, and sign-in dialog against selected WCAG A/AA rules | [Accessibility](tests/trailhead/accessibility.spec.ts), [Sign-in](tests/trailhead/login.spec.ts) |
+| Common accessibility issues go undetected | axe scans every portfolio page (light and dark), the shortlist and checkout, the catalog, and the booking and sign-in dialogs against selected WCAG A/AA rules. Heading outlines are checked too. | [Portfolio](tests/portfolio/accessibility.spec.ts), [Trailhead](tests/trailhead/accessibility.spec.ts) |
 | Sign-in errors block recovery or sign-out leaves account history visible | Wrong password and retry, session across reload, sign-out, and the guest view after sign-out | [Sign-in](tests/trailhead/login.spec.ts) |
-| The core journey breaks on narrow screens | Pixel 7 emulation checks horizontal overflow, filtering, and tap-to-confirm | [Mobile](tests/mobile.spec.ts) |
+| The core journey breaks on narrow screens | Pixel 7 emulation checks horizontal overflow, filtering, and tap-to-confirm | [Trailhead](tests/trailhead/mobile.spec.ts), [Portfolio](tests/portfolio/mobile.spec.ts) |
+| Search engines and social cards get the wrong page | Sitemap, robots, canonical URLs, distinct descriptions, structured data, favicons, font caching | [SEO](tests/portfolio/seo.spec.ts) |
+| The contact form or the demo can be abused | Per-sender and site-wide contact limits under concurrency, and demo bookings that expire after an hour, run against the Worker in-process with a controllable clock | [Contact quota](tests/portfolio/contact-quota.unit.spec.ts), [Booking expiry](tests/trailhead/reservation-expiry.unit.spec.ts) |
 
-The portfolio browser specs use [page objects](tests/portfolio/portfolio-pages.ts) for Skills, Shortlist, and Checkout. They own reusable locators and actions, and the specs describe and assert the behavior.
+### How the suite is built
 
-The suite uses role and label locators, a fresh browser context per test, deterministic seed data, and automatic retrying assertions. The 503 test intercepts only the first catalog request, so recovery exercises the real catalog response.
+- **One fixture file.** Browser specs import `test` and `expect` from [`tests/support/fixtures.ts`](tests/support/fixtures.ts). It provides the page objects for [the portfolio](tests/support/portfolio-pages.ts) and [Trailhead](tests/support/trailhead-pages.ts), and fails any test whose page throws an uncaught error. API and unit specs use plain `@playwright/test`, so they never start a browser.
+- **Locators, in order of preference:** role and accessible name, then label or text, then `data-testid` for elements without a meaningful role (the shortlist dialog, whose name changes, and the decorative toast). CSS appears only in [`helpers.ts`](tests/support/helpers.ts), for the document head and for URL fragments, which are a public contract.
+- **Web-first assertions.** No fixed waits; values that aren't on a locator are polled with `expect.poll`. Layout checks compare elements to each other, not to hard-coded pixels.
+- **Shared data** lives in [`data.ts`](tests/support/data.ts): routes, the demo account, the storage key, WCAG tags.
+- **Projects:** `api` (no browser), `desktop`, and `mobile` (Pixel 7), defined in [`playwright.config.ts`](playwright.config.ts). CI retries twice so flaky tests show up as flaky in the report instead of failing silently or randomly.
+- **Lint and types:** ESLint with `eslint-plugin-playwright` catches missing awaits, raw CSS locators, non-retrying assertions and fixed waits. `tsc` checks the specs too.
 
-[GitHub Actions](.github/workflows/playwright.yml) runs the suite on pushes and pull requests. The HTML report includes traces and screenshots for failures that reach the browser.
+[GitHub Actions](.github/workflows/playwright.yml) runs lint, typecheck, both builds and the suite on pushes and pull requests. The HTML report includes traces and screenshots for failures that reach the browser.
 
 ## Exploratory testing
 

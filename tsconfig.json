@@ -10,10 +10,17 @@
     "strict": true,
     "noEmit": true,
     "moduleResolution": "Bundler",
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "types": [
+      "node"
+    ],
+    "noUnusedLocals": true,
+    "noFallthroughCasesInSwitch": true
   },
   "include": [
     "public/*.ts",
-    "server/*.ts"
+    "server/*.ts",
+    "tests/**/*.ts",
+    "playwright.config.ts"
   ]
 }

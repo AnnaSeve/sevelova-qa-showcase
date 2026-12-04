@@ -1,16 +1,12 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '../fixtures';
-
-const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+import { expect, test } from '../support/fixtures';
+import { hikes } from '../support/data';
+import { expectNoA11yViolations } from '../support/helpers';
 
 test('the catalog and reservation dialog have no axe violations in the selected WCAG rules', async ({ page, trailhead }) => {
   await trailhead.load();
-  const catalog = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
-  expect(catalog.violations).toEqual([]);
-
-  await trailhead.openBooking('Cedar Valley Loop');
-  const dialog = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
-  expect(dialog.violations).toEqual([]);
+  await expectNoA11yViolations(page);
+  await trailhead.openBooking(hikes.cedar);
+  await expectNoA11yViolations(page);
 });
 
 test('a keyboard user can open and dismiss the booking and return focus to its trigger', async ({ page, trailhead }) => {
@@ -19,15 +15,26 @@ test('a keyboard user can open and dismiss the booking and return focus to its t
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Clear filters' })).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'View itinerary: Cedar Valley Loop' })).toBeFocused();
+  await expect(page.getByRole('link', { name: `View itinerary: ${hikes.cedar}` })).toBeFocused();
   await page.keyboard.press('Tab');
-  const reserve = trailhead.reserveButton('Cedar Valley Loop');
+  const reserve = trailhead.reserveButton(hikes.cedar);
   await expect(reserve).toBeFocused();
 
   await page.keyboard.press('Enter');
-  const dialog = page.getByRole('dialog', { name: 'Cedar Valley Loop' });
-  await expect(dialog.getByRole('textbox', { name: 'Lead guest' })).toBeFocused();
+  const booking = page.getByRole('dialog', { name: hikes.cedar });
+  await expect(booking.getByRole('textbox', { name: 'Lead guest' })).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
+  await expect(booking).toBeHidden();
   await expect(reserve).toBeFocused();
+});
+
+test('the sign-in dialog has no axe violations and returns focus when closed', async ({ page, trailhead }) => {
+  await trailhead.load();
+  await trailhead.signIn.click();
+  const dialog = page.getByRole('dialog', { name: 'Sign in' });
+  await expect(dialog.getByLabel('Email')).toBeFocused();
+  await expectNoA11yViolations(page);
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(trailhead.signIn).toBeFocused();
 });

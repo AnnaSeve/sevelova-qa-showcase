@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 
 test('direct contact accepts catalogue IDs and rejects unknown skills or cross-origin submissions', async ({ request, baseURL }) => {
   const data = { id: randomUUID(), name: 'Alex Example', email: 'alex@example.com', message: 'QA role', skills: ['playwright', 'seo'] };
-  const origin = new URL(baseURL!).origin;
+  const origin = new URL(baseURL ?? '').origin;
   const crossOrigin = await request.post('/api/portfolio/contact', { headers: { Origin: 'https://example.com' }, data });
   expect(crossOrigin.status()).toBe(403);
   const invalid = await request.post('/api/portfolio/contact', {

@@ -66,14 +66,14 @@ const badgeScriptHash = `'sha256-${createHash('sha256').update(badgeInitializer)
 const portfolio = await readFile(new URL('../public/portfolio.html', import.meta.url), 'utf8');
 const trailheadSpecs = [
   ['Browser tests', 'browser-booking', 'trailhead/reservations.spec.ts', 'Books the last spots, checks persistence after reload, and verifies that cancellation restores availability.', '/case-studies/trailhead/booking.spec.ts'],
-  ['Browser tests', 'browser-navigation', 'navigation.spec.ts', 'Checks responsive navigation, keyboard dismissal, and scroll locking.'],
+  ['Browser tests', 'browser-navigation', 'trailhead/navigation.spec.ts', 'Checks responsive navigation, keyboard dismissal, and scroll locking.'],
   ['Browser tests', 'browser-accessibility', 'trailhead/accessibility.spec.ts', 'Runs axe checks and verifies keyboard focus when opening and closing a booking dialog.'],
   ['API tests', 'api-booking', 'trailhead/reservations-api.spec.ts', 'Sends simultaneous reservations and checks that inventory is shared, bookings are isolated, and cancellation releases spots.', '/case-studies/trailhead/reservations-api.spec.ts'],
   ['API tests', 'api-catalogue', 'trailhead/hikes-api.spec.ts', 'Checks hike summaries, itinerary details, and error responses for missing routes and unsupported methods.']
 ];
 const portfolioSpecs = [
-  ['Browser tests', 'portfolio-ui', 'portfolio/portfolio.spec.ts', 'Covers the shortlist and checkout journey, email fallback, accessibility checks, and navigation between portfolio pages.'],
-  ['Test support', 'portfolio-page-objects', 'portfolio/portfolio-pages.ts', 'Shows the page objects and fixtures used to drive the skills catalogue, shortlist, and checkout.'],
+  ['Browser tests', 'portfolio-ui', 'portfolio/shortlist.spec.ts', 'Covers the recruiter journey from search to checkout, the email fallback, persistence across tabs and reloads, and shortlist feedback.'],
+  ['Test support', 'portfolio-page-objects', 'support/portfolio-pages.ts', 'Shows the page objects and fixtures used to drive the skills catalogue, shortlist, and checkout.'],
   ['API tests', 'portfolio-catalogue', 'portfolio/portfolio-catalog-api.spec.ts', 'Checks catalogue filters, individual skill responses, and whether preset bundles reference valid skills.'],
   ['API tests', 'portfolio-contact', 'portfolio/portfolio-contact-api.spec.ts', 'Checks that the contact endpoint accepts valid inquiries and rejects unknown skills, invalid quantities, and cross-origin requests.']
 ];
@@ -104,7 +104,7 @@ async function buildTestShowcase(specs) {
     const source = await readFile(new URL(`../tests/${sourcePath}`, import.meta.url), 'utf8');
     if (legacyPath) assets.push([legacyPath, { type: 'text/plain; charset=utf-8', body: source }]);
     const entries = specGroups.get(group) ?? [];
-    entries.push(`<details id="${id}" data-spec>
+    entries.push(`<details id="${id}" data-spec data-testid="spec">
     <summary>${filename}</summary>
     <div class="spec-content">
       <div class="spec-toolbar"><p>${summary}</p><button type="button" class="outline" data-copy-spec aria-label="Copy ${filename}">Copy</button></div>

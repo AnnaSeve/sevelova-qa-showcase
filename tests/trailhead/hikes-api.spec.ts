@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
+import type { HikeSummary } from '../support/api-types';
 
 test('GET /api/hikes returns bookable and sold-out hike summaries as JSON', async ({ request }) => {
   const response = await request.get('/api/hikes');
   expect(response.status()).toBe(200);
   expect(response.headers()['content-type']).toContain('application/json');
 
-  const hikes = await response.json();
+  const hikes: HikeSummary[] = await response.json();
   expect(hikes.map((hike) => hike.id)).toEqual(['cedar', 'ember', 'granite']);
   expect(hikes).toEqual(expect.arrayContaining([
     expect.objectContaining({ id: 'ember', difficulty: 'Moderate', price: 38, capacity: 4 }),

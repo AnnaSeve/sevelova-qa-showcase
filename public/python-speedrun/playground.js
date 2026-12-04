@@ -7,10 +7,10 @@
   // ── per-viewer storage (best effort) ──
   const store = {
     get(k, d) { try { const v = localStorage.getItem("pysr2:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-    set(k, v) { try { localStorage.setItem("pysr2:" + k, JSON.stringify(v)); } catch {} },
-    del(k) { try { localStorage.removeItem("pysr2:" + k); } catch {} },
+    set(k, v) { try { localStorage.setItem("pysr2:" + k, JSON.stringify(v)); } catch { /* Storage can be full or blocked; progress just isn’t saved. */ } },
+    del(k) { try { localStorage.removeItem("pysr2:" + k); } catch { /* Storage can be blocked; nothing to remove. */ } },
   };
-  let done = new Set(store.get("done", []));
+  const done = new Set(store.get("done", []));
   const allTasks = LESSONS.flatMap((l) => l.tasks.map((t) => ({ lesson: l, task: t })));
   const key = (l, t) => l.id + "/" + t.id;
 
@@ -32,7 +32,7 @@
     const lines = text.split("\n");
     let html = "", i = 0;
     while (i < lines.length) {
-      let line = lines[i];
+      const line = lines[i];
       if (line.startsWith("```")) {
         const buf = []; i++;
         while (i < lines.length && !lines[i].startsWith("```")) buf.push(lines[i++]);
@@ -70,7 +70,7 @@
   }
 
   // ── navigation ──
-  let current = store.get("pos", null);
+  const current = store.get("pos", null);
   let lesson, task;
   function lessonDone(l) { return l.tasks.filter((t) => done.has(key(l, t))).length; }
   function renderNav() {

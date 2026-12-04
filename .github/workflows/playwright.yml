@@ -1,27 +1,49 @@
-name: Playwright QA
+name: Quality checks
 
 on: [push, pull_request]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  browser-tests:
+  static:
+    name: Lint, typecheck and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run build:cloudflare
+
+  playwright:
+    name: Playwright
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
       - run: npx playwright install --with-deps chromium
+      # The unit specs import the built Worker, so build before Playwright loads them.
+      - run: npm run build
       - run: npm test
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() }}
         with:
-          name: trailhead-playwright-report
+          name: playwright-report
           path: playwright-report/
           retention-days: 14

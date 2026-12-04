@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures';
+import { expect, test } from '../support/fixtures';
 
 test('opens a dedicated hike page and carries the selected hike through to booking', async ({ page, trailhead }) => {
   await trailhead.load();

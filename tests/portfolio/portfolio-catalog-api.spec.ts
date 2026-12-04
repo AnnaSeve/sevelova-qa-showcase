@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import type { Preset, Skill } from '../support/api-types';
 
 test('filters the catalogue and returns the matching skill detail', async ({ request }) => {
   const filtered = await request.get('/api/portfolio/skills', { params: { category: 'testing', q: '  structured data ' } });
@@ -22,8 +23,8 @@ test('every shortlist starter points to skills in the catalogue', async ({ reque
   expect(starters.status()).toBe(200);
   expect(catalogue.status()).toBe(200);
 
-  const ids = new Set((await catalogue.json()).map((skill) => skill.id));
-  const presets = await starters.json();
+  const ids = new Set((await catalogue.json() as Skill[]).map((skill) => skill.id));
+  const presets: Preset[] = await starters.json();
   expect(presets.map((preset) => [preset.id, preset.skills.length])).toEqual([
     ['web-release', 6], ['cms-migration', 7], ['test-automation', 7], ['autonomous-qa', 7],
     ['head-to-toe-testing', 8], ['technical-investigation', 5], ['beyond-functional', 8]
