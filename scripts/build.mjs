@@ -11,6 +11,7 @@ const publicFiles = new Map([
   ['app.js', 'text/javascript; charset=utf-8'],
   ['portfolio.css', 'text/css; charset=utf-8'],
   ['favicon.svg', 'image/svg+xml'],
+  ['robots.txt', 'text/plain; charset=utf-8'],
   ['portfolio-social.jpg', 'image/jpeg'],
   ['speedrun-python.jpg', 'image/jpeg'],
   ['speedrun-pytest.jpg', 'image/jpeg'],
@@ -125,12 +126,25 @@ function pageMetadata(title, description) {
   return tags.map(([attribute, name, value]) => `<meta ${attribute}="${name}" content="${escapeHtml(value)}">`).join('\n  ');
 }
 
-const portfolioPages = [
+const indexablePortfolioPages = [
   ['/', 'home', 'Anna Ševelová | QA Portfolio', 'Meet Anna Ševelová, a QA engineer who tests beyond the happy path. Explore her work or build a shortlist for your team.'],
   ['/about-me', 'about-me', 'About me | Anna Ševelová', 'Get to know Anna Ševelová and her approach to software quality, independent investigation, and testing beyond the happy path.'],
   ['/case-studies', 'case-studies', 'Case studies | Anna Ševelová', 'Try Trailhead and Python Speedrun, and see how Playwright tests the Trailhead booking flow and this portfolio’s interactive shortlist.'],
   ['/skills', 'skills', 'Skills | Anna Ševelová', 'Explore Anna’s skills in testing, automation, and QA strategy. Pick the skills your team needs and send Anna your shortlist.'],
-  ['/experience', 'experience', 'Experience | Anna Ševelová', 'See Anna’s QA experience at NOTUM Technologies, from leading multilingual migrations to planning testing and mentoring junior QA.'],
+  ['/experience', 'experience', 'Experience | Anna Ševelová', 'See Anna’s QA experience at NOTUM Technologies, from leading multilingual migrations to planning testing and mentoring junior QA.']
+];
+const sitemapRoutes = [...indexablePortfolioPages.map(([route]) => route), '/trailhead', '/python-speedrun/'];
+const sitemap = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...sitemapRoutes.map((route) => `  <url><loc>${escapeHtml(new URL(route, 'https://sevelova.dev').href)}</loc></url>`),
+  '</urlset>',
+  ''
+].join('\n');
+assets.push(['/sitemap.xml', { type: 'application/xml; charset=utf-8', body: sitemap }]);
+
+const portfolioPages = [
+  ...indexablePortfolioPages,
   ['/case-studies/trailhead/tests', 'trailhead-tests', 'Trailhead Playwright tests | Anna Ševelová', 'Read and copy the Playwright browser and API specs behind the Trailhead booking demo.'],
   ['/case-studies/portfolio/tests', 'portfolio-tests', 'Portfolio Playwright tests | Anna Ševelová', 'Read the Playwright specs behind Anna’s portfolio, from the shortlist and checkout in the browser to the catalogue and contact APIs.'],
   [null, 'not-found', 'Off the happy path | Anna Ševelová', 'This portfolio page could not be found. Return home or explore Anna’s QA skills.']
