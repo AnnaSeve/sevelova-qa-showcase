@@ -36,6 +36,13 @@
       "when": 1796976000001,
       "tag": "0004_drop_unused_email_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796976000002,
+      "tag": "0005_visitor_sessions",
+      "breakpoints": true
     }
   ]
 }

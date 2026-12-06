@@ -19,7 +19,7 @@ test('files from Workers assets get security headers, and fonts get long-term ca
   expect(served).toEqual(['/fonts/example.woff2']);
   expect(font.headers.get('Cache-Control')).toBe('public, max-age=31536000, immutable');
   expect(font.headers.get('X-Content-Type-Options')).toBe('nosniff');
-  expect(font.headers.get('Strict-Transport-Security')).toBe('max-age=31536000; includeSubDomains');
+  expect(font.headers.get('Strict-Transport-Security')).toBe('max-age=2592000');
 });
 
 test('a file Workers assets doesn’t have falls back to the branded 404 page', async ({ worker }) => {

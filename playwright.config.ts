@@ -29,7 +29,7 @@ export default defineConfig({
     { name: 'mobile', testMatch: mobileSpecs, use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: 'npm start',
+    command: 'pnpm start',
     env: { TRAILHEAD_DB: ':memory:', PORTFOLIO_EMAIL_TEST: '1' },
     url: baseURL,
     reuseExistingServer: false,

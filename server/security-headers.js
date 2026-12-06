@@ -9,7 +9,7 @@ const documentPolicy = [
   "form-action 'self'"
 ];
 
-export const transportSecurity = 'max-age=31536000; includeSubDomains';
+export const transportSecurity = 'max-age=2592000';
 
 export function securityHeaders(type, path, inlineScriptHash) {
   const headers = {

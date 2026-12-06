@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:cloudflare": "node scripts/build.mjs --cloudflare",
-    "start": "npm run build && node scripts/serve.mjs",
+    "start": "pnpm run build && node scripts/serve.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -14,7 +14,7 @@
     "test:api": "playwright test --project=api",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report",
-    "check": "npm run lint && npm run build && npm run typecheck && npm test"
+    "check": "pnpm run lint && pnpm run build && pnpm run typecheck && pnpm test"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
@@ -26,10 +26,11 @@
     "eslint-plugin-playwright": "2.12.2",
     "globals": "17.15.0",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.74.0"
+    "typescript-eslint": "8.74.0",
+    "wrangler": "4.171.0"
   },
   "engines": {
-    "node": ">=22.13",
-    "npm": ">=10"
-  }
+    "node": ">=22.13"
+  },
+  "packageManager": "pnpm@10.34.6"
 }

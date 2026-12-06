@@ -6,6 +6,12 @@ const port = Number(process.env.PORT ?? 4173);
 const origin = `http://127.0.0.1:${port}`;
 const DB = asD1(openDatabase(process.env.TRAILHEAD_DB ?? 'trailhead.sqlite'));
 
+// Mirror the deployed maintenance trigger when running against a local SQLite file.
+const cleanup = setInterval(() => {
+  worker.scheduled({}, { DB }).catch(console.error);
+}, 60 * 60 * 1000);
+cleanup.unref();
+
 createServer(async (request, response) => {
   try {
     const method = request.method;
