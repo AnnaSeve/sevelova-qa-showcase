@@ -16,7 +16,7 @@ export async function releaseExpired(db) {
   await db.prepare('DELETE FROM visitor_sessions WHERE expires_at <= ?').bind(Date.now()).run();
   await db.prepare(`
     DELETE FROM visitors WHERE NOT EXISTS (SELECT 1 FROM reservations WHERE visitor_id = visitors.id)
-      AND NOT EXISTS (SELECT 1 FROM visitor_sessions WHERE owner = visitors.id AND signed_in = 1)
+      AND NOT EXISTS (SELECT 1 FROM visitor_sessions WHERE owner = visitors.id)
   `).run();
 }
 
@@ -85,9 +85,12 @@ async function reserve(request, db, visitor) {
     INSERT INTO reservations (id, visitor_id, signed_in, trip_id, guest, quantity, total, created_at)
     SELECT ?, ?, ?, ?, ?, ?, ?, ?
     WHERE ? <= ? - (SELECT COALESCE(SUM(quantity), 0) FROM reservations WHERE trip_id = ? AND created_at > ?)
-    ON CONFLICT(id) DO NOTHING
+    ON CONFLICT(id) DO UPDATE SET visitor_id = excluded.visitor_id, signed_in = excluded.signed_in,
+      trip_id = excluded.trip_id, guest = excluded.guest, quantity = excluded.quantity,
+      total = excluded.total, created_at = excluded.created_at
+    WHERE reservations.created_at <= ?
   `).bind(body.id, visitor.id, visitor.signed_in, trip.id, guest, body.quantity, total, Date.now(),
-    body.quantity, trip.capacity, trip.id, Date.now() - reservationHoldMs).run();
+    body.quantity, trip.capacity, trip.id, Date.now() - reservationHoldMs, Date.now() - reservationHoldMs).run();
 
   if (result.meta.changes) {
     return json(reservationPayload({ id: body.id, tripId: trip.id, guest, quantity: body.quantity, total }), 201);

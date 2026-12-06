@@ -25,10 +25,14 @@ test('a guest session creates a visitor profile only when booking', async ({ wor
   expect(worker.query('SELECT id FROM visitors')).toHaveLength(1);
 });
 
-test('guests with nothing booked are removed once their bookings expire', async ({ worker, clock }) => {
+test('cleanup removes expired bookings and retains their owner until the session expires', async ({ worker, clock }) => {
   const cookie = await newVisitor(worker);
   await book(worker, cookie, { id: crypto.randomUUID(), tripId: 'cedar', guest: 'Alex', quantity: 1 });
   clock.advance(61 * 60 * 1000);
+  await worker.cleanup();
+  expect(worker.query('SELECT id FROM reservations')).toEqual([]);
+  expect(worker.query('SELECT id FROM visitors')).toHaveLength(1);
+  clock.advance(24 * 60 * 60 * 1000);
   await worker.cleanup();
   expect(worker.query('SELECT id FROM visitors')).toEqual([]);
 });
