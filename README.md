@@ -4,7 +4,7 @@ The portfolio has five pages: Home at `/`, About me at `/about-me`, the skills c
 
 ![Anna’s QA portfolio and shortlist shelf](docs/portfolio-preview.png)
 
-The portfolio browser code and contact endpoint are written in TypeScript. Run `npm run typecheck` for strict checking. The build emits JavaScript for the browser and the Worker.
+The portfolio browser code and contact endpoint are written in TypeScript. Run `pnpm run typecheck` for strict checking. The build emits JavaScript for the browser and the Worker.
 
 ## Repository map
 
@@ -53,23 +53,24 @@ The app serves hikes, reservations, and demo sessions through an HTTP API. SQLit
 
 ## Run locally
 
-Requires Node.js 22.13 or later and npm. The local database file, `trailhead.sqlite`, is created automatically. Playwright uses an isolated in-memory database.
+Requires Node.js 22.13 or later and pnpm 10.34.6. The local database file, `trailhead.sqlite`, is created automatically. Playwright uses an isolated in-memory database.
 
 ```sh
-npm ci
-npx playwright install chromium
-npm start
+corepack enable
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm start
 ```
 
 Open the [portfolio](http://127.0.0.1:4173/) or [Trailhead case study](http://127.0.0.1:4173/trailhead). Stop the preview server before running the suite. The test runner starts and stops its own server on that port.
 
 ```sh
-npm run check     # Lint, build, typecheck, then the full suite (what CI runs)
-npm test          # Run the full suite
-npm run test:api  # Only API and unit specs, no browser
-npm run test:ui   # Explore the suite interactively
-npm run report    # Open the latest HTML report
-npm run lint:fix  # Fix what ESLint can fix on its own
+pnpm run check     # Lint, build, typecheck, then the full suite (what CI runs)
+pnpm test          # Run the full suite
+pnpm run test:api  # Only API and unit specs, no browser
+pnpm run test:ui   # Explore the suite interactively
+pnpm run report    # Open the latest HTML report
+pnpm run lint:fix  # Fix what ESLint can fix on its own
 ```
 
 ## HTTP API
@@ -93,11 +94,11 @@ Unknown hikes return JSON with HTTP 404. Unsupported methods return HTTP 405 and
 | `DELETE /api/reservations/:id` | Cancels an owned booking and releases its spots |
 
 ```sh
-# With npm start running
+# With pnpm start running
 curl http://127.0.0.1:4173/api/hikes/ember
 
 # With the preview server stopped
-npm test -- tests/trailhead/hikes-api.spec.ts tests/trailhead/reservations-api.spec.ts
+pnpm test tests/trailhead/hikes-api.spec.ts tests/trailhead/reservations-api.spec.ts
 ```
 
 ## What the suite covers
@@ -141,6 +142,10 @@ npm test -- tests/trailhead/hikes-api.spec.ts tests/trailhead/reservations-api.s
 
 ## Share with a reviewer
 
-The standard `npm run build` emits a self-contained Worker at `dist/server/index.js` for the local server and Sites. The Wrangler configuration runs `npm run build:cloudflare` instead, which emits the Worker and a separate static asset directory under `dist/cloudflare/`. Apply the SQL migrations in `drizzle/` to the target database before deploying either build.
+The standard `pnpm run build` emits a self-contained Worker at `dist/server/index.js` for the local server and Sites. The Wrangler configuration runs `pnpm run build:cloudflare` instead, which emits the Worker and a separate static asset directory under `dist/cloudflare/`. Apply the SQL migrations in `drizzle/` to the target database before deploying either build.
 
 Share the demo URL and repository together so a reviewer can try the flow and inspect the tests and CI report.
+
+### Production releases
+
+Run `./scripts/release.sh` with GitHub and Cloudflare access. It waits for the push checks on GitHub main, clones that revision into a temporary directory, applies D1 migrations, and records the commit and CI run in the Worker deployment message. Production HSTS follows the current zone policy of 30 days for the requested host. Trailhead sessions last 24 hours; the hourly maintenance job removes expired sessions and bookings.

@@ -12,8 +12,11 @@ routes = [
   { pattern = "www.sevelova.dev", custom_domain = true }
 ]
 
+[triggers]
+crons = ["17 * * * *"]
+
 [build]
-command = "npm run build:cloudflare"
+command = "pnpm run build:cloudflare"
 
 [assets]
 directory = "./dist/cloudflare/assets"
@@ -28,6 +31,6 @@ database_name = "sevelova-qa-showcase"
 database_id = "01bb560b-79d5-4c10-b435-ef7854ecc107"
 migrations_dir = "drizzle"
 
-# Secrets (set with `npx wrangler secret put <NAME>`, never committed):
+# Secrets (set with `pnpm dlx wrangler secret put <NAME>`, never committed):
 #   RESEND_API_KEY        – Resend API key for direct contact emails
 #   PORTFOLIO_FROM_EMAIL  – sender address allowed by the Resend account

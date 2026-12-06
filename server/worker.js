@@ -4,7 +4,7 @@ import { hikesById, summaries } from './hikes.js';
 import { json, unsupported } from './http.js';
 import { getPortfolioCatalogue } from './portfolio-catalog.js';
 import { sendPortfolioMessage } from './portfolio-contact.js';
-import { availableHikes, reservationApi, session } from './reservations.js';
+import { availableHikes, releaseExpired, reservationApi, session } from './reservations.js';
 
 const pagePaths = new Set(['/trailhead', '/trailhead/about', '/trailhead/contact']);
 const legacyTrailheadPaths = new Set(['/about', '/contact']);
@@ -56,6 +56,9 @@ function preferredPath(pathname) {
 }
 
 export default {
+  async scheduled(_event, env) {
+    await releaseExpired(env.DB);
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.hostname === 'www.sevelova.dev') {

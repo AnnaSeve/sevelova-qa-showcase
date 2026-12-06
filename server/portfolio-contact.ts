@@ -1,5 +1,5 @@
 import { reserveContactSlot, type QuotaDatabase } from './contact-quota.js';
-import { json, unsupported } from './http.js';
+import { json, readJsonBody, unsupported } from './http.js';
 import { portfolioSkills } from './portfolio-catalog.js';
 import { requestIdPattern } from './request-id.js';
 
@@ -32,7 +32,9 @@ export async function sendPortfolioMessage(request: Request, env?: PortfolioCont
     return json({ error: 'invalid_message' }, 422);
   }
 
-  const data: ContactInput | null = await request.json().catch(() => null);
+  const payload = await readJsonBody(request);
+  if (payload instanceof Response) return payload;
+  const data = payload as ContactInput | null;
   const id = data?.id;
   const name = typeof data?.name === 'string' ? data.name.trim() : '';
   const email = typeof data?.email === 'string' ? data.email.trim() : '';

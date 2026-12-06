@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { sitemapRoutes } from '../support/data';
 
-const hsts = 'max-age=31536000; includeSubDomains';
+const hsts = 'max-age=2592000';
 
 test('every public page enforces the full content security policy and the baseline headers', async ({ request }) => {
   for (const path of [...sitemapRoutes, '/missing-portfolio-page']) {
