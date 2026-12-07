@@ -102,13 +102,13 @@ async function buildTestShowcase(specs) {
   const specGroups = new Map();
   for (const [group, id, sourcePath, summary, legacyPath] of specs) {
     const filename = sourcePath.split('/').at(-1);
-    const source = await readFile(new URL(`../tests/${sourcePath}`, import.meta.url), 'utf8');
+    const source = await readFile(new URL(sourcePath.startsWith('smoke/') ? `../${sourcePath}` : `../tests/${sourcePath}`, import.meta.url), 'utf8');
     if (legacyPath) assets.push([legacyPath, { type: 'text/plain; charset=utf-8', body: source }]);
     const entries = specGroups.get(group) ?? [];
     entries.push(`<details id="${id}" data-spec data-testid="spec">
     <summary>${filename}</summary>
     <div class="spec-content">
-      <div class="spec-toolbar"><p>${summary}</p><button type="button" class="outline" data-copy-spec aria-label="Copy ${filename}">Copy</button></div>
+      <div class="spec-toolbar"><p>${summary || escapeHtml(sourcePath)}</p><button type="button" class="outline" data-copy-spec aria-label="Copy ${filename}">Copy</button></div>
       <pre tabindex="0" aria-label="${filename} source"><code>${highlightTypeScript(source)}</code></pre>
     </div>
   </details>`);
@@ -117,9 +117,26 @@ async function buildTestShowcase(specs) {
   return [...specGroups].map(([group, entries]) =>
     `<section class="spec-group"><h2>${group}</h2>${entries.join('')}</section>`).join('');
 }
+// Keep existing deep links and descriptions while indexing every spec from source.
+async function discoverSpecs(directory, curated = [], groupOverride) {
+  const entries = [...curated];
+  const known = new Set(entries.map((entry) => entry[2]));
+  const files = await readdir(new URL(`../${directory}/`, import.meta.url), { recursive: true });
+  for (const file of files.filter((name) => name.endsWith('.spec.ts')).sort()) {
+    const path = `${directory}/${file}`.replace(/^tests\//, '');
+    if (known.has(path)) continue;
+    const type = file.endsWith('.unit.spec.ts') ? 'Unit tests' : file.endsWith('-api.spec.ts') ? 'API tests' : 'Browser tests';
+    const group = groupOverride ?? type;
+    entries.push([group, path.replace(/[^a-z0-9-]+/gi, '-'), path, '']);
+  }
+  return entries;
+}
+const trailheadIndex = await discoverSpecs('tests/trailhead', trailheadSpecs);
+const portfolioIndex = await discoverSpecs('tests/portfolio', portfolioSpecs);
+const smokeIndex = await discoverSpecs('smoke', [], 'Production smoke tests');
 const testShowcases = new Map([
-  ['trailhead-tests', await buildTestShowcase(trailheadSpecs)],
-  ['portfolio-tests', await buildTestShowcase(portfolioSpecs)]
+  ['trailhead-tests', await buildTestShowcase(trailheadIndex)],
+  ['portfolio-tests', await buildTestShowcase([...portfolioIndex, ...trailheadIndex.map(([group, id, path, summary]) => [`Trailhead · ${group}`, id, path, summary]), ...smokeIndex])]
 ]);
 
 function replaceOnce(text, pattern, replacement, label) {
