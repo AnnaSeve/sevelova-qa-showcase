@@ -55,6 +55,14 @@ test.describe('About me', () => {
     await expect(page).toHaveURL('/case-studies');
   });
 
+  test('keeps the career story in the hero and the rest in its own sections', async ({ page }) => {
+    await page.goto('/about-me');
+    await expect(page.getByRole('main').getByRole('heading')).toHaveText([
+      'One QA. Many applications.', 'Test cases, not checklists.', 'Never casual about it.'
+    ]);
+    await expect(page.getByRole('region', { name: 'Never casual about it.' })).toContainText('Sherlock Holmes');
+  });
+
   test('offers the CV as English and Czech PDF downloads', async ({ page, request }) => {
     await page.goto('/about-me');
     for (const [name, path] of [
@@ -117,7 +125,7 @@ test.describe('Case studies', () => {
 
     await page.goto(apiTestPath ?? '');
     await expect(byFragment(page, 'api-booking').getByRole('code')).toContainText('reserves shared capacity atomically');
-    await expect(page.getByTestId('spec')).toHaveCount(readdirSync('tests/trailhead').filter(name => name.endsWith('.spec.ts')).length);
+    await expect(page.getByTestId('spec')).toHaveCount(readdirSync(new URL('../trailhead/', import.meta.url)).filter(name => name.endsWith('.spec.ts')).length);
     await page.getByRole('link', { name: /Back to case studies/ }).click();
     await page.getByRole('link', { name: 'Try the Trailhead demo' }).click();
     await expect(page).toHaveURL('/trailhead');
@@ -135,8 +143,8 @@ test.describe('Case studies', () => {
 
     await expect(page).toHaveURL('/case-studies/portfolio/tests');
     await expect(page.getByRole('heading', { name: 'Portfolio Playwright tests.' })).toBeVisible();
-    const sources = ['tests/portfolio', 'tests/trailhead', 'smoke'].flatMap(dir =>
-      readdirSync(dir).filter(name => name.endsWith('.spec.ts')));
+    const sources = ['../portfolio/', '../trailhead/', '../../smoke/'].flatMap(dir =>
+      readdirSync(new URL(dir, import.meta.url)).filter(name => name.endsWith('.spec.ts')));
     const summaries = await page.getByTestId('spec').locator('summary').allTextContents();
     expect(summaries.sort()).toEqual([...sources, 'portfolio-pages.ts'].sort());
     const browserSpec = byFragment(page, 'portfolio-ui');

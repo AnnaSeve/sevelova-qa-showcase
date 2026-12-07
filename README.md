@@ -148,6 +148,6 @@ Share the demo URL and repository together so a reviewer can try the flow and in
 
 ### Production releases
 
-Run `./scripts/release.sh` with GitHub and Cloudflare access. It waits for the push checks on GitHub main, clones that revision into a temporary directory, applies D1 migrations, and records the commit and CI run in the Worker deployment message. Production HSTS follows the current zone policy of 30 days for the requested host. Trailhead sessions last 24 hours; the hourly maintenance job removes expired sessions and bookings.
+Production deploys only from CI. The deploy job runs after both quality jobs pass on a push to main. Configure the GitHub production environment with the CLOUDFLARE_API_TOKEN secret and the CLOUDFLARE_ACCOUNT_ID variable. After deployment, Playwright visits Home and Skills and reads the hike catalogue. The production-smoke-report artifact contains the results. A failed smoke check marks the workflow failed after publication.
 
-The deploy job runs after both quality jobs pass on a push to main. Configure the GitHub production environment with the CLOUDFLARE_API_TOKEN secret and the CLOUDFLARE_ACCOUNT_ID variable. After deployment, Playwright visits Home and Skills and reads the hike catalogue. The production-smoke-report artifact contains the results. A failed smoke check marks the workflow failed after publication.
+Production HSTS follows the current zone policy of 30 days for the requested host. A Trailhead visit only gets a cookie. The database stores a session once the visitor books or signs in, and it lasts 24 hours. The hourly maintenance job removes expired sessions and bookings.
