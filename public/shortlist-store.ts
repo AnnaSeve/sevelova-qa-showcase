@@ -1,6 +1,7 @@
 const mergedSkills = new Map([
   ['analytical', 'critical'], ['assumptions', 'critical'], ['integrity', 'critical'],
-  ['professional-curiosity', 'curiosity'], ['scepticism', 'happy-path'], ['questions', 'happy-path'],
+  ['rest', 'api'], ['strapi', 'cms'], ['curiosity', 'investigation'],
+  ['professional-curiosity', 'investigation'], ['scepticism', 'happy-path'], ['questions', 'happy-path'],
   ['business', 'user'], ['client', 'proactive'], ['feedback', 'proactive'],
   ['fluent-developer', 'proactive'], ['versatility', 'adaptability']
 ]);

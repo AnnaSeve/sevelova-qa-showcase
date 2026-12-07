@@ -9,6 +9,6 @@ export type HikeSummary = {
   available: number;
 };
 
-export type Skill = { id: string; name: string; category: string };
+export type Skill = { id: string; name: string; description: string; category: string };
 
 export type Preset = { id: string; name: string; description: string; skills: string[] };
