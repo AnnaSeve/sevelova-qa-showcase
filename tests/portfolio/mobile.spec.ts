@@ -14,7 +14,7 @@ test('the shortlist and checkout fit a phone without horizontal scrolling', asyn
 test('all seven QA skill sets fit on a phone, including the longest preview', async ({ page, skills }) => {
   await skills.goto();
   await expect(skills.starterOptions.getByRole('button')).toHaveCount(7);
-  await skills.starter('Beyond functional.').tap();
+  await skills.starter('Head-to-toe testing').tap();
   await expect(skills.starterSkills).toHaveCount(8);
   await expect(skills.addPreset).toBeVisible();
   await expectNoHorizontalOverflow(page);

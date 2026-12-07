@@ -1,6 +1,9 @@
 const mergedSkills = new Map([
+  ['postman', 'api'], ['backstop', 'visual'], ['browserstack', 'browser'],
+  ['prioritisation', 'judgment'], ['axe', 'accessibility'], ['sitebulb', 'seo'],
   ['analytical', 'critical'], ['assumptions', 'critical'], ['integrity', 'critical'],
-  ['professional-curiosity', 'curiosity'], ['scepticism', 'happy-path'], ['questions', 'happy-path'],
+  ['rest', 'api'], ['strapi', 'cms'], ['curiosity', 'investigation'],
+  ['professional-curiosity', 'investigation'], ['scepticism', 'happy-path'], ['questions', 'happy-path'],
   ['business', 'user'], ['client', 'proactive'], ['feedback', 'proactive'],
   ['fluent-developer', 'proactive'], ['versatility', 'adaptability']
 ]);
