@@ -23,6 +23,7 @@ const publicFiles = new Map([
   ['python-speedrun/data.js', 'text/javascript; charset=utf-8'],
   ['python-speedrun/pytest-wheels.js', 'text/javascript; charset=utf-8'],
   ['anna-portrait.webp', 'image/webp'],
+  ['anna-about.webp', 'image/webp'],
   ['cv/Anna_Sevelova_CV_EN.pdf', 'application/pdf'],
   ['cv/Anna_Sevelova_CV_CZ.pdf', 'application/pdf']
 ]);
@@ -140,7 +141,7 @@ const person = {
   name: 'Anna Ševelová',
   jobTitle: 'QA Engineer',
   url: siteUrl('/about-me'),
-  image: siteUrl('/anna-portrait.webp'),
+  image: siteUrl('/anna-about.webp'),
   sameAs: ['https://www.linkedin.com/in/anna-sevelova/'],
   worksFor: { '@type': 'Organization', name: 'NOTUM Technologies', url: 'https://www.notum.tech' },
   knowsAbout: ['Software testing', 'Test automation', 'Playwright', 'Accessibility testing', 'Website migration testing', 'Technical SEO testing']
