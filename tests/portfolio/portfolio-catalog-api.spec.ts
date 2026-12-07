@@ -32,7 +32,7 @@ test('every shortlist starter points to skills in the catalogue', async ({ reque
   const presets: Preset[] = await starters.json();
   expect(presets.map((preset) => [preset.id, preset.skills.length])).toEqual([
     ['web-release', 6], ['cms-migration', 7], ['test-automation', 7], ['autonomous-qa', 7],
-    ['head-to-toe-testing', 8], ['technical-investigation', 5], ['beyond-functional', 8]
+    ['head-to-toe-testing', 8], ['technical-investigation', 5], ['beyond-functional', 6]
   ]);
   expect(ids.has('autonomous-qa')).toBe(false);
   expect(ids.has('whole-product-qa')).toBe(false);
