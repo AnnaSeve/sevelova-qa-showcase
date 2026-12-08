@@ -14,14 +14,16 @@ function book(worker: WorkerHarness, cookie: string, booking: Record<string, unk
   });
 }
 
-test('a guest session creates a visitor profile only when booking', async ({ worker }) => {
+test('visiting the demo stores nothing until the visitor books', async ({ worker }) => {
+  for (let visit = 0; visit < 3; visit++) await newVisitor(worker);
   const cookie = await newVisitor(worker);
   expect(cookie).toMatch(/^trailhead_visitor=/);
-  expect(worker.query('SELECT id FROM visitors')).toEqual([]);
   expect((await worker.call('/api/reservations', { headers: { Cookie: cookie } })).status).toBe(200);
+  expect(worker.query('SELECT token FROM visitor_sessions')).toEqual([]);
   expect(worker.query('SELECT id FROM visitors')).toEqual([]);
 
   expect((await book(worker, cookie, { id: crypto.randomUUID(), tripId: 'cedar', guest: 'Alex', quantity: 1 })).status).toBe(201);
+  expect(worker.query('SELECT token FROM visitor_sessions')).toHaveLength(1);
   expect(worker.query('SELECT id FROM visitors')).toHaveLength(1);
 });
 
@@ -54,7 +56,7 @@ test('reservation IDs must be real UUIDs', async ({ worker }) => {
   expect(response.status).toBe(422);
 });
 
-test('session transitions invalidate the previous cookie', async ({ worker }) => {
+test('signing in and out issues a new cookie, and old cookies see none of the bookings', async ({ worker }) => {
   const guest = await newVisitor(worker);
   const login = await worker.call('/api/session', {
     method: 'POST', headers: { Cookie: guest },
@@ -63,12 +65,18 @@ test('session transitions invalidate the previous cookie', async ({ worker }) =>
   const signedIn = login.headers.get('Set-Cookie')?.split(';')[0] ?? '';
   expect(signedIn).toMatch(/^trailhead_visitor=/);
   expect(signedIn).not.toBe(guest);
-  const bookings = (cookie: string) => worker.call('/api/reservations', { headers: { Cookie: cookie } });
-  expect((await bookings(guest)).status).toBe(401);
-  expect((await bookings('trailhead_visitor=' + crypto.randomUUID())).status).toBe(401);
-  expect((await bookings(signedIn)).status).toBe(200);
-  expect((await worker.call('/api/session', { method: 'DELETE', headers: { Cookie: signedIn } })).status).toBe(200);
-  expect((await bookings(signedIn)).status).toBe(401);
+  expect((await book(worker, signedIn, { id: crypto.randomUUID(), tripId: 'cedar', guest: 'Alex', quantity: 1 })).status).toBe(201);
+
+  const bookings = async (cookie: string) =>
+    (await worker.call('/api/reservations', { headers: { Cookie: cookie } })).json();
+  expect(await bookings(signedIn)).toHaveLength(1);
+  expect(await bookings(guest)).toEqual([]);
+  expect(await bookings('trailhead_visitor=' + crypto.randomUUID())).toEqual([]);
+
+  const logout = await worker.call('/api/session', { method: 'DELETE', headers: { Cookie: signedIn } });
+  expect(logout.status).toBe(200);
+  expect(logout.headers.get('Set-Cookie')?.split(';')[0]).not.toBe(signedIn);
+  expect(await bookings(signedIn)).toEqual([]);
 });
 
 test('rejects oversized JSON before parsing, including requests without a declared length', async ({ worker }) => {

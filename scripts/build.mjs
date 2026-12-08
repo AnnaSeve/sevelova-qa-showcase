@@ -117,6 +117,32 @@ async function buildTestShowcase(specs) {
   return [...specGroups].map(([group, entries]) =>
     `<section class="spec-group"><h2>${group}</h2>${entries.join('')}</section>`).join('');
 }
+// One line for each spec that isn't curated above, shown next to its file on the test pages.
+const specSummaries = {
+  'trailhead/catalog.spec.ts': 'Combines search and difficulty filters, disables sold-out hikes, and recovers from a catalogue outage.',
+  'trailhead/itinerary.spec.ts': 'Opens hike pages from the list and from direct links, and handles sold-out, failing, and unknown hikes.',
+  'trailhead/login.spec.ts': 'Rejects a wrong password, then keeps account bookings across reloads and hides them after sign-out.',
+  'trailhead/mobile.spec.ts': 'Books a hike on a phone and checks the hamburger menu, its backdrop, and focus return.',
+  'trailhead/site-pages.spec.ts': 'Opens About and Contact, validates the contact form, and checks that contact links agree.',
+  'trailhead/reservation-expiry.unit.spec.ts': 'Moves the clock forward to check that demo bookings release their spots after an hour.',
+  'trailhead/visitors.unit.spec.ts': 'Checks that visits store nothing until a booking, that sessions rotate, and that cleanup and size limits work.',
+  'portfolio/accessibility.spec.ts': 'Runs axe on every page and in dark mode, checks the heading outline, and moves focus to the field to fix.',
+  'portfolio/contact-quota.unit.spec.ts': 'Checks the per-sender and site-wide contact limits, including under concurrent requests.',
+  'portfolio/mobile.spec.ts': 'Checks that the shortlist, checkout, and every skill set fit a phone without sideways scrolling.',
+  'portfolio/navigation.spec.ts': 'Checks the menu drawer breakpoint and that the header stays put between pages.',
+  'portfolio/pages.spec.ts': 'Walks Home, About me, Experience, and Case studies, including the CV downloads and project accordions.',
+  'portfolio/routing-api.spec.ts': 'Checks that unknown API paths answer 404 for every method.',
+  'portfolio/security-headers.spec.ts': 'Checks the content security policy, HSTS, caching, and the Python runner’s own locked-down policy.',
+  'portfolio/seo.spec.ts': 'Checks robots.txt, the sitemap, canonical URLs, social tags, and structured data.',
+  'portfolio/site-integrity.spec.ts': 'Visits every public page to catch policy violations and broken internal links.',
+  'portfolio/worker-routing.unit.spec.ts': 'Checks the www redirect, headers on static files, and the branded 404 for missing files.',
+  'smoke/production.spec.ts': 'Runs after each deploy: opens Skills on the live site and reads hikes from the live database.'
+};
+
+function summaryFor(path) {
+  if (!specSummaries[path]) throw new Error(`Add a one-line summary for ${path} to specSummaries in scripts/build.mjs`);
+  return specSummaries[path];
+}
 // Keep existing deep links and descriptions while indexing every spec from source.
 async function discoverSpecs(directory, curated = [], groupOverride) {
   const entries = [...curated];
@@ -127,7 +153,7 @@ async function discoverSpecs(directory, curated = [], groupOverride) {
     if (known.has(path)) continue;
     const type = file.endsWith('.unit.spec.ts') ? 'Unit tests' : file.endsWith('-api.spec.ts') ? 'API tests' : 'Browser tests';
     const group = groupOverride ?? type;
-    entries.push([group, path.replace(/[^a-z0-9-]+/gi, '-'), path, '']);
+    entries.push([group, path.replace(/[^a-z0-9-]+/gi, '-'), path, summaryFor(path)]);
   }
   return entries;
 }

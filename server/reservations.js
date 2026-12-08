@@ -20,12 +20,29 @@ export async function releaseExpired(db) {
   `).run();
 }
 
+// A cookie alone doesn't touch the database. Its token only gets a row once the visitor books or
+// signs in, so crawlers and drive-by visits can't fill D1. A well-formed token without a live row
+// is an empty guest session: it owns nothing, so a stale or guessed cookie sees nothing.
 async function findVisitor(request, db) {
   const cookie = request.headers.get('Cookie') ?? '';
   const token = cookie.split(';').map((item) => item.trim()).find((item) => item.startsWith(sessionCookie + '='))?.slice(sessionCookie.length + 1);
   if (!token || !requestIdPattern.test(token)) return null;
-  return db.prepare('SELECT owner AS id, signed_in, token FROM visitor_sessions WHERE token = ? AND expires_at > ?')
+  const row = await db.prepare('SELECT owner AS id, signed_in, token FROM visitor_sessions WHERE token = ? AND expires_at > ?')
     .bind(token, Date.now()).first();
+  return row ?? { id: null, signed_in: 0, token };
+}
+
+// Gives an unsaved guest token its row, the first time something needs to belong to it.
+async function storeGuest(db, visitor) {
+  if (visitor.id) return visitor;
+  const owner = crypto.randomUUID();
+  const now = Date.now();
+  await db.prepare(`
+    INSERT INTO visitor_sessions (token, owner, signed_in, expires_at) VALUES (?, ?, 0, ?)
+    ON CONFLICT(token) DO UPDATE SET owner = excluded.owner, signed_in = 0, expires_at = excluded.expires_at
+    WHERE visitor_sessions.expires_at <= ?
+  `).bind(visitor.token, owner, now + sessionSeconds * 1000, now).run();
+  return db.prepare('SELECT owner AS id, signed_in, token FROM visitor_sessions WHERE token = ?').bind(visitor.token).first();
 }
 
 function sessionResponse(request, token, signedIn) {
@@ -39,10 +56,7 @@ export async function session(request, db, method) {
   const visitor = await findVisitor(request, db);
   if (method === 'GET') {
     if (visitor) return json({ signedIn: Boolean(visitor.signed_in) });
-    const token = crypto.randomUUID();
-    await db.prepare('INSERT INTO visitor_sessions (token, owner, signed_in, expires_at) VALUES (?, ?, 0, ?)')
-      .bind(token, crypto.randomUUID(), Date.now() + sessionSeconds * 1000).run();
-    return sessionResponse(request, token, false);
+    return sessionResponse(request, crypto.randomUUID(), false);
   }
   if (method !== 'POST' && method !== 'DELETE') return unsupported('GET, POST, DELETE');
   if (!visitor) return json({ error: 'session_required' }, 401);
@@ -55,10 +69,20 @@ export async function session(request, db, method) {
     }
   }
 
+  // Every sign-in and sign-out issues a new token, so the previous cookie stops working.
   const signedIn = method === 'POST';
   const token = crypto.randomUUID();
+  const expiresAt = Date.now() + sessionSeconds * 1000;
+  if (!visitor.id) {
+    // Signing out of a session that was never stored only needs a fresh cookie.
+    if (signedIn) {
+      await db.prepare('INSERT INTO visitor_sessions (token, owner, signed_in, expires_at) VALUES (?, ?, 1, ?)')
+        .bind(token, crypto.randomUUID(), expiresAt).run();
+    }
+    return sessionResponse(request, token, signedIn);
+  }
   const rotated = await db.prepare('UPDATE visitor_sessions SET token = ?, signed_in = ?, expires_at = ? WHERE token = ? AND expires_at > ?')
-    .bind(token, Number(signedIn), Date.now() + sessionSeconds * 1000, visitor.token, Date.now()).run();
+    .bind(token, Number(signedIn), expiresAt, visitor.token, Date.now()).run();
   if (!rotated.meta.changes) return json({ error: 'session_required' }, 401);
   return sessionResponse(request, token, signedIn);
 }
@@ -67,7 +91,7 @@ function reservationPayload(row) {
   return { ...row, tripName: hikesById.get(row.tripId)?.name ?? row.tripId };
 }
 
-async function reserve(request, db, visitor) {
+async function reserve(request, db, guestOrVisitor) {
   const body = await readJsonBody(request);
   if (body instanceof Response) return body;
   const trip = hikesById.get(body?.tripId);
@@ -80,6 +104,7 @@ async function reserve(request, db, visitor) {
   }
 
   const total = trip.price * body.quantity;
+  const visitor = await storeGuest(db, guestOrVisitor);
   await db.prepare('INSERT INTO visitors (id) VALUES (?) ON CONFLICT(id) DO NOTHING').bind(visitor.id).run();
   const result = await db.prepare(`
     INSERT INTO reservations (id, visitor_id, signed_in, trip_id, guest, quantity, total, created_at)
