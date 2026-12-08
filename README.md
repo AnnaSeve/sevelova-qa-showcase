@@ -4,6 +4,8 @@
 
 Since QA engineers don’t usually come with a product catalogue, I decided to make one. Pick the skills your team needs and let’s talk. [Visit the portfolio](https://sevelova.dev/)
 
+[![Portfolio homepage with the heading “Beyond the happy path.”](docs/portfolio-preview.png)](https://sevelova.dev/)
+
 ## Explore the work
 
 | Start here | What you can try |
@@ -13,6 +15,8 @@ Since QA engineers don’t usually come with a product catalogue, I decided to m
 | [Portfolio case study](https://sevelova.dev/case-studies/portfolio/tests) | Read the Playwright specs behind the site, including shortlist persistence, mobile navigation, accessibility and API behaviour. |
 | [Trailhead](https://sevelova.dev/trailhead) | Book a fictional guided hike, reload to find the receipt in your reservations, then cancel to release the spots. [Read the browser and API tests](https://sevelova.dev/case-studies/trailhead/tests). |
 | [Python Speedrun](https://sevelova.dev/python-speedrun/) | Run Python and practise pytest in the browser. Progress is saved on your device. The first visit downloads the browser runtime. |
+
+[![Trailhead guided-hike demo with the heading “Take the scenic route.”](docs/trailhead-preview.png)](https://sevelova.dev/trailhead)
 
 ## Run locally
 
