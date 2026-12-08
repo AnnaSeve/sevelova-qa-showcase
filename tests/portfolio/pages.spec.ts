@@ -143,7 +143,7 @@ test.describe('Case studies', () => {
 
     await expect(page).toHaveURL('/case-studies/portfolio/tests');
     await expect(page.getByRole('heading', { name: 'Portfolio Playwright tests.' })).toBeVisible();
-    const sources = ['../portfolio/', '../trailhead/', '../../smoke/'].flatMap(dir =>
+    const sources = ['../portfolio/', '../trailhead/', '../smoke/'].flatMap(dir =>
       readdirSync(new URL(dir, import.meta.url)).filter(name => name.endsWith('.spec.ts')));
     const summaries = await page.getByTestId('spec').locator('summary').allTextContents();
     expect(summaries.sort()).toEqual([...sources, 'portfolio-pages.ts'].sort());

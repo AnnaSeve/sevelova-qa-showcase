@@ -55,7 +55,7 @@ Three examples worth opening:
 | [drizzle](drizzle/) | Database migrations for local SQLite and hosted Cloudflare D1 |
 | [scripts](scripts/) | Local server, builds and generation of the test showcases |
 | [tests](tests/) | Portfolio and Trailhead specs, shared page objects, fixtures and Worker harness |
-| [smoke](smoke/) | Checks against the deployed site |
+| [smoke](tests/smoke/) | Checks against the deployed site |
 | [branding](branding/) | CV and LinkedIn banner sources. Rebuild the English and Czech PDFs with `node branding/cv/build-cv.mjs`. |
 
 ## API and email
@@ -70,4 +70,4 @@ Trailhead serves hike summaries and itineraries through `/api/hikes`, keeps trac
 
 - **Pushes and pull requests** run lint, type checking, local and Cloudflare builds, and Playwright. The workflow uploads an HTML test report. [Quality checks](.github/workflows/playwright.yml)
 - **Nightly regression** runs the full Playwright suite at 02:17 UTC. It can also be started manually from the Actions tab. [Nightly workflow](.github/workflows/nightly.yml)
-- **Production** deploys the tested commit after both quality jobs pass on a push to main. The deploy job applies remote D1 migrations, publishes the Worker and runs live smoke checks. GitHub’s production environment supplies the `CLOUDFLARE_API_TOKEN` secret and `CLOUDFLARE_ACCOUNT_ID` variable. The smoke report records the result after publication. [Production smoke tests](smoke/)
+- **Production** deploys the tested commit after both quality jobs pass on a push to main. The deploy job applies remote D1 migrations, publishes the Worker and runs live smoke checks. GitHub’s production environment supplies the `CLOUDFLARE_API_TOKEN` secret and `CLOUDFLARE_ACCOUNT_ID` variable. The smoke report records the result after publication. [Production smoke tests](tests/smoke/)
