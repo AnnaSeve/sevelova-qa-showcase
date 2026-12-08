@@ -9,6 +9,7 @@ const mobileSpecs = /mobile\.spec\.ts$/;
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: '**/smoke/**',
   forbidOnly: isCI,
   // Retries on CI surface flaky tests in the report ("flaky") without failing the build on a one-off.
   retries: isCI ? 2 : 0,
@@ -25,7 +26,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'api', testMatch: apiSpecs },
-    { name: 'desktop', testIgnore: [apiSpecs, mobileSpecs], use: { ...devices['Desktop Chrome'] } },
+    { name: 'desktop', testIgnore: [apiSpecs, mobileSpecs, '**/smoke/**'], use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', testMatch: mobileSpecs, use: { ...devices['Pixel 7'] } },
   ],
   webServer: {

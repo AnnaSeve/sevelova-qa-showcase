@@ -102,7 +102,7 @@ async function buildTestShowcase(specs) {
   const specGroups = new Map();
   for (const [group, id, sourcePath, summary, legacyPath] of specs) {
     const filename = sourcePath.split('/').at(-1);
-    const source = await readFile(new URL(sourcePath.startsWith('smoke/') ? `../${sourcePath}` : `../tests/${sourcePath}`, import.meta.url), 'utf8');
+    const source = await readFile(new URL(`../tests/${sourcePath}`, import.meta.url), 'utf8');
     if (legacyPath) assets.push([legacyPath, { type: 'text/plain; charset=utf-8', body: source }]);
     const entries = specGroups.get(group) ?? [];
     entries.push(`<details id="${id}" data-spec data-testid="spec">
@@ -159,7 +159,7 @@ async function discoverSpecs(directory, curated = [], groupOverride) {
 }
 const trailheadIndex = await discoverSpecs('tests/trailhead', trailheadSpecs);
 const portfolioIndex = await discoverSpecs('tests/portfolio', portfolioSpecs);
-const smokeIndex = await discoverSpecs('smoke', [], 'Production smoke tests');
+const smokeIndex = await discoverSpecs('tests/smoke', [], 'Production smoke tests');
 const testShowcases = new Map([
   ['trailhead-tests', await buildTestShowcase(trailheadIndex)],
   ['portfolio-tests', await buildTestShowcase([...portfolioIndex, ...trailheadIndex.map(([group, id, path, summary]) => [`Trailhead · ${group}`, id, path, summary]), ...smokeIndex])]
