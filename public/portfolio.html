@@ -43,9 +43,9 @@
         <p class="eyebrow">How I think</p>
         <h1 id="intro-title">Beyond the<br> <em>happy path.</em></h1>
         <div class="intro">
-          <p>Hi, I’m Anna. I’m a QA engineer.</p>
+          <p>Hi, my name is Anna, and I’m a QA engineer.</p>
           <p>I believe good software deserves more than a few passing tests. I care about how things work, how people use them and whether they actually make sense.</p>
-          <p>Since QA engineers don't usually come with a product catalogue, I decided to make one. Pick the skills your team needs and get in touch.</p>
+          <p>Since QA engineers don’t usually come with a product catalogue, I decided to make one. Pick the skills your team needs and let’s talk.</p>
         </div>
       </div>
       <figure class="hero-portrait">
@@ -91,7 +91,7 @@
     <section class="home-about wrap" aria-labelledby="about-title">
       <div><p class="eyebrow">Who I am</p><h2 id="about-title">One QA.<br> <em>Many applications.</em></h2></div>
       <div class="about-copy">
-        <p>My favourite part of testing is the investigation. A small detail looks odd, so I follow it until I understand how the pieces fit together. I like difficult questions, edge cases and rules that still make sense when you put them to the test.</p>
+        <p>If I had to name one thing I love about testing, it would be the opportunity to really get into things, to investigate and, piece by piece, put the bigger picture together. I like difficult questions, peculiar edge cases and rules that make sense.</p>
         <p>I also come with a healthy dose of scepticism and a killer sense of humour.</p>
         <p><a class="text-link" href="/about-me">More about me</a></p>
       </div>
@@ -120,7 +120,7 @@
     <section class="home-featured" aria-labelledby="featured-title">
       <div class="wrap">
         <div class="section-head">
-          <div><p class="eyebrow">What I’ve accomplished</p><h2 id="featured-title">QA in <em>practice.</em></h2><p>From multilingual website migrations to a small app for scheduling flight training, I adapt my testing to what each product actually needs.</p></div>
+          <div><p class="eyebrow">What I’ve accomplished</p><h2 id="featured-title">QA in <em>practice.</em></h2><p>From complex multilingual migrations to small, specialised applications, I adapt my testing to what each product actually needs, rather than trying to fit every project into the same testing strategy.</p></div>
         </div>
         <div class="featured-grid">
           <article class="featured-card">
@@ -200,8 +200,9 @@
         <p class="eyebrow">About me</p>
         <h1 class="page-title" id="about-page-title">One QA.<br> <em>Many applications.</em></h1>
         <div class="intro">
-          <p>I started as a junior manual tester four and a half years ago. Since then, I’ve grown into a mid-level QA engineer with a rather eclectic collection of skills. On some projects I write Cypress and Playwright tests and get them running in CI. On others I test APIs, audit technical SEO or check accessibility against WCAG.</p>
-          <p>I’ve also led QA on large website migrations. That means deciding what could go wrong, what to test first and what the team needs to know before release. Four and a half years in, I still learn something new every day.</p>
+          <p>Since I started my journey in QA in 2022, I’ve picked up a rather eclectic collection of skills. I started as a junior manual tester and grew into a mid-level QA engineer with a fairly broad range of knowledge, from testing principles, strategy and risk assessment to Cypress and Playwright automation, SEO audits and accessibility testing against WCAG.</p>
+          <p>Along the way, I’ve taken on a leading role in QA, been responsible for quality on projects and worked with CI/CD pipelines.</p>
+          <p>And yet, all these years later, I still learn something new every day. One of the things I particularly enjoy about my job is that there is always something I don’t know yet. I love a good challenge, especially when it gives me an excuse to dive into an entirely new subject and eventually put that knowledge to use.</p>
         </div>
         <a class="text-link" href="/skills">Explore my skills</a>
         <div class="cv-download">
@@ -211,7 +212,7 @@
         </div>
       </div>
       <figure class="hero-portrait">
-        <img src="/anna-about.webp" alt="Anna Ševelová smiling with her arms folded." width="733" height="1100">
+        <img src="/anna-about.webp" alt="Anna Ševelová smiling with her arms folded." width="733" height="1100" fetchpriority="high">
       </figure>
     </section>
     <section class="about-method wrap" aria-labelledby="method-title">
@@ -239,7 +240,16 @@
           <li><span class="mark" aria-hidden="true">✓</span>I automate what’s worth repeating and keep it maintained.</li>
           <li class="is-edge"><span class="mark" aria-hidden="true">✕</span><span class="sr-only">What I don’t do: </span>Assume the happy path is the only one.</li>
         </ul>
-        <p>As Geralt could probably tell you, I’m incapable of being casual about a hobby. I build bioactive enclosures for my reptiles and spend hours learning what they need and how they communicate. I also collect minerals and love music, galleries, theatre and film. That urge to keep digging tends to follow me back to work.</p>
+      </div>
+    </section>
+    <section class="home-about about-curious wrap" aria-labelledby="curious-title">
+      <div><p class="eyebrow">Off the clock</p><h2 id="curious-title">Never casual <em>about it.</em></h2></div>
+      <div class="about-copy">
+          <p>As a child, I wanted to be a detective like Sherlock Holmes, and I think investigating software issues has brought me closer to that ambition than anything else in my life. Admittedly, the crime scenes are slightly less dramatic, although some bugs do make you wonder.</p>
+          <p>My tendency to investigate things in perhaps unnecessary depth is by no means limited to my professional life.</p>
+          <p>I love my reptiles and everything that goes into caring for them, from building bioactive enclosures to understanding their needs, behaviour and the rather subtle ways in which they communicate. There’s also my somewhat extensive mineral collection and my love of the arts: music, galleries, theatre, cinema…</p>
+          <p>When I like something, I seem to be incapable of being casual about it. I want to know everything there is to know about it, and then probably a little more.</p>
+          <p>The same applies to quite a few aspects of my job. Fortunately, QA happens to be a profession in which being excessively curious is actually useful.</p>
       </div>
     </section>
     <!-- endpage -->
@@ -269,10 +279,12 @@
             <a class="text-link" href="/case-studies/portfolio/tests">Read the portfolio tests</a>
           </div>
           <details class="case-resource">
-            <summary>Testing infrastructure <span class="hint">· Write-up TBD</span></summary>
-            <p>Playwright starts a local server with an isolated, in-memory SQLite database. An email test adapter exercises the send flow without contacting anyone. The suite runs with desktop Chromium and a mobile viewport and uses axe for selected accessibility checks.</p>
+            <summary>Testing infrastructure</summary>
+            <p>Playwright starts a local server with an isolated, in-memory SQLite database. An email test adapter exercises the send flow without contacting anyone. Shared fixtures and page objects drive the desktop and mobile journeys. Accessibility specs run axe checks and exercise keyboard navigation.</p>
+            <p>API specs send HTTP requests to the running app. Unit specs call the built Worker directly with a test database and a controllable clock, so a one-hour booking can expire in a test without an hour’s wait.</p>
+            <p>GitHub Actions runs lint, type checks, builds and the Playwright suite. Its HTML report includes traces and screenshots for failures. After deployment, read-only smoke tests open Skills in a browser and check that the live hike API can read from D1.</p>
           </details>
-          <p class="hint">GitHub repository · TBD</p>
+          <p><a class="text-link" href="https://github.com/AnnaSeve/sevelova-qa-showcase">View the GitHub repository</a></p>
         </article>
         <article class="featured-card" id="python-case" aria-labelledby="python-title">
           <p class="featured-type">Python · pytest · Interactive learning</p>
@@ -308,7 +320,7 @@
     <section class="work wrap" aria-labelledby="test-showcase-title">
       <a class="text-link" href="/case-studies#portfolio-case">← Back to case studies</a>
       <h1 class="page-title test-showcase-title" id="test-showcase-title">Portfolio Playwright tests.</h1>
-      <p class="intro">Follow a visitor from Skills through Checkout, then look at what the catalogue and contact APIs validate.</p>
+      <p class="intro">Open a file to read and copy its tests. Explore the portfolio and Trailhead suites, shared page objects and production smoke checks.</p>
       <!-- test-showcase -->
       <p class="sr-only" id="test-copy-status" role="status"></p>
     </section>
@@ -457,7 +469,7 @@
           <summary><span class="project-name">Strapi.io · Platform QA</span><span class="project-context">Ongoing website maintenance</span></summary>
           <div class="project-detail">
             <nav class="project-skills" aria-label="Skills used on this project">
-              <a href="/skills#skill-strapi">Strapi</a>
+              <a href="/skills#skill-cms">CMS testing with Strapi</a>
               <a href="/skills#skill-accessibility">Accessibility testing</a>
               <a href="/skills#skill-seo">Technical SEO testing</a>
             </nav>

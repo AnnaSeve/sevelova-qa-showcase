@@ -102,13 +102,13 @@ async function buildTestShowcase(specs) {
   const specGroups = new Map();
   for (const [group, id, sourcePath, summary, legacyPath] of specs) {
     const filename = sourcePath.split('/').at(-1);
-    const source = await readFile(new URL(`../tests/${sourcePath}`, import.meta.url), 'utf8');
+    const source = await readFile(new URL(sourcePath.startsWith('smoke/') ? `../${sourcePath}` : `../tests/${sourcePath}`, import.meta.url), 'utf8');
     if (legacyPath) assets.push([legacyPath, { type: 'text/plain; charset=utf-8', body: source }]);
     const entries = specGroups.get(group) ?? [];
     entries.push(`<details id="${id}" data-spec data-testid="spec">
     <summary>${filename}</summary>
     <div class="spec-content">
-      <div class="spec-toolbar"><p>${summary}</p><button type="button" class="outline" data-copy-spec aria-label="Copy ${filename}">Copy</button></div>
+      <div class="spec-toolbar"><p>${summary || escapeHtml(sourcePath)}</p><button type="button" class="outline" data-copy-spec aria-label="Copy ${filename}">Copy</button></div>
       <pre tabindex="0" aria-label="${filename} source"><code>${highlightTypeScript(source)}</code></pre>
     </div>
   </details>`);
@@ -117,9 +117,52 @@ async function buildTestShowcase(specs) {
   return [...specGroups].map(([group, entries]) =>
     `<section class="spec-group"><h2>${group}</h2>${entries.join('')}</section>`).join('');
 }
+// One line for each spec that isn't curated above, shown next to its file on the test pages.
+const specSummaries = {
+  'trailhead/catalog.spec.ts': 'Combines search and difficulty filters, disables sold-out hikes, and recovers from a catalogue outage.',
+  'trailhead/itinerary.spec.ts': 'Opens hike pages from the list and from direct links, and handles sold-out, failing, and unknown hikes.',
+  'trailhead/login.spec.ts': 'Rejects a wrong password, then keeps account bookings across reloads and hides them after sign-out.',
+  'trailhead/mobile.spec.ts': 'Books a hike on a phone and checks the hamburger menu, its backdrop, and focus return.',
+  'trailhead/site-pages.spec.ts': 'Opens About and Contact, validates the contact form, and checks that contact links agree.',
+  'trailhead/reservation-expiry.unit.spec.ts': 'Moves the clock forward to check that demo bookings release their spots after an hour.',
+  'trailhead/visitors.unit.spec.ts': 'Checks that visits store nothing until a booking, that sessions rotate, and that cleanup and size limits work.',
+  'portfolio/accessibility.spec.ts': 'Runs axe on every page and in dark mode, checks the heading outline, and moves focus to the field to fix.',
+  'portfolio/contact-quota.unit.spec.ts': 'Checks the per-sender and site-wide contact limits, including under concurrent requests.',
+  'portfolio/mobile.spec.ts': 'Checks that the shortlist, checkout, and every skill set fit a phone without sideways scrolling.',
+  'portfolio/navigation.spec.ts': 'Checks the menu drawer breakpoint and that the header stays put between pages.',
+  'portfolio/pages.spec.ts': 'Walks Home, About me, Experience, and Case studies, including the CV downloads and project accordions.',
+  'portfolio/routing-api.spec.ts': 'Checks that unknown API paths answer 404 for every method.',
+  'portfolio/security-headers.spec.ts': 'Checks the content security policy, HSTS, caching, and the Python runner’s own locked-down policy.',
+  'portfolio/seo.spec.ts': 'Checks robots.txt, the sitemap, canonical URLs, social tags, and structured data.',
+  'portfolio/site-integrity.spec.ts': 'Visits every public page to catch policy violations and broken internal links.',
+  'portfolio/worker-routing.unit.spec.ts': 'Checks the www redirect, headers on static files, and the branded 404 for missing files.',
+  'smoke/production.spec.ts': 'Runs after each deploy: opens Skills on the live site and reads hikes from the live database.'
+};
+
+function summaryFor(path) {
+  if (!specSummaries[path]) throw new Error(`Add a one-line summary for ${path} to specSummaries in scripts/build.mjs`);
+  return specSummaries[path];
+}
+// Keep existing deep links and descriptions while indexing every spec from source.
+async function discoverSpecs(directory, curated = [], groupOverride) {
+  const entries = [...curated];
+  const known = new Set(entries.map((entry) => entry[2]));
+  const files = await readdir(new URL(`../${directory}/`, import.meta.url), { recursive: true });
+  for (const file of files.filter((name) => name.endsWith('.spec.ts')).sort()) {
+    const path = `${directory}/${file}`.replace(/^tests\//, '');
+    if (known.has(path)) continue;
+    const type = file.endsWith('.unit.spec.ts') ? 'Unit tests' : file.endsWith('-api.spec.ts') ? 'API tests' : 'Browser tests';
+    const group = groupOverride ?? type;
+    entries.push([group, path.replace(/[^a-z0-9-]+/gi, '-'), path, summaryFor(path)]);
+  }
+  return entries;
+}
+const trailheadIndex = await discoverSpecs('tests/trailhead', trailheadSpecs);
+const portfolioIndex = await discoverSpecs('tests/portfolio', portfolioSpecs);
+const smokeIndex = await discoverSpecs('smoke', [], 'Production smoke tests');
 const testShowcases = new Map([
-  ['trailhead-tests', await buildTestShowcase(trailheadSpecs)],
-  ['portfolio-tests', await buildTestShowcase(portfolioSpecs)]
+  ['trailhead-tests', await buildTestShowcase(trailheadIndex)],
+  ['portfolio-tests', await buildTestShowcase([...portfolioIndex, ...trailheadIndex.map(([group, id, path, summary]) => [`Trailhead · ${group}`, id, path, summary]), ...smokeIndex])]
 ]);
 
 function replaceOnce(text, pattern, replacement, label) {

@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { expect, test } from '../support/fixtures';
 import { byFragment } from '../support/helpers';
 
@@ -52,6 +53,14 @@ test.describe('About me', () => {
     await expect(layout.navLink('About me')).toHaveAttribute('aria-current', 'page');
     await layout.navLink('Case studies').click();
     await expect(page).toHaveURL('/case-studies');
+  });
+
+  test('keeps the career story in the hero and the rest in its own sections', async ({ page }) => {
+    await page.goto('/about-me');
+    await expect(page.getByRole('main').getByRole('heading')).toHaveText([
+      'One QA. Many applications.', 'Test cases, not checklists.', 'Never casual about it.'
+    ]);
+    await expect(page.getByRole('region', { name: 'Never casual about it.' })).toContainText('Sherlock Holmes');
   });
 
   test('offers the CV as English and Czech PDF downloads', async ({ page, request }) => {
@@ -116,7 +125,7 @@ test.describe('Case studies', () => {
 
     await page.goto(apiTestPath ?? '');
     await expect(byFragment(page, 'api-booking').getByRole('code')).toContainText('reserves shared capacity atomically');
-    await expect(page.getByTestId('spec')).toHaveCount(5);
+    await expect(page.getByTestId('spec')).toHaveCount(readdirSync(new URL('../trailhead/', import.meta.url)).filter(name => name.endsWith('.spec.ts')).length);
     await page.getByRole('link', { name: /Back to case studies/ }).click();
     await page.getByRole('link', { name: 'Try the Trailhead demo' }).click();
     await expect(page).toHaveURL('/trailhead');
@@ -127,14 +136,17 @@ test.describe('Case studies', () => {
   test('the portfolio study links to expandable browser and API specs', async ({ page }) => {
     await page.goto('/case-studies');
     const study = page.getByRole('article', { name: 'This portfolio' });
-    await expect(study.getByText('GitHub repository · TBD')).toBeVisible();
+    await expect(study.getByRole('link', { name: 'View the GitHub repository' })).toBeVisible();
     await study.getByText('Testing infrastructure').click();
     await expect(study.getByText(/isolated, in-memory SQLite/)).toBeVisible();
     await study.getByRole('link', { name: 'Read the portfolio tests' }).click();
 
     await expect(page).toHaveURL('/case-studies/portfolio/tests');
     await expect(page.getByRole('heading', { name: 'Portfolio Playwright tests.' })).toBeVisible();
-    await expect(page.getByTestId('spec')).toHaveCount(4);
+    const sources = ['../portfolio/', '../trailhead/', '../../smoke/'].flatMap(dir =>
+      readdirSync(new URL(dir, import.meta.url)).filter(name => name.endsWith('.spec.ts')));
+    const summaries = await page.getByTestId('spec').locator('summary').allTextContents();
+    expect(summaries.sort()).toEqual([...sources, 'portfolio-pages.ts'].sort());
     const browserSpec = byFragment(page, 'portfolio-ui');
     await browserSpec.getByText('shortlist.spec.ts', { exact: true }).click();
     await expect(browserSpec.getByRole('button', { name: 'Copy shortlist.spec.ts' })).toBeVisible();

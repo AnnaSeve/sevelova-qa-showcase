@@ -47,7 +47,7 @@ const portfolioPresets = [
     id: 'beyond-functional',
     name: 'Beyond functional.',
     description: `A website can be perfectly functional and still be inaccessible, difficult to use or practically invisible to search engines. I look at these less obvious aspects of quality, combining automated audits with manual investigation and translating the findings into practical development tasks.`,
-    skills: ['accessibility', 'seo', 'responsive', 'visual', 'axe', 'sitebulb', 'performance', 'user']
+    skills: ['accessibility', 'seo', 'responsive', 'visual', 'performance', 'user']
   }
 ];
 
