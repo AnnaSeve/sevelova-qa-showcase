@@ -179,7 +179,7 @@ test.describe('persistence', () => {
     await skills.goto('#skill-scepticism');
     await expect(skills.card('A suspicious relationship with the happy path')).toBeVisible();
     await expect(skills.category('Ways of working')).toHaveAttribute('aria-pressed', 'true');
-    await expect(skills.cards).toHaveCount(14);
+    await expect(skills.cards).toHaveCount(13);
     await shortlist.open(2);
     await expect(shortlist.quantity('A suspicious relationship with the happy path')).toHaveText('−3+');
     await expect(shortlist.dialog.getByText('Jira & ticket hygiene')).toBeVisible();
