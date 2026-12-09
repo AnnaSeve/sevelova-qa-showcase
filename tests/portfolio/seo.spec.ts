@@ -104,7 +104,7 @@ test.describe('page metadata', () => {
       knowsLanguage: ['cs', 'en', 'sk'],
       knowsAbout: expect.arrayContaining(['Payload CMS', 'Playwright', 'Technical SEO']),
       subjectOf: [{ '@type': 'PodcastEpisode', url: 'https://restarty.alica.dev/epizody/2023/anna-sevelova-v-testingu-som-sa-nasla/' }],
-      sameAs: ['https://cz.linkedin.com/in/anna-sevelova', 'https://github.com/AnnaSeve'],
+      sameAs: ['https://cz.linkedin.com/in/anna-sevelova', 'https://github.com/AnnaSeve', 'https://www.notum.tech/team/anna-sevelova'],
       worksFor: { '@type': 'Organization', name: 'NOTUM Technologies' },
       image: { '@type': 'ImageObject', '@id': `${siteOrigin}/#portrait`, contentUrl: portraitUrl, width: 733, height: 1100 }
     };

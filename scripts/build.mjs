@@ -212,7 +212,7 @@ const person = {
   description: 'QA Engineer with over four years of experience in software quality, test automation, accessibility and technical SEO.',
   url: siteUrl('/'),
   image: portrait,
-  sameAs: ['https://cz.linkedin.com/in/anna-sevelova', 'https://github.com/AnnaSeve'],
+  sameAs: ['https://cz.linkedin.com/in/anna-sevelova', 'https://github.com/AnnaSeve', 'https://www.notum.tech/team/anna-sevelova'],
   worksFor: { '@type': 'Organization', name: 'NOTUM Technologies', url: 'https://www.notum.tech' },
   subjectOf: [{
     '@type': 'PodcastEpisode',
