@@ -70,6 +70,8 @@ Shortlist selections live in browser storage. At checkout, `POST /api/portfolio/
 
 Trailhead serves hike summaries and itineraries through `/api/hikes`, keeps track of the visitor through `/api/session`, and handles booking and cancellation through `/api/reservations`. [Try the Ember Ridge itinerary API](https://sevelova.dev/api/hikes/ember)
 
+For AI agents, the site publishes an [RFC 9727 API catalog](https://sevelova.dev/.well-known/api-catalog) linked from the homepage's `Link` header, an [agent skill](https://sevelova.dev/.well-known/agent-skills/index.json) that explains the read-only APIs, and an [AI catalog](https://sevelova.dev/.well-known/ai-catalog.json). Portfolio pages return Markdown to requests with `Accept: text/markdown`. In browsers that support WebMCP, the portfolio and Trailhead register read-only tools for searching skills and reading hikes. `robots.txt` allows search and AI answers but not model training (`Content-Signal: ai-train=no, search=yes, ai-input=yes`).
+
 ## CI and production
 
 - **Pushes and pull requests** run lint, type checking, local and Cloudflare builds, and Playwright. The workflow uploads an HTML test report. [Quality checks](.github/workflows/playwright.yml)

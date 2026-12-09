@@ -52,6 +52,21 @@ function withStaticHeaders(response, pathname) {
   return result;
 }
 
+/** True when the client explicitly asks for Markdown and doesn't prefer HTML over it. Browsers never list text/markdown. */
+function wantsMarkdown(request) {
+  const quality = new Map();
+  for (const range of (request.headers.get('Accept') ?? '').split(',')) {
+    const [type, ...parameters] = range.split(';').map((part) => part.trim().toLowerCase());
+    const q = parameters.find((parameter) => parameter.startsWith('q='));
+    quality.set(type, q ? Number(q.slice(2)) : 1);
+  }
+  const markdown = quality.get('text/markdown') ?? 0;
+  return markdown > 0 && markdown >= (quality.get('text/html') ?? 0);
+}
+
+// RFC 8288 Link header pointing agents at the API catalog (RFC 9727 asks for it on the catalog itself too).
+const apiCatalogLink = '</.well-known/api-catalog>; rel="api-catalog"';
+
 /** One preferred URL per page: no trailing slash (except the Speedrun folder) and no /index.html. */
 function preferredPath(pathname) {
   if (pathname === '/index.html') return '/trailhead';
@@ -105,12 +120,18 @@ export default {
         if (staticResponse.status !== 404) return withStaticHeaders(staticResponse, pathname);
       }
       const content = asset ?? portfolioPages.get(null);
-      const body = content.binary ? Uint8Array.from(atob(content.body), (byte) => byte.charCodeAt(0)) : content.body;
+      const markdown = asset?.markdown && wantsMarkdown(request);
+      const body = markdown ? asset.markdown
+        : content.binary ? Uint8Array.from(atob(content.body), (byte) => byte.charCodeAt(0)) : content.body;
       response = new Response(body, {
         status: asset ? 200 : 404,
-        headers: securityHeaders(content.type, assetPath, content.badgeScriptHash)
+        headers: securityHeaders(markdown ? 'text/markdown; charset=utf-8' : content.type, assetPath, content.badgeScriptHash)
       });
+      if (asset?.markdown) response.headers.set('Vary', 'Accept');
       if (asset && pathname.startsWith('/fonts/')) response = withStaticHeaders(response, pathname);
+      if (pathname === '/' || pathname === '/.well-known/api-catalog') response.headers.set('Link', apiCatalogLink);
+      // Discovery documents are public metadata that agents may fetch from any origin.
+      if (asset && pathname.startsWith('/.well-known/')) response.headers.set('Access-Control-Allow-Origin', '*');
     } else {
       response = new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
     }

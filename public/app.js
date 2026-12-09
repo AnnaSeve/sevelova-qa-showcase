@@ -438,3 +438,37 @@ if (infoPage) {
   byId('catalog-page').hidden = false;
   loadCatalog();
 }
+
+// WebMCP: read-only tools for browsers with an in-page agent. The API is experimental, so it's feature-detected.
+const modelContext = document.modelContext ?? navigator.modelContext;
+if (typeof modelContext?.registerTool === 'function') {
+  const asToolResult = async (path) => ({ content: [{ type: 'text', text: JSON.stringify(await api(path)) }] });
+  const tools = [
+    {
+      name: 'list_trailhead_hikes',
+      description: 'List the fictional hikes in the Trailhead demo with region, difficulty, distance in km, price in EUR per person and spots available now.',
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+      annotations: { readOnlyHint: true },
+      execute: () => asToolResult('/api/hikes')
+    },
+    {
+      name: 'get_trailhead_hike',
+      description: 'Get one Trailhead demo hike with its duration, packing list and itinerary.',
+      inputSchema: {
+        type: 'object',
+        properties: { id: { type: 'string', pattern: '^[a-z0-9-]+$', description: 'Hike id from list_trailhead_hikes, for example "ember".' } },
+        required: ['id'],
+        additionalProperties: false
+      },
+      annotations: { readOnlyHint: true },
+      execute: ({ id }) => asToolResult(`/api/hikes/${encodeURIComponent(id)}`)
+    }
+  ];
+  for (const tool of tools) {
+    try {
+      Promise.resolve(modelContext.registerTool(tool)).catch(() => {});
+    } catch {
+      // A failed registration must never break the demo.
+    }
+  }
+}

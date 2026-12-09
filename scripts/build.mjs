@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { build } from 'esbuild';
+import { NodeHtmlMarkdown } from 'node-html-markdown';
 
 const publicFiles = new Map([
   ['index.html', 'text/html; charset=utf-8'],
@@ -25,7 +26,8 @@ const publicFiles = new Map([
   ['anna-sevelova-with-geralt-blue-tongued-skink.webp', 'image/webp'],
   ['anna-sevelova-qa-engineer-portrait.webp', 'image/webp'],
   ['cv/Anna_Sevelova_CV_EN.pdf', 'application/pdf'],
-  ['cv/Anna_Sevelova_CV_CZ.pdf', 'application/pdf']
+  ['cv/Anna_Sevelova_CV_CZ.pdf', 'application/pdf'],
+  ['.well-known/agent-skills/sevelova-portfolio-api/SKILL.md', 'text/markdown; charset=utf-8']
 ]);
 
 const fontAssetTypes = new Map([
@@ -126,6 +128,8 @@ const specSummaries = {
   'trailhead/site-pages.spec.ts': 'Opens About and Contact, validates the contact form, and checks that contact links agree.',
   'trailhead/reservation-expiry.unit.spec.ts': 'Moves the clock forward to check that demo bookings release their spots after an hour.',
   'trailhead/visitors.unit.spec.ts': 'Checks that visits store nothing until a booking, that sessions rotate, and that cleanup and size limits work.',
+  'portfolio/agent-discovery-api.spec.ts': 'Checks what agents can discover: the API catalog, Markdown versions of pages, the skills index and the AI catalog.',
+  'portfolio/agent-tools.spec.ts': 'Checks the read-only WebMCP tools that the portfolio and Trailhead register for in-browser agents.',
   'portfolio/accessibility.spec.ts': 'Runs axe on every page and in dark mode, checks the heading outline, and moves focus to the field to fix.',
   'portfolio/contact-quota.unit.spec.ts': 'Checks the per-sender and site-wide contact limits, including under concurrent requests.',
   'portfolio/mobile.spec.ts': 'Checks that the shortlist, checkout, and every skill set fit a phone without sideways scrolling.',
@@ -345,9 +349,93 @@ for (const [path, assetPath, title, description] of demos) {
     asset.body = body;
   }
 }
+
+// Markdown for agents: a client that asks for text/markdown gets the page's main content as Markdown.
+// Interactive and decorative parts (buttons, dialogs, drawings, live status text) are left out.
+const notForReaders = ({ node }) => node.hasAttribute('hidden') || node.getAttribute('aria-hidden') === 'true' ||
+  node.getAttribute('role') === 'status' || node.classList.contains('banner-receipt') ? { ignore: true } : {};
+const markdownConverter = new NodeHtmlMarkdown(
+  { ignore: ['svg', 'button', 'dialog', 'noscript', 'form', 'label', 'script', 'style'], bulletMarker: '-' },
+  Object.fromEntries(['div', 'p', 'span', 'dl', 'section'].map((tag) => [tag, notForReaders]))
+);
+const decodeHtml = (value) => value.replace(/&(amp|lt|gt|quot|#39);/g, (_, name) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[name]);
+const categoryNames = new Map(Array.from(portfolio.matchAll(/data-filter="([a-z]+)"[^>]*>([^<]+)</g), ([, id, name]) => [id, decodeHtml(name)]));
+// The skill cards are drawn in the browser, so the Skills page lists the catalogue from its source instead.
+const skillCatalogueMarkdown = () => ['## Skills catalogue', ...Object.entries(skillCatalogue).map(([category, skills]) => {
+  const heading = categoryNames.get(category);
+  if (!heading) throw new Error(`Build: no filter button for skill category ${category}`);
+  return `### ${heading}\n\n${skills.map(([, name, description]) => `- **${name}**: ${description}`).join('\n')}`;
+})].join('\n\n');
+for (const [path, , title, description] of indexablePortfolioPages) {
+  const page = portfolioPages.find(([pagePath]) => pagePath === path)[1];
+  const main = /<main[^>]*>([\s\S]*)<\/main>/.exec(page.body)?.[1];
+  if (!main) throw new Error(`Build: <main> not found in ${path}`);
+  const content = markdownConverter.translate(main) + (path === '/skills' ? `\n\n${skillCatalogueMarkdown()}` : '');
+  page.markdown = ['---', `title: ${JSON.stringify(title)}`, `description: ${JSON.stringify(description)}`, `url: ${siteUrl(path)}`, '---', '', content.trim(), ''].join('\n');
+}
+
+// Agent discovery documents under /.well-known/. They describe only the public APIs that exist.
+const repositoryDocs = 'https://github.com/AnnaSeve/sevelova-qa-showcase#api-and-email';
+const apiCatalogUrl = siteUrl('/.well-known/api-catalog');
+const apis = [siteUrl('/api/portfolio/skills'), siteUrl('/api/portfolio/presets'), siteUrl('/api/hikes')];
+const apiCatalog = {
+  linkset: [
+    { anchor: apiCatalogUrl, item: apis.map((href) => ({ href, type: 'application/json' })) },
+    ...apis.map((anchor) => ({ anchor, 'service-doc': [{ href: repositoryDocs, type: 'text/html' }] }))
+  ]
+};
+assets.push(['/.well-known/api-catalog', {
+  type: 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"',
+  body: `${JSON.stringify(apiCatalog, null, 2)}\n`
+}]);
+const skillPath = '/.well-known/agent-skills/sevelova-portfolio-api/SKILL.md';
+const skillSource = assets.find(([path]) => path === skillPath)[1].body;
+const skillDescription = /^description: (.+)$/m.exec(skillSource)?.[1];
+if (!skillDescription) throw new Error(`Build: description not found in ${skillPath}`);
+assets.push(['/.well-known/agent-skills/index.json', {
+  type: 'application/json',
+  body: `${JSON.stringify({
+    $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json',
+    skills: [{
+      name: 'sevelova-portfolio-api',
+      type: 'skill-md',
+      description: skillDescription,
+      url: skillPath,
+      digest: `sha256:${createHash('sha256').update(skillSource).digest('hex')}`
+    }]
+  }, null, 2)}\n`
+}]);
+assets.push(['/.well-known/ai-catalog.json', {
+  type: 'application/json',
+  body: `${JSON.stringify({
+    specVersion: '1.0',
+    host: { displayName: 'Anna Ševelová', identifier: siteUrl('/') },
+    entries: [
+      {
+        identifier: 'urn:air:sevelova.dev:api:catalog',
+        displayName: 'sevelova.dev public APIs',
+        description: 'Read-only JSON APIs for Anna Ševelová’s QA skills catalogue, shortlist starters and the Trailhead demo hikes.',
+        type: 'application/linkset+json',
+        url: apiCatalogUrl,
+        representativeQueries: ['What QA skills does Anna Ševelová have?', 'Does Anna have Playwright experience?', 'Which hikes does the Trailhead demo list?']
+      },
+      {
+        identifier: 'urn:air:sevelova.dev:skill:sevelova-portfolio-api',
+        displayName: 'Using the sevelova.dev APIs',
+        description: skillDescription,
+        type: 'text/markdown',
+        url: siteUrl(skillPath),
+        representativeQueries: ['How do I search Anna Ševelová’s skills?', 'How do I get a Trailhead hike itinerary?']
+      }
+    ]
+  }, null, 2)}\n`
+}]);
+
 const cloudflare = process.argv.includes('--cloudflare');
+// The Worker serves /.well-known/ itself so those files get their CORS and Link headers.
 const canServeStatically = ([path, asset]) =>
-  path !== '/python-speedrun/runner.js' && !asset.type.startsWith('text/html') && (publicFiles.has(path.slice(1)) || path === '/portfolio.js');
+  path !== '/python-speedrun/runner.js' && !path.startsWith('/.well-known/') && !asset.type.startsWith('text/html') &&
+  (publicFiles.has(path.slice(1)) || path === '/portfolio.js');
 const output = new URL('../dist/', import.meta.url);
 if (cloudflare) {
   const directory = fileURLToPath(new URL('cloudflare/assets/', output));

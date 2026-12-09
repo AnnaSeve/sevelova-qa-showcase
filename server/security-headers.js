@@ -14,8 +14,8 @@ export const transportSecurity = 'max-age=2592000';
 export function securityHeaders(type, path, inlineScriptHash) {
   const headers = {
     'Content-Type': type,
-    // HTML revalidates on every visit but stays eligible for the back/forward cache; other files revalidate too.
-    'Cache-Control': type.startsWith('text/html') ? 'no-cache' : 'public, max-age=0, must-revalidate',
+    // HTML and Markdown revalidate on every visit but stays eligible for the back/forward cache; other files revalidate too.
+    'Cache-Control': type.startsWith('text/html') || type.startsWith('text/markdown') ? 'no-cache' : 'public, max-age=0, must-revalidate',
     'Strict-Transport-Security': transportSecurity,
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin'

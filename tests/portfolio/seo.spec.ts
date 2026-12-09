@@ -3,11 +3,14 @@ import { portfolioRoutes, siteOrigin, sitemapRoutes } from '../support/data';
 import { fontPreloads, metaTag, structuredData } from '../support/helpers';
 
 test.describe('crawling', () => {
-  test('robots.txt allows crawling and advertises the public sitemap', async ({ request }) => {
+  test('robots.txt allows crawling, states content signals and advertises the public sitemap', async ({ request }) => {
     const robots = await request.get('/robots.txt');
     expect(robots.ok()).toBe(true);
     expect(robots.headers()['content-type']).toContain('text/plain');
-    expect(await robots.text()).toBe(`User-agent: *\nAllow: /\n\nSitemap: ${siteOrigin}/sitemap.xml\n`);
+    // Content signals: search and AI answers may use the site, model training may not.
+    expect(await robots.text()).toBe(
+      `User-agent: *\nContent-Signal: ai-train=no, search=yes, ai-input=yes\nAllow: /\n\nSitemap: ${siteOrigin}/sitemap.xml\n`
+    );
   });
 
   test('the sitemap lists every public page on the public domain and each one answers 200', async ({ request }) => {

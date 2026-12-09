@@ -3,7 +3,10 @@ import { mountCheckout } from './portfolio-checkout.js';
 import { requiredElement } from './portfolio-dom.js';
 import { items, type Skill } from './portfolio-catalogue.js';
 import { quantityMessage } from './shortlist-humour.js';
+import { portfolioAgentTools, registerAgentTools } from './portfolio-agent-tools.js';
 import { readSelection, saveStoredSelection, shortlistKey, withShortlistLock } from './shortlist-store.js';
+
+registerAgentTools(portfolioAgentTools);
 
 // Home: draw the happy path when it scrolls into view, once.
 const trail = document.querySelector<HTMLElement>('.trail');
