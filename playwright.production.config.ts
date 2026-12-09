@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './smoke',
+  testDir: './tests/smoke',
   forbidOnly: true,
   retries: 1,
   use: { baseURL: 'https://sevelova.dev', trace: 'retain-on-failure' },

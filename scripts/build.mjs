@@ -102,7 +102,7 @@ async function buildTestShowcase(specs) {
   const specGroups = new Map();
   for (const [group, id, sourcePath, summary, legacyPath] of specs) {
     const filename = sourcePath.split('/').at(-1);
-    const source = await readFile(new URL(sourcePath.startsWith('smoke/') ? `../${sourcePath}` : `../tests/${sourcePath}`, import.meta.url), 'utf8');
+    const source = await readFile(new URL(`../tests/${sourcePath}`, import.meta.url), 'utf8');
     if (legacyPath) assets.push([legacyPath, { type: 'text/plain; charset=utf-8', body: source }]);
     const entries = specGroups.get(group) ?? [];
     entries.push(`<details id="${id}" data-spec data-testid="spec">
@@ -159,7 +159,7 @@ async function discoverSpecs(directory, curated = [], groupOverride) {
 }
 const trailheadIndex = await discoverSpecs('tests/trailhead', trailheadSpecs);
 const portfolioIndex = await discoverSpecs('tests/portfolio', portfolioSpecs);
-const smokeIndex = await discoverSpecs('smoke', [], 'Production smoke tests');
+const smokeIndex = await discoverSpecs('tests/smoke', [], 'Production smoke tests');
 const testShowcases = new Map([
   ['trailhead-tests', await buildTestShowcase(trailheadIndex)],
   ['portfolio-tests', await buildTestShowcase([...portfolioIndex, ...trailheadIndex.map(([group, id, path, summary]) => [`Trailhead · ${group}`, id, path, summary]), ...smokeIndex])]
@@ -193,7 +193,7 @@ const photos = {
 };
 const portrait = {
   '@type': 'ImageObject',
-  '@id': siteUrl('/about-me#portrait'),
+  '@id': siteUrl('/#portrait'),
   url: siteUrl(photos.professional.path),
   contentUrl: siteUrl(photos.professional.path),
   width: 733,
@@ -203,30 +203,44 @@ const portrait = {
 };
 const person = {
   '@type': 'Person',
-  '@id': siteUrl('/about-me#anna'),
+  '@id': siteUrl('/#person'),
   name: 'Anna Ševelová',
   alternateName: 'Anna Sevelova',
   givenName: 'Anna',
   familyName: 'Ševelová',
   jobTitle: 'QA Engineer',
-  description: 'QA engineer specialising in test automation, exploratory testing, accessibility and technical SEO audits.',
-  url: siteUrl('/about-me'),
+  description: 'QA Engineer with over four years of experience in software quality, test automation, accessibility and technical SEO.',
+  url: siteUrl('/'),
   image: portrait,
-  sameAs: ['https://www.linkedin.com/in/anna-sevelova/', 'https://github.com/AnnaSeve'],
+  sameAs: ['https://cz.linkedin.com/in/anna-sevelova', 'https://github.com/AnnaSeve'],
   worksFor: { '@type': 'Organization', name: 'NOTUM Technologies', url: 'https://www.notum.tech' },
+  subjectOf: [{
+    '@type': 'PodcastEpisode',
+    name: 'Anna Ševelová: V testingu som sa našla',
+    url: 'https://restarty.alica.dev/epizody/2023/anna-sevelova-v-testingu-som-sa-nasla/'
+  }],
   knowsAbout: [
-    'Software testing', 'Quality assurance', 'Test automation', 'Playwright', 'Cypress', 'Exploratory testing',
-    'Risk-based testing', 'Accessibility testing', 'WCAG', 'Website migration testing', 'Technical SEO testing', 'CI/CD'
-  ]
+    'Software Quality Assurance', 'Test Automation', 'Playwright', 'Cypress', 'TypeScript',
+    'JavaScript', 'API Testing', 'Web Accessibility', 'Technical SEO', 'Visual Regression Testing',
+    'Exploratory Testing', 'Risk Analysis', 'CI/CD', 'Headless CMS', 'Strapi', 'Payload CMS',
+    'Software Testing Strategy'
+  ],
+  knowsLanguage: ['cs', 'en', 'sk']
+};
+const website = {
+  '@type': 'WebSite',
+  '@id': siteUrl('/#website'),
+  url: siteUrl('/'),
+  name: 'Anna Ševelová',
+  publisher: { '@id': person['@id'] }
 };
 const structuredData = new Map([
   ['/', {
-    '@type': 'WebSite',
-    '@id': siteUrl('/#website'),
+    '@type': 'ProfilePage',
+    '@id': siteUrl('/#profile'),
     url: siteUrl('/'),
-    name: 'Anna Ševelová',
-    // The full Person is repeated under the same @id so each page is self-contained for crawlers.
-    publisher: person
+    mainEntity: person,
+    isPartOf: website
   }],
   ['/about-me', {
     '@type': 'ProfilePage',

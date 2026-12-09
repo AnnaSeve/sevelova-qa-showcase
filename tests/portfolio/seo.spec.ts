@@ -95,28 +95,38 @@ test.describe('page metadata', () => {
     const portraitUrl = `${siteOrigin}/anna-sevelova-qa-engineer-portrait.webp`;
     const anna = {
       '@type': 'Person',
-      '@id': `${siteOrigin}/about-me#anna`,
+      '@id': `${siteOrigin}/#person`,
       name: 'Anna Ševelová',
       alternateName: 'Anna Sevelova',
+      givenName: 'Anna',
+      familyName: 'Ševelová',
       jobTitle: 'QA Engineer',
-      sameAs: ['https://www.linkedin.com/in/anna-sevelova/', 'https://github.com/AnnaSeve'],
+      knowsLanguage: ['cs', 'en', 'sk'],
+      knowsAbout: expect.arrayContaining(['Payload CMS', 'Playwright', 'Technical SEO']),
+      subjectOf: [{ '@type': 'PodcastEpisode', url: 'https://restarty.alica.dev/epizody/2023/anna-sevelova-v-testingu-som-sa-nasla/' }],
+      sameAs: ['https://cz.linkedin.com/in/anna-sevelova', 'https://github.com/AnnaSeve'],
       worksFor: { '@type': 'Organization', name: 'NOTUM Technologies' },
-      image: { '@type': 'ImageObject', '@id': `${siteOrigin}/about-me#portrait`, contentUrl: portraitUrl, width: 733, height: 1100 }
+      image: { '@type': 'ImageObject', '@id': `${siteOrigin}/#portrait`, contentUrl: portraitUrl, width: 733, height: 1100 }
     };
     await page.goto('/');
-    const website = await structuredData(page);
-    expect(website).toMatchObject({ '@type': 'WebSite', '@id': `${siteOrigin}/#website`, name: 'Anna Ševelová', url: `${siteOrigin}/`, publisher: anna });
+    const home = await structuredData(page);
+    expect(home).toMatchObject({
+      '@context': 'https://schema.org', '@type': 'ProfilePage', '@id': `${siteOrigin}/#profile`, url: `${siteOrigin}/`,
+      mainEntity: anna,
+      isPartOf: { '@type': 'WebSite', '@id': `${siteOrigin}/#website`, name: 'Anna Ševelová', url: `${siteOrigin}/`, publisher: { '@id': anna['@id'] } }
+    });
     await page.goto('/about-me');
-    const profile = await structuredData(page);
-    expect(profile).toMatchObject({
+    const about = await structuredData(page);
+    expect(about).toMatchObject({
       '@type': 'ProfilePage',
-      isPartOf: { '@id': website['@id'] },
+      '@id': `${siteOrigin}/about-me#profile`,
+      isPartOf: { '@id': home.isPartOf['@id'] },
       primaryImageOfPage: { '@id': anna.image['@id'] },
       mainEntity: anna
     });
     // Both pages describe one entity, so the copies must not drift apart.
-    expect(profile.mainEntity).toEqual(website.publisher);
-    await expect(page.getByRole('img', { name: profile.mainEntity.image.caption })).toHaveAttribute('src', new URL(portraitUrl).pathname);
+    expect(about.mainEntity).toEqual(home.mainEntity);
+    await expect(page.getByRole('img', { name: about.mainEntity.image.caption })).toHaveAttribute('src', new URL(portraitUrl).pathname);
   });
 
   test('hike pages ship their own title and description before any script runs', async ({ request }) => {
