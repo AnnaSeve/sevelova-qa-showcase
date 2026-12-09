@@ -19,10 +19,10 @@ test.describe('Home', () => {
 
   test('serves a decodable portrait without a visible caption', async ({ page, request }) => {
     await page.goto('/');
-    const portrait = page.getByRole('img', { name: 'Anna Ševelová smiling, with Geralt, her blue-tongued skink, on her arm.' });
+    const portrait = page.getByRole('img', { name: 'Anna Ševelová, QA engineer, smiling with Geralt, her blue-tongued skink, on her arm.' });
     await expect(portrait).toBeVisible();
     await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(733);
-    const asset = await request.get('/anna-portrait.webp');
+    const asset = await request.get('/anna-sevelova-with-geralt-blue-tongued-skink.webp');
     expect(asset.ok()).toBe(true);
     expect(asset.headers()['content-type']).toBe('image/webp');
   });

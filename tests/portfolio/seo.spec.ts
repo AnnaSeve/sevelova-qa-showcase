@@ -15,11 +15,37 @@ test.describe('crawling', () => {
     expect(sitemap.ok()).toBe(true);
     expect(sitemap.headers()['content-type']).toContain('application/xml');
     const xml = await sitemap.text();
-    expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
-    const locations = Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g), (match) => match[1]);
+    expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">');
+    const locations = Array.from(xml.matchAll(/<url><loc>(.*?)<\/loc>/g), (match) => match[1]);
     expect(locations).toEqual(sitemapRoutes.map((route) => siteOrigin + route));
     const statuses = await Promise.all(sitemapRoutes.map(async (route) => (await request.get(route)).status()));
     expect(statuses).toEqual(sitemapRoutes.map(() => 200));
+  });
+
+  test('the sitemap lists each photo of Anna under the page that shows it, and the photos are crawlable', async ({ request }) => {
+    const xml = await (await request.get('/sitemap.xml')).text();
+    const images: Record<string, string[]> = Object.fromEntries(Array.from(xml.matchAll(/<url><loc>(.*?)<\/loc>(.*?)<\/url>/g), ([, page, body]) =>
+      [page, Array.from(body.matchAll(/<image:loc>(.*?)<\/image:loc>/g), (match) => match[1])] as const).filter(([, list]) => list.length));
+    expect(images).toEqual({
+      [`${siteOrigin}/`]: [`${siteOrigin}/anna-sevelova-with-geralt-blue-tongued-skink.webp`],
+      [`${siteOrigin}/about-me`]: [`${siteOrigin}/anna-sevelova-qa-engineer-portrait.webp`]
+    });
+    for (const [page, [image]] of Object.entries(images)) {
+      const path = new URL(image).pathname;
+      expect(await (await request.get(new URL(page).pathname)).text(), page).toContain(`<img src="${path}" alt="Anna Ševelová, QA engineer,`);
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(200);
+      expect(response.headers()['content-type'], path).toBe('image/webp');
+      expect(response.headers()['x-robots-tag'], path).toBeUndefined();
+    }
+  });
+
+  test('the old photo URLs redirect permanently to the descriptive filenames', async ({ request }) => {
+    for (const [old, renamed] of [['/anna-portrait.webp', '/anna-sevelova-with-geralt-blue-tongued-skink.webp'], ['/anna-about.webp', '/anna-sevelova-qa-engineer-portrait.webp']]) {
+      const response = await request.get(old, { maxRedirects: 0 });
+      expect(response.status(), old).toBe(308);
+      expect(new URL(response.headers().location).pathname, old).toBe(renamed);
+    }
   });
 
   test('sitemap pages declare one canonical URL that matches og:url, ignoring query strings', async ({ request }) => {
@@ -65,21 +91,32 @@ test.describe('page metadata', () => {
     expect(size).toEqual([1200, 630]);
   });
 
-  test('Home and About me publish connected website and profile structured data', async ({ page }) => {
+  test('Home and About me publish the same Person, with her portrait, in connected structured data', async ({ page }) => {
+    const portraitUrl = `${siteOrigin}/anna-sevelova-qa-engineer-portrait.webp`;
+    const anna = {
+      '@type': 'Person',
+      '@id': `${siteOrigin}/about-me#anna`,
+      name: 'Anna Ševelová',
+      alternateName: 'Anna Sevelova',
+      jobTitle: 'QA Engineer',
+      sameAs: ['https://www.linkedin.com/in/anna-sevelova/', 'https://github.com/AnnaSeve'],
+      worksFor: { '@type': 'Organization', name: 'NOTUM Technologies' },
+      image: { '@type': 'ImageObject', '@id': `${siteOrigin}/about-me#portrait`, contentUrl: portraitUrl, width: 733, height: 1100 }
+    };
     await page.goto('/');
     const website = await structuredData(page);
-    expect(website).toMatchObject({ '@type': 'WebSite', name: 'Anna Ševelová', url: `${siteOrigin}/` });
+    expect(website).toMatchObject({ '@type': 'WebSite', '@id': `${siteOrigin}/#website`, name: 'Anna Ševelová', url: `${siteOrigin}/`, publisher: anna });
     await page.goto('/about-me');
-    expect(await structuredData(page)).toMatchObject({
+    const profile = await structuredData(page);
+    expect(profile).toMatchObject({
       '@type': 'ProfilePage',
-      mainEntity: {
-        '@type': 'Person',
-        '@id': website.publisher['@id'],
-        name: 'Anna Ševelová',
-        sameAs: ['https://www.linkedin.com/in/anna-sevelova/'],
-        worksFor: { '@type': 'Organization', name: 'NOTUM Technologies' }
-      }
+      isPartOf: { '@id': website['@id'] },
+      primaryImageOfPage: { '@id': anna.image['@id'] },
+      mainEntity: anna
     });
+    // Both pages describe one entity, so the copies must not drift apart.
+    expect(profile.mainEntity).toEqual(website.publisher);
+    await expect(page.getByRole('img', { name: profile.mainEntity.image.caption })).toHaveAttribute('src', new URL(portraitUrl).pathname);
   });
 
   test('hike pages ship their own title and description before any script runs', async ({ request }) => {

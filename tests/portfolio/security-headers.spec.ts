@@ -20,7 +20,7 @@ test('every public page enforces the full content security policy and the baseli
 });
 
 test('static files and API responses carry the baseline headers too', async ({ request }) => {
-  for (const path of ['/portfolio.css', '/portfolio.js', '/anna-portrait.webp', '/cv/Anna_Sevelova_CV_EN.pdf']) {
+  for (const path of ['/portfolio.css', '/portfolio.js', '/anna-sevelova-with-geralt-blue-tongued-skink.webp', '/cv/Anna_Sevelova_CV_EN.pdf']) {
     const headers = (await request.get(path)).headers();
     expect(headers['x-content-type-options'], path).toBe('nosniff');
     expect(headers['strict-transport-security'], path).toBe(hsts);
