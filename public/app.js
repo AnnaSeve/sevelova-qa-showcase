@@ -1,3 +1,5 @@
+import { jsonToolResult, registerAgentTools } from './webmcp.js';
+
 const byId = (id) => document.getElementById(id);
 const currency = new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
 const search = byId('search');
@@ -438,3 +440,26 @@ if (infoPage) {
   byId('catalog-page').hidden = false;
   loadCatalog();
 }
+
+// WebMCP: read-only tools for in-browser agents. Unsupported browsers skip them.
+registerAgentTools([
+  {
+    name: 'list_trailhead_hikes',
+    description: 'List the fictional hikes in the Trailhead demo with region, difficulty, distance in km, price in EUR per person and spots available now.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true },
+    execute: () => jsonToolResult('/api/hikes')
+  },
+  {
+    name: 'get_trailhead_hike',
+    description: 'Get one Trailhead demo hike with its duration, packing list and itinerary.',
+    inputSchema: {
+      type: 'object',
+      properties: { id: { type: 'string', pattern: '^[a-z0-9-]+$', description: 'Hike id from list_trailhead_hikes, for example "ember".' } },
+      required: ['id'],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: true },
+    execute: ({ id }) => jsonToolResult(`/api/hikes/${encodeURIComponent(id)}`)
+  }
+]);

@@ -29,3 +29,21 @@ test('a file Workers assets doesn’t have falls back to the branded 404 page', 
   expect(response.headers.get('Content-Type')).toContain('text/html');
   expect(await response.text()).toContain('Off the happy path');
 });
+
+test('a HEAD request for Markdown gets the Markdown headers and no body', async ({ worker }) => {
+  const response = await worker.call('/about-me', { method: 'HEAD', headers: { Accept: 'text/markdown' } });
+  expect(response.status).toBe(200);
+  expect(response.headers.get('Content-Type')).toBe('text/markdown; charset=utf-8');
+  expect(response.headers.get('Vary')).toBe('Accept');
+  expect(response.headers.get('Cache-Control')).toBe('no-cache');
+  expect(await response.text()).toBe('');
+});
+
+test('an unknown /.well-known/ path is a plain 404 without CORS, and there is no MCP server card', async ({ worker }) => {
+  const ASSETS = { fetch: async () => new Response('missing', { status: 404 }) };
+  for (const path of ['/.well-known/mcp/server-card.json', '/.well-known/agent-skills/unknown/SKILL.md']) {
+    const response = await worker.call(path, { env: { ASSETS } });
+    expect(response.status, path).toBe(404);
+    expect(response.headers.get('Access-Control-Allow-Origin'), path).toBeNull();
+  }
+});
