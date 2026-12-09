@@ -1,24 +1,7 @@
 import { categories } from './portfolio-catalogue.js';
+import { jsonToolResult, type AgentTool } from './webmcp.js';
 
-// WebMCP: browsers with an in-page agent can call these read-only tools instead of scraping the page.
-// The API is experimental; browsers without it skip registration.
-type ToolResult = { content: { type: 'text'; text: string }[] };
-type AgentTool = {
-  name: string;
-  description: string;
-  inputSchema: object;
-  annotations: { readOnlyHint: true };
-  execute(input: Record<string, unknown>): Promise<ToolResult>;
-};
-type ModelContext = { registerTool(tool: AgentTool): unknown };
-
-async function readJson(path: string): Promise<ToolResult> {
-  const response = await fetch(path, { headers: { Accept: 'application/json' } });
-  const text = await response.text();
-  if (!response.ok) throw new Error(`${path} answered ${response.status}: ${text}`);
-  return { content: [{ type: 'text', text }] };
-}
-
+// Read-only WebMCP tools for the portfolio pages. They return the same JSON as the public APIs.
 export const portfolioAgentTools: AgentTool[] = [
   {
     name: 'search_qa_skills',
@@ -37,7 +20,7 @@ export const portfolioAgentTools: AgentTool[] = [
       if (typeof query === 'string' && query.trim()) parameters.set('q', query.trim());
       if (typeof category === 'string') parameters.set('category', category);
       const search = parameters.size ? `?${parameters}` : '';
-      return readJson(`/api/portfolio/skills${search}`);
+      return jsonToolResult(`/api/portfolio/skills${search}`);
     }
   },
   {
@@ -45,20 +28,6 @@ export const portfolioAgentTools: AgentTool[] = [
     description: 'List Anna’s curated skill sets for common QA needs, such as a release or a CMS migration, with the skill ids in each.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true },
-    execute: () => readJson('/api/portfolio/presets')
+    execute: () => jsonToolResult('/api/portfolio/presets')
   }
 ];
-
-export function registerAgentTools(tools: AgentTool[]): boolean {
-  const context = (document as Document & { modelContext?: ModelContext }).modelContext
-    ?? (navigator as Navigator & { modelContext?: ModelContext }).modelContext;
-  if (typeof context?.registerTool !== 'function') return false;
-  for (const tool of tools) {
-    try {
-      void Promise.resolve(context.registerTool(tool)).catch(() => {});
-    } catch {
-      // A failed registration must never break the page.
-    }
-  }
-  return true;
-}

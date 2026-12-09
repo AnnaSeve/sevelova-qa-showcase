@@ -1,7 +1,8 @@
 import rawCatalogue from '../server/portfolio-skills.json';
+import categoryNames from '../server/portfolio-categories.json';
 
-export const categories = { testing: 'Testing & quality assurance', automation: 'Automation & technical skills',
-  strategy: 'Strategy & analytical skills', tools: 'Tools & platforms', working: 'Ways of working' };
+// Category names are shared with the build, which lists the catalogue in the Markdown Skills page.
+export const categories = categoryNames;
 
 type Category = keyof typeof categories;
 type SkillRow = readonly [id: string, name: string, description?: string];

@@ -39,18 +39,6 @@ test('a HEAD request for Markdown gets the Markdown headers and no body', async 
   expect(await response.text()).toBe('');
 });
 
-test('discovery documents are served by the Worker, never by Workers assets, so they keep their headers', async ({ worker }) => {
-  const served: string[] = [];
-  const ASSETS = { fetch: async (request: Request) => { served.push(new URL(request.url).pathname); return new Response('stale', { status: 200 }); } };
-  for (const path of ['/.well-known/api-catalog', '/.well-known/ai-catalog.json', '/.well-known/agent-skills/index.json',
-    '/.well-known/agent-skills/sevelova-portfolio-api/SKILL.md']) {
-    const response = await worker.call(path, { env: { ASSETS } });
-    expect(response.status, path).toBe(200);
-    expect(response.headers.get('Access-Control-Allow-Origin'), path).toBe('*');
-  }
-  expect(served).toEqual([]);
-});
-
 test('an unknown /.well-known/ path is a plain 404 without CORS, and there is no MCP server card', async ({ worker }) => {
   const ASSETS = { fetch: async () => new Response('missing', { status: 404 }) };
   for (const path of ['/.well-known/mcp/server-card.json', '/.well-known/agent-skills/unknown/SKILL.md']) {

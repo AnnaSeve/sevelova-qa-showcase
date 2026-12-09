@@ -1,7 +1,7 @@
 import { securityHeaders, transportSecurity } from './security-headers.js';
 import { assets, portfolioPages } from 'site:assets';
 import { hikesById, summaries } from './hikes.js';
-import { json, unsupported } from './http.js';
+import { json, prefersMarkdown, unsupported } from './http.js';
 import { getPortfolioCatalogue } from './portfolio-catalog.js';
 import { sendPortfolioMessage } from './portfolio-contact.js';
 import { availableHikes, releaseExpired, reservationApi, session } from './reservations.js';
@@ -50,18 +50,6 @@ function withStaticHeaders(response, pathname) {
       : 'public, max-age=86400');
   }
   return result;
-}
-
-/** True when the client explicitly asks for Markdown and doesn't prefer HTML over it. Browsers never list text/markdown. */
-function wantsMarkdown(request) {
-  const quality = new Map();
-  for (const range of (request.headers.get('Accept') ?? '').split(',')) {
-    const [type, ...parameters] = range.split(';').map((part) => part.trim().toLowerCase());
-    const q = parameters.find((parameter) => parameter.startsWith('q='));
-    quality.set(type, q ? Number(q.slice(2)) : 1);
-  }
-  const markdown = quality.get('text/markdown') ?? 0;
-  return markdown > 0 && markdown >= (quality.get('text/html') ?? 0);
 }
 
 // RFC 8288 Link header pointing agents at the API catalog (RFC 9727 asks for it on the catalog itself too).
@@ -120,7 +108,7 @@ export default {
         if (staticResponse.status !== 404) return withStaticHeaders(staticResponse, pathname);
       }
       const content = asset ?? portfolioPages.get(null);
-      const markdown = asset?.markdown && wantsMarkdown(request);
+      const markdown = asset?.markdown && prefersMarkdown(request.headers.get('Accept'));
       const body = markdown ? asset.markdown
         : content.binary ? Uint8Array.from(atob(content.body), (byte) => byte.charCodeAt(0)) : content.body;
       response = new Response(body, {

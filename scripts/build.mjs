@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { build } from 'esbuild';
-import { NodeHtmlMarkdown } from 'node-html-markdown';
+import { discoveryAssets, pageMarkdown, skillsPageFills } from './agent-discovery.mjs';
+import { escapeHtml } from './html.mjs';
 
 const publicFiles = new Map([
   ['index.html', 'text/html; charset=utf-8'],
@@ -49,6 +50,9 @@ const root = new URL('../', import.meta.url);
 const bundleOptions = { absWorkingDir: fileURLToPath(root), bundle: true, format: 'esm', target: 'es2022' };
 const browser = await build({ ...bundleOptions, entryPoints: ['public/portfolio.ts'], write: false });
 assets.push(['/portfolio.js', { type: 'text/javascript; charset=utf-8', body: browser.outputFiles[0].text }]);
+// WebMCP registration shared by the bundled portfolio script and Trailhead's app.js, which imports it.
+const webmcp = await build({ ...bundleOptions, entryPoints: ['public/webmcp.ts'], write: false });
+assets.push(['/webmcp.js', { type: 'text/javascript; charset=utf-8', body: webmcp.outputFiles[0].text }]);
 // Inline the small badge initializer immediately after its element so it needs no additional request.
 const skillCatalogue = JSON.parse(await readFile(new URL('../server/portfolio-skills.json', import.meta.url), 'utf8'));
 const validSkillIds = Object.values(skillCatalogue).flatMap((category) => category.map(([id]) => id));
@@ -80,10 +84,6 @@ const portfolioSpecs = [
   ['API tests', 'portfolio-catalogue', 'portfolio/portfolio-catalog-api.spec.ts', 'Checks catalogue filters, individual skill responses, and whether preset bundles reference valid skills.'],
   ['API tests', 'portfolio-contact', 'portfolio/portfolio-contact-api.spec.ts', 'Checks that the contact endpoint accepts valid inquiries and rejects unknown skills, invalid quantities, and cross-origin requests.']
 ];
-
-const escapeHtml = (value) => value.replace(/[&<>"']/g, (char) => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-})[char]);
 
 function highlightTypeScript(source) {
   const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, source);
@@ -131,6 +131,7 @@ const specSummaries = {
   'portfolio/agent-discovery-api.spec.ts': 'Checks what agents can discover: the API catalog, Markdown versions of pages, the skills index and the AI catalog.',
   'portfolio/agent-tools.spec.ts': 'Checks the read-only WebMCP tools that the portfolio and Trailhead register for in-browser agents.',
   'portfolio/accessibility.spec.ts': 'Runs axe on every page and in dark mode, checks the heading outline, and moves focus to the field to fix.',
+  'portfolio/cloudflare-build.unit.spec.ts': 'Builds the Cloudflare bundle and checks which files Workers static assets serve and which stay in the Worker.',
   'portfolio/contact-quota.unit.spec.ts': 'Checks the per-sender and site-wide contact limits, including under concurrent requests.',
   'portfolio/mobile.spec.ts': 'Checks that the shortlist, checkout, and every skill set fit a phone without sideways scrolling.',
   'portfolio/navigation.spec.ts': 'Checks the menu drawer breakpoint and that the header stays put between pages.',
@@ -350,95 +351,35 @@ for (const [path, assetPath, title, description] of demos) {
   }
 }
 
-// Markdown for agents: a client that asks for text/markdown gets the page's main content as Markdown.
-// Interactive and decorative parts (buttons, dialogs, drawings, live status text) are left out.
-const notForReaders = ({ node }) => node.hasAttribute('hidden') || node.getAttribute('aria-hidden') === 'true' ||
-  node.getAttribute('role') === 'status' || node.classList.contains('banner-receipt') ? { ignore: true } : {};
-const markdownConverter = new NodeHtmlMarkdown(
-  { ignore: ['svg', 'button', 'dialog', 'noscript', 'form', 'label', 'script', 'style'], bulletMarker: '-' },
-  Object.fromEntries(['div', 'p', 'span', 'dl', 'section'].map((tag) => [tag, notForReaders]))
-);
-const decodeHtml = (value) => value.replace(/&(amp|lt|gt|quot|#39);/g, (_, name) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[name]);
-const categoryNames = new Map(Array.from(portfolio.matchAll(/data-filter="([a-z]+)"[^>]*>([^<]+)</g), ([, id, name]) => [id, decodeHtml(name)]));
-// The skill cards are drawn in the browser, so the Skills page lists the catalogue from its source instead.
-const skillCatalogueMarkdown = () => ['## Skills catalogue', ...Object.entries(skillCatalogue).map(([category, skills]) => {
-  const heading = categoryNames.get(category);
-  if (!heading) throw new Error(`Build: no filter button for skill category ${category}`);
-  return `### ${heading}\n\n${skills.map(([, name, description]) => `- **${name}**: ${description}`).join('\n')}`;
-})].join('\n\n');
+// Markdown for agents: the main portfolio pages also answer Accept: text/markdown.
+const readJsonFile = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
+const skillsFills = skillsPageFills({
+  categories: await readJsonFile('../server/portfolio-categories.json'),
+  skills: skillCatalogue,
+  presets: await readJsonFile('../server/portfolio-presets.json')
+});
 for (const [path, , title, description] of indexablePortfolioPages) {
   const page = portfolioPages.find(([pagePath]) => pagePath === path)[1];
-  const main = /<main[^>]*>([\s\S]*)<\/main>/.exec(page.body)?.[1];
-  if (!main) throw new Error(`Build: <main> not found in ${path}`);
-  const content = markdownConverter.translate(main) + (path === '/skills' ? `\n\n${skillCatalogueMarkdown()}` : '');
-  page.markdown = ['---', `title: ${JSON.stringify(title)}`, `description: ${JSON.stringify(description)}`, `url: ${siteUrl(path)}`, '---', '', content.trim(), ''].join('\n');
+  page.markdown = pageMarkdown({ html: page.body, title, description, url: siteUrl(path), fills: path === '/skills' ? skillsFills : [] });
 }
-
-// Agent discovery documents under /.well-known/. They describe only the public APIs that exist.
-const repositoryDocs = 'https://github.com/AnnaSeve/sevelova-qa-showcase#api-and-email';
-const apiCatalogUrl = siteUrl('/.well-known/api-catalog');
-const apis = [siteUrl('/api/portfolio/skills'), siteUrl('/api/portfolio/presets'), siteUrl('/api/hikes')];
-const apiCatalog = {
-  linkset: [
-    { anchor: apiCatalogUrl, item: apis.map((href) => ({ href, type: 'application/json' })) },
-    ...apis.map((anchor) => ({ anchor, 'service-doc': [{ href: repositoryDocs, type: 'text/html' }] }))
-  ]
-};
-assets.push(['/.well-known/api-catalog', {
-  type: 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"',
-  body: `${JSON.stringify(apiCatalog, null, 2)}\n`
-}]);
 const skillPath = '/.well-known/agent-skills/sevelova-portfolio-api/SKILL.md';
-const skillSource = assets.find(([path]) => path === skillPath)[1].body;
-const skillDescription = /^description: (.+)$/m.exec(skillSource)?.[1];
-if (!skillDescription) throw new Error(`Build: description not found in ${skillPath}`);
-assets.push(['/.well-known/agent-skills/index.json', {
-  type: 'application/json',
-  body: `${JSON.stringify({
-    $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json',
-    skills: [{
-      name: 'sevelova-portfolio-api',
-      type: 'skill-md',
-      description: skillDescription,
-      url: skillPath,
-      digest: `sha256:${createHash('sha256').update(skillSource).digest('hex')}`
-    }]
-  }, null, 2)}\n`
-}]);
-assets.push(['/.well-known/ai-catalog.json', {
-  type: 'application/json',
-  body: `${JSON.stringify({
-    specVersion: '1.0',
-    host: { displayName: 'Anna Ševelová', identifier: siteUrl('/') },
-    entries: [
-      {
-        identifier: 'urn:air:sevelova.dev:api:catalog',
-        displayName: 'sevelova.dev public APIs',
-        description: 'Read-only JSON APIs for Anna Ševelová’s QA skills catalogue, shortlist starters and the Trailhead demo hikes.',
-        type: 'application/linkset+json',
-        url: apiCatalogUrl,
-        representativeQueries: ['What QA skills does Anna Ševelová have?', 'Does Anna have Playwright experience?', 'Which hikes does the Trailhead demo list?']
-      },
-      {
-        identifier: 'urn:air:sevelova.dev:skill:sevelova-portfolio-api',
-        displayName: 'Using the sevelova.dev APIs',
-        description: skillDescription,
-        type: 'text/markdown',
-        url: siteUrl(skillPath),
-        representativeQueries: ['How do I search Anna Ševelová’s skills?', 'How do I get a Trailhead hike itinerary?']
-      }
-    ]
-  }, null, 2)}\n`
-}]);
+assets.push(...discoveryAssets({
+  siteUrl,
+  skillPath,
+  skillSource: assets.find(([path]) => path === skillPath)[1].body,
+  apis: ['/api/portfolio/skills', '/api/portfolio/presets', '/api/hikes'],
+  readmeDocs: 'https://github.com/AnnaSeve/sevelova-qa-showcase#api-and-email'
+}));
 
 const cloudflare = process.argv.includes('--cloudflare');
 // The Worker serves /.well-known/ itself so those files get their CORS and Link headers.
 const canServeStatically = ([path, asset]) =>
   path !== '/python-speedrun/runner.js' && !path.startsWith('/.well-known/') && !asset.type.startsWith('text/html') &&
-  (publicFiles.has(path.slice(1)) || path === '/portfolio.js');
-const output = new URL('../dist/', import.meta.url);
+  (publicFiles.has(path.slice(1)) || path === '/portfolio.js' || path === '/webmcp.js');
+// --out=<dir> writes the Cloudflare build somewhere else, so a spec can inspect a fresh one.
+const cloudflareOutput = resolve(fileURLToPath(root), process.argv.find((argument) => argument.startsWith('--out='))?.slice('--out='.length) ?? 'dist/cloudflare');
 if (cloudflare) {
-  const directory = fileURLToPath(new URL('cloudflare/assets/', output));
+  const directory = join(cloudflareOutput, 'assets');
   const staticAssets = assets.filter(canServeStatically);
   staticAssets.push(['/_headers', { body: '/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n' }]);
   await rm(directory, { recursive: true, force: true });
@@ -455,7 +396,7 @@ await Promise.all([
   build({
     ...bundleOptions,
     entryPoints: ['server/worker.js'],
-    outfile: cloudflare ? 'dist/cloudflare/index.js' : 'dist/server/index.js',
+    outfile: cloudflare ? join(cloudflareOutput, 'index.js') : 'dist/server/index.js',
     plugins: [{
       name: 'site-assets',
       setup(builder) {

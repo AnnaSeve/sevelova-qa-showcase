@@ -2,24 +2,31 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../support/fixtures';
 
 type ToolSummary = { name: string; readOnly: boolean; schema: { required?: string[]; properties: Record<string, unknown> } };
-type AgentWindow = Window & { registeredTools: { name: string; annotations?: { readOnlyHint?: boolean }; inputSchema: ToolSummary['schema']; execute(input: object): Promise<{ content: { type: string; text: string }[] }> }[] };
+type RegisteredTool = {
+  name: string;
+  annotations?: { readOnlyHint?: boolean };
+  inputSchema: ToolSummary['schema'];
+  execute(input: object): Promise<{ content: { type: string; text: string }[] }>;
+};
+declare global {
+  interface Window { registeredTools: RegisteredTool[] }
+}
 
 /** Stands in for a browser's WebMCP implementation and records what the page registers. */
 async function installModelContext(page: Page, owner: 'document' | 'navigator' = 'document') {
   await page.addInitScript((target) => {
-    const agentWindow = window as unknown as AgentWindow;
-    agentWindow.registeredTools = [];
-    const modelContext = { registerTool: (tool: AgentWindow['registeredTools'][number]) => { agentWindow.registeredTools.push(tool); return Promise.resolve(); } };
+    window.registeredTools = [];
+    const modelContext = { registerTool: (tool: RegisteredTool) => { window.registeredTools.push(tool); return Promise.resolve(); } };
     Object.defineProperty(target === 'document' ? document : navigator, 'modelContext', { value: modelContext });
   }, owner);
 }
 
-const registeredTools = (page: Page) => page.evaluate(() => (window as unknown as AgentWindow).registeredTools.map(
+const registeredTools = (page: Page) => page.evaluate(() => window.registeredTools.map(
   (tool): ToolSummary => ({ name: tool.name, readOnly: tool.annotations?.readOnlyHint === true, schema: tool.inputSchema })));
 
 async function callTool(page: Page, name: string, input: object) {
   const result = await page.evaluate(async ([toolName, toolInput]) => {
-    const tool = (window as unknown as AgentWindow).registeredTools.find((candidate) => candidate.name === toolName);
+    const tool = window.registeredTools.find((candidate) => candidate.name === toolName);
     if (!tool) throw new Error(`${toolName} is not registered`);
     return tool.execute(toolInput);
   }, [name, input] as const);
@@ -60,7 +67,7 @@ test('Trailhead registers read-only hike tools, found through navigator.modelCon
   const ember = await callTool(page, 'get_trailhead_hike', { id: 'ember' });
   expect(ember).toMatchObject({ id: 'ember', name: 'Ember Ridge Traverse' });
   expect(ember.itinerary.length).toBeGreaterThan(0);
-  await expect(page.evaluate(() => (window as unknown as AgentWindow).registeredTools[1].execute({ id: 'nope' }))).rejects.toThrow('not_found');
+  await expect(page.evaluate(() => window.registeredTools[1].execute({ id: 'nope' }))).rejects.toThrow('not_found');
 });
 
 test('a WebMCP implementation that refuses registration does not break the page', async ({ page, skills }) => {
