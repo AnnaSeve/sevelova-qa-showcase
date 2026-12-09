@@ -22,8 +22,8 @@ const publicFiles = new Map([
   ['python-speedrun/runner.js', 'text/javascript; charset=utf-8'],
   ['python-speedrun/data.js', 'text/javascript; charset=utf-8'],
   ['python-speedrun/pytest-wheels.js', 'text/javascript; charset=utf-8'],
-  ['anna-portrait.webp', 'image/webp'],
-  ['anna-about.webp', 'image/webp'],
+  ['anna-sevelova-with-geralt-blue-tongued-skink.webp', 'image/webp'],
+  ['anna-sevelova-qa-engineer-portrait.webp', 'image/webp'],
   ['cv/Anna_Sevelova_CV_EN.pdf', 'application/pdf'],
   ['cv/Anna_Sevelova_CV_CZ.pdf', 'application/pdf']
 ]);
@@ -178,6 +178,29 @@ function replaceOnce(text, pattern, replacement, label) {
 const siteUrl = (path) => new URL(path, 'https://sevelova.dev').href;
 const socialImage = siteUrl('/portfolio-social.jpg');
 const socialImageAlt = '“It should work.” What if it doesn’t? Anna Ševelová · QA portfolio.';
+// Photographs of Anna. Filenames, alt text and dimensions match the <img> elements in portfolio.html.
+const photos = {
+  professional: {
+    path: '/anna-sevelova-qa-engineer-portrait.webp',
+    alt: 'Anna Ševelová, QA engineer, smiling with her arms folded.',
+    page: '/about-me'
+  },
+  geralt: {
+    path: '/anna-sevelova-with-geralt-blue-tongued-skink.webp',
+    alt: 'Anna Ševelová, QA engineer, smiling with Geralt, her blue-tongued skink, on her arm.',
+    page: '/'
+  }
+};
+const portrait = {
+  '@type': 'ImageObject',
+  '@id': siteUrl('/#portrait'),
+  url: siteUrl(photos.professional.path),
+  contentUrl: siteUrl(photos.professional.path),
+  width: 733,
+  height: 1100,
+  encodingFormat: 'image/webp',
+  caption: photos.professional.alt
+};
 const person = {
   '@type': 'Person',
   '@id': siteUrl('/#person'),
@@ -188,8 +211,8 @@ const person = {
   jobTitle: 'QA Engineer',
   description: 'QA Engineer with over four years of experience in software quality, test automation, accessibility and technical SEO.',
   url: siteUrl('/'),
-  image: siteUrl('/anna-about.webp'),
-  sameAs: ['https://cz.linkedin.com/in/anna-sevelova'],
+  image: portrait,
+  sameAs: ['https://cz.linkedin.com/in/anna-sevelova', 'https://github.com/AnnaSeve'],
   worksFor: { '@type': 'Organization', name: 'NOTUM Technologies', url: 'https://www.notum.tech' },
   subjectOf: [{
     '@type': 'PodcastEpisode',
@@ -221,7 +244,10 @@ const structuredData = new Map([
   }],
   ['/about-me', {
     '@type': 'ProfilePage',
+    '@id': siteUrl('/about-me#profile'),
     url: siteUrl('/about-me'),
+    isPartOf: { '@id': siteUrl('/#website') },
+    primaryImageOfPage: { '@id': portrait['@id'] },
     mainEntity: person
   }]
 ]);
@@ -278,10 +304,12 @@ const sitemapRoutes = [
   ...indexablePortfolioPages.map(([route]) => route), '/case-studies/trailhead/tests', '/case-studies/portfolio/tests',
   '/trailhead', '/trailhead/about', '/trailhead/contact', ...trips.map((trip) => `/hikes/${trip.id}`), '/python-speedrun/'
 ];
+const sitemapImages = (route) => Object.values(photos).filter((photo) => photo.page === route)
+  .map((photo) => `<image:image><image:loc>${escapeHtml(siteUrl(photo.path))}</image:loc></image:image>`).join('');
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...sitemapRoutes.map((route) => `  <url><loc>${escapeHtml(siteUrl(route))}</loc></url>`),
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+  ...sitemapRoutes.map((route) => `  <url><loc>${escapeHtml(siteUrl(route))}</loc>${sitemapImages(route)}</url>`),
   '</urlset>',
   ''
 ].join('\n');

@@ -134,7 +134,7 @@ const content = {
   }
 };
 
-const portrait = pathToFileURL(fileURLToPath(new URL('../../public/anna-portrait.webp', import.meta.url))).href;
+const portrait = pathToFileURL(fileURLToPath(new URL('../../public/anna-sevelova-with-geralt-blue-tongued-skink.webp', import.meta.url))).href;
 const title = ([plain, italic]) => `${esc(plain)} <em>${esc(italic)}</em>`;
 
 function page1(c) {

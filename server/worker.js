@@ -8,6 +8,11 @@ import { availableHikes, releaseExpired, reservationApi, session } from './reser
 
 const pagePaths = new Set(['/trailhead', '/trailhead/about', '/trailhead/contact']);
 const legacyTrailheadPaths = new Set(['/about', '/contact']);
+// Photos were renamed to descriptive filenames. Old URLs may already be indexed or shared.
+const renamedFiles = new Map([
+  ['/anna-portrait.webp', '/anna-sevelova-with-geralt-blue-tongued-skink.webp'],
+  ['/anna-about.webp', '/anna-sevelova-qa-engineer-portrait.webp']
+]);
 async function getApiResponse(request, env, path, method) {
   if (path === '/api/portfolio/contact') return sendPortfolioMessage(request, env);
   if (path === '/api/portfolio/presets' || path === '/api/portfolio/skills' || path.startsWith('/api/portfolio/skills/')) {
@@ -78,7 +83,7 @@ export default {
         response = json({ error: 'service_unavailable' }, 503);
       }
     } else if (method === 'GET' || method === 'HEAD') {
-      const preferred = preferredPath(pathname);
+      const preferred = renamedFiles.get(pathname) ?? preferredPath(pathname);
       if (preferred !== pathname) {
         url.pathname = preferred;
         return Response.redirect(url, 308);
