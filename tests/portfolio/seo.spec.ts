@@ -67,7 +67,18 @@ test.describe('page metadata', () => {
 
   test('Home and About me publish connected website and profile structured data', async ({ page }) => {
     await page.goto('/');
-    const website = await structuredData(page);
+    const profile = await structuredData(page);
+    expect(profile).toMatchObject({
+      '@context': 'https://schema.org', '@type': 'ProfilePage', '@id': `${siteOrigin}/#profile`, url: `${siteOrigin}/`,
+      mainEntity: {
+        '@type': 'Person', '@id': `${siteOrigin}/#person`, alternateName: 'Anna Sevelova',
+        givenName: 'Anna', familyName: 'Ševelová', knowsLanguage: ['cs', 'en', 'sk'],
+        knowsAbout: expect.arrayContaining(['Payload CMS', 'Playwright', 'Technical SEO']),
+        subjectOf: [{ '@type': 'PodcastEpisode', url: 'https://restarty.alica.dev/epizody/2023/anna-sevelova-v-testingu-som-sa-nasla/' }]
+      }
+    });
+    const website = profile.isPartOf;
+    expect(website.publisher['@id']).toBe(profile.mainEntity['@id']);
     expect(website).toMatchObject({ '@type': 'WebSite', name: 'Anna Ševelová', url: `${siteOrigin}/` });
     await page.goto('/about-me');
     expect(await structuredData(page)).toMatchObject({
@@ -76,7 +87,7 @@ test.describe('page metadata', () => {
         '@type': 'Person',
         '@id': website.publisher['@id'],
         name: 'Anna Ševelová',
-        sameAs: ['https://www.linkedin.com/in/anna-sevelova/'],
+        sameAs: ['https://cz.linkedin.com/in/anna-sevelova'],
         worksFor: { '@type': 'Organization', name: 'NOTUM Technologies' }
       }
     });

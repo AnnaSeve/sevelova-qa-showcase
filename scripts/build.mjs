@@ -180,22 +180,44 @@ const socialImage = siteUrl('/portfolio-social.jpg');
 const socialImageAlt = '“It should work.” What if it doesn’t? Anna Ševelová · QA portfolio.';
 const person = {
   '@type': 'Person',
-  '@id': siteUrl('/about-me#anna'),
+  '@id': siteUrl('/#person'),
   name: 'Anna Ševelová',
+  alternateName: 'Anna Sevelova',
+  givenName: 'Anna',
+  familyName: 'Ševelová',
   jobTitle: 'QA Engineer',
-  url: siteUrl('/about-me'),
+  description: 'QA Engineer with over four years of experience in software quality, test automation, accessibility and technical SEO.',
+  url: siteUrl('/'),
   image: siteUrl('/anna-about.webp'),
-  sameAs: ['https://www.linkedin.com/in/anna-sevelova/'],
+  sameAs: ['https://cz.linkedin.com/in/anna-sevelova'],
   worksFor: { '@type': 'Organization', name: 'NOTUM Technologies', url: 'https://www.notum.tech' },
-  knowsAbout: ['Software testing', 'Test automation', 'Playwright', 'Accessibility testing', 'Website migration testing', 'Technical SEO testing']
+  subjectOf: [{
+    '@type': 'PodcastEpisode',
+    name: 'Anna Ševelová: V testingu som sa našla',
+    url: 'https://restarty.alica.dev/epizody/2023/anna-sevelova-v-testingu-som-sa-nasla/'
+  }],
+  knowsAbout: [
+    'Software Quality Assurance', 'Test Automation', 'Playwright', 'Cypress', 'TypeScript',
+    'JavaScript', 'API Testing', 'Web Accessibility', 'Technical SEO', 'Visual Regression Testing',
+    'Exploratory Testing', 'Risk Analysis', 'CI/CD', 'Headless CMS', 'Strapi', 'Payload CMS',
+    'Software Testing Strategy'
+  ],
+  knowsLanguage: ['cs', 'en', 'sk']
+};
+const website = {
+  '@type': 'WebSite',
+  '@id': siteUrl('/#website'),
+  url: siteUrl('/'),
+  name: 'Anna Ševelová',
+  publisher: { '@id': person['@id'] }
 };
 const structuredData = new Map([
   ['/', {
-    '@type': 'WebSite',
-    '@id': siteUrl('/#website'),
+    '@type': 'ProfilePage',
+    '@id': siteUrl('/#profile'),
     url: siteUrl('/'),
-    name: 'Anna Ševelová',
-    publisher: { '@id': person['@id'] }
+    mainEntity: person,
+    isPartOf: website
   }],
   ['/about-me', {
     '@type': 'ProfilePage',
